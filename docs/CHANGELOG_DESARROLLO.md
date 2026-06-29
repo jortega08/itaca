@@ -1,5 +1,106 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-06-29 — Fase 08 — Datos semilla georreferenciados y validación visual del mapa
+
+### Cambios realizados
+
+- Se actualizaron los datos semilla de Villanueva, Casanare con coordenadas aproximadas de desarrollo.
+- Se agregaron coordenadas aproximadas a los 6 lugares ficticios del comando `seed_itaca_base`.
+- Se mantuvo la idempotencia del comando usando `update_or_create` y los slugs existentes.
+- Se agregó un comentario en el comando semilla aclarando que las coordenadas no representan ubicaciones reales de establecimientos.
+- Se agregaron tests para validar destino georreferenciado, lugares con coordenadas e idempotencia de la semilla.
+- Se agregaron tests para validar que el endpoint del mapa devuelve puntos después de ejecutar la semilla.
+- Se validó visualmente el mapa en navegador: Leaflet cargó tiles, 6 marcadores y filtros por categoría.
+
+### Archivos creados
+
+- No se crearon archivos nuevos.
+
+### Archivos modificados
+
+- `apps/core/management/commands/seed_itaca_base.py`
+- `apps/core/tests.py`
+- `apps/places/tests.py`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No se crearon migraciones.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py test apps.core apps.places --noinput`
+- `docker compose exec web python manage.py test apps.core apps.places`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py seed_itaca_base`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/mapa/puntos/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/mapa/`
+- Validación en navegador de `/destinos/villanueva-casanare/mapa/`: 6 marcadores, tiles de Leaflet, estado vacío oculto y filtro `Cafeterías` con 1 marcador visible.
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- Las coordenadas son aproximadas y solo sirven para desarrollo; no representan ubicaciones reales de establecimientos.
+- No se implementaron eventos, rutas, experiencias, reservas ni pagos.
+
+## 2026-06-29 — Fase 07 — Mapa público de lugares por destino
+
+### Cambios realizados
+
+- Se creó la ruta `/destinos/<destination_slug>/mapa/` para el mapa público contextualizado por destino.
+- Se creó el endpoint JSON `/destinos/<destination_slug>/mapa/puntos/` para lugares activos con coordenadas.
+- Se agregó el template del mapa con Leaflet, filtros visuales por categoría, breadcrumb, SEO básico y estado vacío.
+- Se agregó JavaScript simple para cargar puntos, crear marcadores, ajustar bounds, filtrar por categoría y mostrar popups.
+- Se configuraron los popups con enlaces a detalle, `Cómo llegar` y WhatsApp usando tracking interno.
+- Se actualizó la página individual de destino para enlazar el mapa real como sección disponible.
+- Se ampliaron tests de `apps.places` para mapa, endpoint JSON, exclusión por destino/estado/coordenadas y enlace desde destino.
+
+### Archivos creados
+
+- `templates/places/place_map.html`
+- `static/js/place-map.js`
+
+### Archivos modificados
+
+- `apps/destinations/views.py`
+- `apps/places/views.py`
+- `apps/places/urls.py`
+- `apps/places/tests.py`
+- `config/urls.py`
+- `static/css/output.css`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No se crearon migraciones.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.places`
+- `npm run build:css`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places --noinput`
+- `node --check static/js/place-map.js`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/mapa/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/mapa/puntos/`
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- La primera corrida integrada sin `--noinput` chocó con una base `test_itaca` existente tras ejecutar tests en paralelo; se repitió con `--noinput` y pasó correctamente.
+- En la Fase 07, el endpoint de Villanueva respondió una lista vacía porque los datos semilla no tenían coordenadas cargadas; esto queda resuelto en la Fase 08.
+- El mapa usa Leaflet con tiles públicos de OpenStreetMap para desarrollo; en producción conviene evaluar un proveedor de tiles dedicado si el tráfico crece.
+- No se implementaron rutas turísticas, eventos, experiencias, reservas ni pagos.
+
 ## 2026-06-29 — Fase 06 — Página individual de lugar y tracking de contacto
 
 ### Cambios realizados

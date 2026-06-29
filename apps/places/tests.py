@@ -1,5 +1,7 @@
 from decimal import Decimal
+from io import StringIO
 
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -136,12 +138,16 @@ class PlaceListViewTests(TestCase):
             destination=self.destination,
             category=self.restaurant_category,
             name="Lugar Inactivo",
+            latitude=Decimal("5.290000"),
+            longitude=Decimal("-72.810000"),
             is_active=False,
         )
         self.other_destination_place = Place.objects.create(
             destination=self.other_destination,
             category=self.restaurant_category,
             name="Lugar de Otro Destino",
+            latitude=Decimal("5.330000"),
+            longitude=Decimal("-72.390000"),
             is_active=True,
         )
 
@@ -170,6 +176,17 @@ class PlaceListViewTests(TestCase):
                 "place_slug": place.slug,
                 "click_type": click_type,
             },
+        )
+
+    def get_map_url(self, destination=None):
+        destination = destination or self.destination
+        return reverse("places:place_map", kwargs={"destination_slug": destination.slug})
+
+    def get_map_points_url(self, destination=None):
+        destination = destination or self.destination
+        return reverse(
+            "places:place_map_points",
+            kwargs={"destination_slug": destination.slug},
         )
 
     def test_place_list_returns_200_for_active_destination(self):
@@ -343,3 +360,97 @@ class PlaceListViewTests(TestCase):
         self.assertFalse(
             PlaceContactClick.objects.filter(place=place_without_whatsapp).exists()
         )
+
+    def test_place_map_returns_200_for_active_destination(self):
+        response = self.client.get(self.get_map_url())
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_place_map_returns_404_for_inactive_destination(self):
+        response = self.client.get(self.get_map_url(self.inactive_destination))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_place_map_points_returns_valid_json(self):
+        response = self.client.get(self.get_map_points_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/json")
+        self.assertIsInstance(response.json(), list)
+
+    def test_place_map_points_include_active_places_with_coordinates(self):
+        response = self.client.get(self.get_map_points_url())
+        data = response.json()
+        point = data[0]
+
+        self.assertEqual(len(data), 1)
+        self.assertEqual(point["name"], "Sabana Cafe Local")
+        self.assertEqual(point["category"], "Restaurantes")
+        self.assertEqual(point["latitude"], 5.283333)
+        self.assertEqual(point["longitude"], -72.8)
+        self.assertEqual(point["detail_url"], self.featured_place.get_absolute_url())
+        self.assertEqual(point["map_url"], self.get_contact_url("map"))
+        self.assertEqual(point["whatsapp_url"], self.get_contact_url("whatsapp"))
+
+    def test_place_map_points_exclude_places_without_coordinates(self):
+        response = self.client.get(self.get_map_points_url())
+        names = {point["name"] for point in response.json()}
+
+        self.assertNotIn("Hotel Camino del Llano", names)
+
+    def test_place_map_points_exclude_inactive_places(self):
+        response = self.client.get(self.get_map_points_url())
+        names = {point["name"] for point in response.json()}
+
+        self.assertNotIn("Lugar Inactivo", names)
+
+    def test_place_map_points_exclude_places_from_other_destinations(self):
+        response = self.client.get(self.get_map_points_url())
+        names = {point["name"] for point in response.json()}
+
+        self.assertNotIn("Lugar de Otro Destino", names)
+
+    def test_destination_detail_links_to_real_place_map(self):
+        response = self.client.get(self.destination.get_absolute_url())
+
+        self.assertContains(response, f'href="{self.get_map_url()}"')
+
+    def test_place_map_includes_points_endpoint_for_javascript(self):
+        response = self.client.get(self.get_map_url())
+
+        self.assertContains(response, f'data-points-url="{self.get_map_points_url()}"')
+
+
+class SeededPlaceMapEndpointTests(TestCase):
+    def setUp(self):
+        call_command("seed_itaca_base", stdout=StringIO())
+        self.destination = Destination.objects.get(slug="villanueva-casanare")
+
+    def get_map_points_url(self):
+        return reverse(
+            "places:place_map_points",
+            kwargs={"destination_slug": self.destination.slug},
+        )
+
+    def test_seeded_map_points_endpoint_returns_points(self):
+        response = self.client.get(self.get_map_points_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(len(response.json()), 1)
+
+    def test_seeded_map_points_have_required_fields(self):
+        response = self.client.get(self.get_map_points_url())
+        point = response.json()[0]
+
+        for field in ("latitude", "longitude", "detail_url", "map_url", "category"):
+            with self.subTest(field=field):
+                self.assertIn(field, point)
+                self.assertTrue(point[field])
+
+    def test_seeded_map_points_belong_to_villanueva_destination(self):
+        response = self.client.get(self.get_map_points_url())
+        points = response.json()
+
+        self.assertEqual(len(points), 6)
+        for point in points:
+            self.assertIn("/destinos/villanueva-casanare/lugares/", point["detail_url"])

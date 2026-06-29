@@ -1,11 +1,19 @@
-from django.db.models import Case, IntegerField, Q, Value, When
-from django.http import Http404, HttpResponseRedirect
+from django.db.models import Avg, Case, IntegerField, Q, Value, When
+from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views import View
 
 from apps.destinations.models import Destination
 
 from .models import Category, Place, PlaceContactClick, Service
+
+
+COLOMBIA_MAP_CENTER = {
+    "latitude": 4.5709,
+    "longitude": -74.2973,
+    "zoom": 5,
+}
 
 
 class PlaceListView(View):
@@ -194,6 +202,66 @@ class PlaceContactRedirectView(View):
         return HttpResponseRedirect(target_url)
 
 
+class PlaceMapView(View):
+    template_name = "places/place_map.html"
+
+    def get(self, request, destination_slug):
+        destination = get_object_or_404(
+            Destination,
+            slug=destination_slug,
+            is_active=True,
+        )
+        categories = (
+            Category.objects.filter(
+                is_active=True,
+                places__destination=destination,
+                places__is_active=True,
+                places__latitude__isnull=False,
+                places__longitude__isnull=False,
+            )
+            .distinct()
+            .order_by("name")
+        )
+        places_with_coordinates_count = Place.objects.filter(
+            destination=destination,
+            is_active=True,
+            latitude__isnull=False,
+            longitude__isnull=False,
+        ).count()
+        context = {
+            "destination": destination,
+            "categories": categories,
+            "map_center": _get_map_center(destination),
+            "map_points_url": reverse(
+                "places:place_map_points",
+                kwargs={"destination_slug": destination.slug},
+            ),
+            "places_with_coordinates_count": places_with_coordinates_count,
+        }
+        return render(request, self.template_name, context)
+
+
+class PlaceMapPointsView(View):
+    def get(self, request, destination_slug):
+        destination = get_object_or_404(
+            Destination,
+            slug=destination_slug,
+            is_active=True,
+        )
+        places = (
+            Place.objects.filter(
+                destination=destination,
+                is_active=True,
+                latitude__isnull=False,
+                longitude__isnull=False,
+            )
+            .select_related("destination", "category")
+            .order_by("-is_featured", "-is_verified", "name")
+        )
+        points = [_serialize_map_point(place) for place in places]
+        return JsonResponse(points, safe=False)
+
+
 def _build_contact_actions(place):
     actions = [
         {
@@ -248,6 +316,69 @@ def _get_client_ip(request):
         return forwarded_for.split(",", 1)[0].strip()
 
     return request.META.get("REMOTE_ADDR")
+
+
+def _get_map_center(destination):
+    if destination.latitude is not None and destination.longitude is not None:
+        return {
+            "latitude": float(destination.latitude),
+            "longitude": float(destination.longitude),
+            "zoom": 13,
+        }
+
+    averages = Place.objects.filter(
+        destination=destination,
+        is_active=True,
+        latitude__isnull=False,
+        longitude__isnull=False,
+    ).aggregate(latitude=Avg("latitude"), longitude=Avg("longitude"))
+
+    if averages["latitude"] is not None and averages["longitude"] is not None:
+        return {
+            "latitude": float(averages["latitude"]),
+            "longitude": float(averages["longitude"]),
+            "zoom": 13,
+        }
+
+    return COLOMBIA_MAP_CENTER.copy()
+
+
+def _serialize_map_point(place):
+    return {
+        "id": place.id,
+        "name": place.name,
+        "slug": place.slug,
+        "category": place.category.name,
+        "category_slug": place.category.slug,
+        "short_description": place.short_description,
+        "address": place.address,
+        "sector": place.neighborhood_or_sector,
+        "latitude": float(place.latitude),
+        "longitude": float(place.longitude),
+        "detail_url": place.get_absolute_url(),
+        "map_url": reverse(
+            "places:place_contact_redirect",
+            kwargs={
+                "destination_slug": place.destination.slug,
+                "place_slug": place.slug,
+                "click_type": PlaceContactClick.ClickType.MAP,
+            },
+        ),
+        "whatsapp_url": (
+            reverse(
+                "places:place_contact_redirect",
+                kwargs={
+                    "destination_slug": place.destination.slug,
+                    "place_slug": place.slug,
+                    "click_type": PlaceContactClick.ClickType.WHATSAPP,
+                },
+            )
+            if place.get_whatsapp_url()
+            else None
+        ),
+        "is_featured": place.is_featured,
+        "is_verified": place.is_verified,
+    }
 
 
 def _truncate_meta_description(value):

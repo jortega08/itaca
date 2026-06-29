@@ -60,6 +60,22 @@ Los clics a WhatsApp, teléfono, mapa, web y redes sociales se registran antes d
 
 La galería del lugar se implementa como grid server-rendered para mantener simplicidad, rendimiento y accesibilidad. No se agregan carruseles, lightbox ni scripts complejos en esta fase.
 
+## Mapa público siempre contextualizado por destino
+
+El mapa se implementa en `/destinos/<slug>/mapa/` para mantener la navegación territorial y evitar mezclar lugares de diferentes municipios. El endpoint filtra por destino activo y por lugares activos con coordenadas.
+
+## Endpoint JSON separado para puntos del mapa
+
+Los puntos se sirven desde `/destinos/<slug>/mapa/puntos/`, permitiendo que el template siga siendo server-rendered y el mapa cargue datos dinámicos con JavaScript simple.
+
+## Leaflet y OpenStreetMap como primera implementación
+
+Se usa Leaflet con OpenStreetMap para el MVP por simplicidad, bajo costo y facilidad de integración. En producción se evaluará un proveedor de tiles dedicado si el tráfico lo exige.
+
+## Datos semilla georreferenciados para validación del mapa
+
+Los lugares ficticios de desarrollo incluyen coordenadas aproximadas para permitir pruebas visuales del mapa, popups, filtros y tracking de contacto. Estas coordenadas son de desarrollo y no representan ubicaciones reales de negocios.
+
 ## Slugs únicos por destino en lugares
 
 Los lugares usan slug único por destino, permitiendo que diferentes ciudades tengan negocios o lugares con nombres similares sin conflicto global. La URL pública futura conserva la estructura `/destinos/<destination_slug>/lugares/<place_slug>/`.

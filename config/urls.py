@@ -11,7 +11,7 @@ urlpatterns = [
     path("admin/", include(wagtailadmin_urls)),
     path("django-admin/", admin.site.urls),
     path("documents/", include(wagtaildocs_urls)),
-    path("destinos/<slug:destination_slug>/lugares/", include("apps.places.urls")),
+    path("destinos/<slug:destination_slug>/", include("apps.places.urls")),
     path("destinos/", include("apps.destinations.urls")),
     path("", include("apps.core.urls")),
 ]

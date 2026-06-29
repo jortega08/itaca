@@ -59,8 +59,11 @@ class DestinationDetailView(DetailView):
                 "description": (
                     "Ubica visualmente los puntos de interés y planea mejor tu recorrido."
                 ),
-                "url": f"{base_path}mapa/",
-                "is_available": False,
+                "url": reverse(
+                    "places:place_map",
+                    kwargs={"destination_slug": destination.slug},
+                ),
+                "is_available": True,
             },
             {
                 "title": "Eventos",

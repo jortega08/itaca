@@ -16,7 +16,7 @@ Villanueva, Casanare será el primer destino piloto, pero la arquitectura está 
 - Django Templates
 - HTMX preparado para fases futuras
 - Tailwind CSS
-- Leaflet futuro
+- Leaflet
 - Docker
 
 ## Instalación local con Docker
@@ -87,6 +87,10 @@ El comando crea:
 - Servicios base.
 - Lugares ficticios de desarrollo.
 
+El comando `seed_itaca_base` crea datos ficticios de desarrollo para Villanueva, Casanare, incluyendo coordenadas aproximadas para probar el mapa localmente.
+
+Estas coordenadas no representan ubicaciones reales de establecimientos.
+
 ## Rutas públicas actuales
 
 - `/` — Home global de Ítaca.
@@ -95,6 +99,8 @@ El comando crea:
 - `/destinos/<slug>/lugares/` — Directorio público de lugares activos por destino.
 - `/destinos/<slug>/lugares/<place_slug>/` — Página individual de lugar.
 - `/destinos/<slug>/lugares/<place_slug>/contacto/<click_type>/` — Redirección con tracking de contacto.
+- `/destinos/<slug>/mapa/` — Mapa público de lugares por destino.
+- `/destinos/<slug>/mapa/puntos/` — Endpoint JSON interno para puntos del mapa.
 
 Tipos válidos de contacto:
 
@@ -107,10 +113,11 @@ Tipos válidos de contacto:
 
 Rutas futuras preparadas por destino:
 
-- `/destinos/<slug>/mapa/`
 - `/destinos/<slug>/eventos/`
 - `/destinos/<slug>/rutas/`
 - `/destinos/<slug>/experiencias/`
+
+El mapa usa Leaflet y OpenStreetMap en la etapa inicial. En producción se podrá evaluar un proveedor de tiles más robusto si el tráfico aumenta.
 
 ## Estructura del proyecto
 
@@ -130,4 +137,4 @@ Rutas futuras preparadas por destino:
 
 ## Estado actual
 
-Fase 06: Página individual de lugar y tracking de contacto.
+Fase 08: Datos semilla georreferenciados y validación visual del mapa.
