@@ -7,7 +7,7 @@
 {% block content %}
 <div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
   <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
-    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/68">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
       <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
       <li aria-hidden="true">/</li>
       <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
@@ -16,67 +16,67 @@
     </ol>
   </nav>
 
-  <section class="relative isolate flex min-h-[calc(88svh-4rem)] items-end overflow-hidden bg-[var(--destination-primary)] px-5 py-14 text-white sm:px-8 lg:py-20">
+  <section class="relative isolate flex min-h-[calc(84svh-4.5rem)] items-end overflow-hidden bg-water px-5 py-14 text-white sm:px-8 lg:py-20">
     {% if destination.hero_image %}
       <img src="{{ destination.hero_image.url }}" alt="Imagen turística de {{ destination.name }}, {{ destination.department }}" class="absolute inset-0 -z-10 size-full object-cover">
-      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/82 via-black/48 to-black/12"></div>
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-water/90 via-water/60 to-water/12"></div>
     {% elif destination.cover_image %}
       <img src="{{ destination.cover_image.url }}" alt="Imagen turística de {{ destination.name }}, {{ destination.department }}" class="absolute inset-0 -z-10 size-full object-cover">
-      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/82 via-black/48 to-black/12"></div>
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-water/90 via-water/60 to-water/12"></div>
     {% else %}
       <div class="absolute inset-0 -z-10" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));"></div>
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_72%_20%,rgba(255,255,255,0.28),transparent_32%)]"></div>
     {% endif %}
+    <div class="absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-water/70 to-transparent"></div>
 
     <div class="mx-auto w-full max-w-7xl">
-      <div class="max-w-3xl">
+      <div class="max-w-3xl border-l border-white/30 pl-6 sm:pl-8">
         <div class="flex flex-wrap gap-3">
-          <span class="rounded-full bg-white/16 px-4 py-2 text-xs font-bold uppercase text-white ring-1 ring-white/30">Destino en Ítaca</span>
+          <span class="itaca-badge-light">Destino en Ítaca</span>
           {% if destination.is_featured %}
-            <span class="rounded-full px-4 py-2 text-xs font-bold uppercase text-forest" style="background-color: var(--destination-secondary);">Destino destacado</span>
+            <span class="itaca-badge" style="background-color: var(--destination-secondary); color: var(--destination-primary);">Destino destacado</span>
           {% endif %}
         </div>
-        <p class="mt-8 text-sm font-bold uppercase text-white/76">{{ destination.department }} · {{ destination.country }}</p>
-        <h1 class="mt-4 font-serif text-5xl font-bold leading-[0.96] sm:text-7xl">{{ destination.name }}</h1>
+        <p class="mt-8 text-xs font-bold uppercase text-white/75">{{ destination.department }} · {{ destination.country }}</p>
+        <h1 class="mt-4 font-heading text-5xl font-bold leading-[0.96] sm:text-7xl">{{ destination.name }}</h1>
         {% if destination.tourism_slogan %}
           <p class="mt-6 text-2xl font-semibold leading-snug text-white sm:text-3xl">{{ destination.tourism_slogan }}</p>
         {% endif %}
         {% if destination.short_description %}
-          <p class="mt-6 max-w-2xl text-lg leading-8 text-white/84">{{ destination.short_description }}</p>
+          <p class="mt-6 max-w-2xl text-lg leading-8 text-white/80">{{ destination.short_description }}</p>
         {% endif %}
       </div>
     </div>
   </section>
 
-  <section class="bg-warm-white px-5 py-16 sm:px-8 lg:py-20">
-    <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+  <section class="itaca-section">
+    <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.72fr_1.28fr]">
       <div>
-        <p class="text-sm font-bold uppercase text-earth">Narrativa territorial</p>
-        <h2 class="mt-4 font-serif text-4xl font-bold leading-tight text-forest sm:text-5xl">Una identidad local para descubrir.</h2>
+        <p class="itaca-kicker">Narrativa territorial</p>
+        <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water sm:text-5xl">Una identidad local para descubrir.</h2>
       </div>
       <div class="space-y-10">
         {% if destination.description %}
-          <article class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
-            <h3 class="font-serif text-3xl font-bold text-ink">Sobre este destino</h3>
-            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/74">{{ destination.description }}</p>
+          <article class="itaca-editorial-rule" style="border-color: var(--destination-accent);">
+            <h3 class="text-xl font-bold text-water">Sobre este destino</h3>
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ destination.description }}</p>
           </article>
         {% endif %}
         {% if destination.history_summary %}
-          <article class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
-            <h3 class="font-serif text-3xl font-bold text-ink">Historia que acompaña el viaje</h3>
-            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/74">{{ destination.history_summary }}</p>
+          <article class="itaca-editorial-rule" style="border-color: var(--destination-accent);">
+            <h3 class="text-xl font-bold text-water">Historia que acompaña el viaje</h3>
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ destination.history_summary }}</p>
           </article>
         {% endif %}
         {% if destination.cultural_identity %}
-          <article class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
-            <h3 class="font-serif text-3xl font-bold text-ink">Identidad local</h3>
-            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/74">{{ destination.cultural_identity }}</p>
+          <article class="itaca-editorial-rule" style="border-color: var(--destination-accent);">
+            <h3 class="text-xl font-bold text-water">Identidad local</h3>
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ destination.cultural_identity }}</p>
           </article>
         {% endif %}
         {% if destination.visual_theme %}
-          <article class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
-            <h3 class="font-serif text-3xl font-bold text-ink">Lo que inspira este destino</h3>
-            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/74">{{ destination.visual_theme }}</p>
+          <article class="itaca-editorial-rule" style="border-color: var(--destination-accent);">
+            <h3 class="text-xl font-bold text-water">Lo que inspira este destino</h3>
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ destination.visual_theme }}</p>
           </article>
         {% endif %}
       </div>
@@ -86,16 +86,16 @@
   <section class="px-5 py-16 text-white sm:px-8 lg:py-20" style="background-color: var(--destination-primary);">
     <div class="mx-auto max-w-7xl">
       <div class="max-w-2xl">
-        <p class="text-sm font-bold uppercase" style="color: var(--destination-secondary);">Secciones del destino</p>
-        <h2 class="mt-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">Qué puedes descubrir aquí</h2>
+        <p class="text-xs font-bold uppercase" style="color: var(--destination-secondary);">Secciones del destino</p>
+        <h2 class="mt-4 font-heading text-4xl font-bold leading-tight sm:text-5xl">Qué puedes descubrir aquí</h2>
       </div>
-      <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
+      <div class="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {% for section in future_sections %}
-          <a href="{{ section.url }}" class="group flex min-h-64 flex-col justify-between rounded-md bg-white/8 p-5 ring-1 ring-white/18 transition hover:-translate-y-1 hover:bg-white/14 focus:outline-none focus:ring-2 focus:ring-white">
+          <a href="{{ section.url }}" class="group flex min-h-56 flex-col justify-between rounded-md border border-white/20 bg-white/10 p-5 transition hover:-translate-y-1 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white">
             <span class="text-xs font-bold uppercase" style="color: var(--destination-secondary);">{% if section.is_available %}Disponible{% else %}Próximamente{% endif %}</span>
             <span>
-              <span class="block font-serif text-3xl font-bold">{{ section.title }}</span>
-              <span class="mt-4 block text-sm leading-6 text-white/74">{{ section.description }}</span>
+              <span class="block text-2xl font-bold">{{ section.title }}</span>
+              <span class="mt-4 block text-sm leading-6 text-white/70">{{ section.description }}</span>
             </span>
           </a>
         {% endfor %}
@@ -103,23 +103,127 @@
     </div>
   </section>
 
-  {% if featured_places %}
-    <section class="bg-sand/45 px-5 py-16 sm:px-8 lg:py-20">
+  <section class="bg-warm-white px-5 py-14 sm:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col gap-6 border-y border-water/10 py-9 md:flex-row md:items-center md:justify-between">
+      <div class="max-w-3xl">
+        <p class="itaca-kicker">Participa en este destino</p>
+        <h2 class="mt-3 font-heading text-3xl font-bold leading-tight text-water">¿Tienes un negocio o experiencia en {{ destination.name }}?</h2>
+        <p class="mt-3 text-base leading-7 text-ink/70">Solicita aparecer en Ítaca. Revisaremos la información antes de publicarla.</p>
+      </div>
+      <a href="{% url 'submissions:destination_business_submission_create' destination_slug=destination.slug %}" class="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 focus:ring-offset-warm-white" style="background-color: var(--destination-primary);">
+        Solicita aparecer en Ítaca
+      </a>
+    </div>
+  </section>
+
+  {% if upcoming_events %}
+    <section class="itaca-section">
       <div class="mx-auto max-w-7xl">
         <div class="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
           <div>
-            <p class="text-sm font-bold uppercase text-earth">Vista previa</p>
-            <h2 class="mt-4 font-serif text-4xl font-bold leading-tight text-forest">Primeros lugares para explorar</h2>
+            <p class="itaca-kicker">Agenda local</p>
+            <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water">Próximos eventos</h2>
           </div>
-          <p class="max-w-3xl text-base leading-7 text-ink/72">Una muestra breve de lugares activos del destino. El directorio completo ya está disponible en la sección Lugares.</p>
+          <p class="max-w-3xl text-base leading-7 text-ink/70">Ferias, encuentros y planes especiales publicados para este destino.</p>
         </div>
-        <div class="mt-10 grid gap-5 md:grid-cols-3">
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          {% for event in upcoming_events %}
+            <article class="itaca-card p-6">
+              <p class="text-xs font-bold uppercase text-earth">{{ event.get_category_display }}</p>
+              <h3 class="mt-3 text-xl font-bold text-water">{{ event.title }}</h3>
+              <p class="mt-3 text-sm font-semibold text-ink/60">{{ event.start_date|date:"d/m/Y" }}</p>
+              {% if event.short_description %}
+                <p class="mt-4 text-sm leading-6 text-ink/70">{{ event.short_description }}</p>
+              {% endif %}
+              <a href="{{ event.get_absolute_url }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
+                Ver evento
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if featured_routes %}
+    <section class="itaca-section-soft">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+          <div>
+            <p class="itaca-kicker">Planes sugeridos</p>
+            <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water">Rutas recomendadas</h2>
+          </div>
+          <p class="max-w-3xl text-base leading-7 text-ink/70">Recorridos editoriales para descubrir {{ destination.name }} según tu tiempo e intereses.</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          {% for route in featured_routes %}
+            <article class="itaca-card p-6">
+              <p class="text-xs font-bold uppercase text-earth">{{ route.get_route_type_display }}</p>
+              <h3 class="mt-3 text-xl font-bold text-water">{{ route.title }}</h3>
+              {% if route.duration %}
+                <p class="mt-3 text-sm font-semibold text-ink/60">{{ route.duration }}</p>
+              {% endif %}
+              {% if route.short_description %}
+                <p class="mt-4 text-sm leading-6 text-ink/70">{{ route.short_description }}</p>
+              {% endif %}
+              <a href="{{ route.get_absolute_url }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
+                Ver ruta
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if featured_experiences %}
+    <section class="itaca-section">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+          <div>
+            <p class="itaca-kicker">Actividades locales</p>
+            <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water">Experiencias destacadas</h2>
+          </div>
+          <p class="max-w-3xl text-base leading-7 text-ink/70">Actividades concretas para vivir {{ destination.name }} desde la naturaleza, la cultura, la gastronomía y el encuentro local.</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          {% for experience in featured_experiences %}
+            <article class="itaca-card p-6">
+              <p class="text-xs font-bold uppercase text-earth">{{ experience.get_experience_type_display }}</p>
+              <h3 class="mt-3 text-xl font-bold text-water">{{ experience.title }}</h3>
+              {% if experience.duration %}
+                <p class="mt-3 text-sm font-semibold text-ink/60">{{ experience.duration }}</p>
+              {% endif %}
+              {% if experience.short_description %}
+                <p class="mt-4 text-sm leading-6 text-ink/70">{{ experience.short_description }}</p>
+              {% endif %}
+              <a href="{{ experience.get_absolute_url }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
+                Ver experiencia
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if featured_places %}
+    <section class="itaca-section-soft">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+          <div>
+            <p class="itaca-kicker">Vista previa</p>
+            <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water">Primeros lugares para explorar</h2>
+          </div>
+          <p class="max-w-3xl text-base leading-7 text-ink/70">Una muestra breve de lugares activos del destino. El directorio completo ya está disponible en la sección Lugares.</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
           {% for place in featured_places %}
-            <article class="rounded-md bg-warm-white p-6 ring-1 ring-forest/10">
+            <article class="itaca-card p-6">
               <p class="text-xs font-bold uppercase text-earth">{{ place.category.name }}</p>
-              <h3 class="mt-3 font-serif text-2xl font-bold text-forest">{{ place.name }}</h3>
+              <h3 class="mt-3 text-xl font-bold text-water">{{ place.name }}</h3>
               {% if place.short_description %}
-                <p class="mt-4 text-sm leading-6 text-ink/72">{{ place.short_description }}</p>
+                <p class="mt-4 text-sm leading-6 text-ink/70">{{ place.short_description }}</p>
               {% endif %}
             </article>
           {% endfor %}

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar negocio — Ítaca{% endblock %}
+
+{% block meta_description %}Solicita la inclusión de un negocio, lugar, experiencia o servicio turístico en Ítaca para que pueda ser revisado y publicado en la plataforma.{% endblock %}
+
+{% block content %}
+<section class="bg-water px-5 py-14 text-white sm:px-8 lg:py-16">
+  <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-end">
+    <div>
+      <p class="text-xs font-bold uppercase text-sun">Solicitud pública</p>
+      <h1 class="mt-4 font-heading text-4xl font-bold leading-tight sm:text-5xl">
+        {% if destination %}Registra tu negocio en {{ destination.name }}{% else %}Registra tu negocio o experiencia en Ítaca{% endif %}
+      </h1>
+    </div>
+    <p class="max-w-3xl border-l border-white/25 pl-6 text-base leading-8 text-white/80 sm:text-lg">
+      Comparte la información esencial de tu restaurante, alojamiento, piscina, experiencia, evento o servicio turístico para revisión editorial.
+    </p>
+  </div>
+</section>
+
+<section class="itaca-section">
+  <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.56fr_1.44fr] lg:items-start">
+    <aside class="space-y-6 lg:sticky lg:top-8">
+      <div class="itaca-empty-state">
+        <p class="font-heading text-2xl font-bold text-water">Revisión antes de publicar</p>
+        <p class="mt-3 text-sm leading-7 text-ink/70">
+          El envío de esta información no garantiza publicación inmediata. El equipo de Ítaca revisará la solicitud antes de hacerla visible.
+        </p>
+      </div>
+      {% if destination %}
+        <div class="rounded-md border-l-4 border-water bg-white/80 px-6 py-5 ring-1 ring-water/10">
+          <p class="itaca-kicker">Destino seleccionado</p>
+          <p class="mt-2 font-heading text-2xl font-bold text-water">{{ destination.name }}, {{ destination.department }}</p>
+        </div>
+      {% endif %}
+      <div class="rounded-md border border-water/10 bg-white/100 px-6 py-5">
+        <p class="text-sm font-bold uppercase text-earth">Qué preparar</p>
+        <ul class="mt-4 space-y-3 text-sm leading-6 text-ink/70">
+          <li>Nombre y descripción breve.</li>
+          <li>Un canal de contacto verificable.</li>
+          <li>Ubicación o referencia territorial.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <form method="post" novalidate class="itaca-form-shell">
+      {% csrf_token %}
+      {% for hidden_field in form.hidden_fields %}
+        {{ hidden_field }}
+      {% endfor %}
+
+      {% if form.non_field_errors %}
+        <div class="mb-8 border-l-4 border-red-700 bg-red-50 px-5 py-4 text-sm font-semibold text-red-900">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="space-y-6">
+      <section class="itaca-form-section">
+        <div class="border-b border-water/10 pb-4">
+          <p class="itaca-kicker">Destino y tipo de solicitud</p>
+          <h2 class="mt-2 font-heading text-3xl font-bold text-water">Ubica tu solicitud</h2>
+        </div>
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          {% if not destination %}
+            <div>
+              <label class="block text-sm font-bold text-water" for="{{ form.destination.id_for_label }}">{{ form.destination.label }}</label>
+              {{ form.destination }}
+              {% if form.destination.help_text %}<p class="mt-2 text-xs leading-5 text-ink/60">{{ form.destination.help_text }}</p>{% endif %}
+              {% for error in form.destination.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.submission_type.id_for_label }}">{{ form.submission_type.label }}</label>
+            {{ form.submission_type }}
+            {% for error in form.submission_type.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% if form.category.help_text %}<p class="mt-2 text-xs leading-5 text-ink/60">{{ form.category.help_text }}</p>{% endif %}
+            {% for error in form.category.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="itaca-form-section">
+        <div class="border-b border-water/10 pb-4">
+          <p class="itaca-kicker">Información del negocio</p>
+          <h2 class="mt-2 font-heading text-3xl font-bold text-water">Cuenta qué quieres registrar</h2>
+        </div>
+        <div class="mt-6 grid gap-5">
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.business_name.id_for_label }}">{{ form.business_name.label }}</label>
+            {{ form.business_name }}
+            {% for error in form.business_name.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.short_description.id_for_label }}">{{ form.short_description.label }}</label>
+            {{ form.short_description }}
+            {% if form.short_description.help_text %}<p class="mt-2 text-xs leading-5 text-ink/60">{{ form.short_description.help_text }}</p>{% endif %}
+            {% for error in form.short_description.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="grid gap-5 md:grid-cols-2">
+            <div>
+              <label class="block text-sm font-bold text-water" for="{{ form.services_text.id_for_label }}">{{ form.services_text.label }}</label>
+              {{ form.services_text }}
+              {% if form.services_text.help_text %}<p class="mt-2 text-xs leading-5 text-ink/60">{{ form.services_text.help_text }}</p>{% endif %}
+              {% for error in form.services_text.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-water" for="{{ form.opening_hours.id_for_label }}">{{ form.opening_hours.label }}</label>
+              {{ form.opening_hours }}
+              {% for error in form.opening_hours.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.price_range.id_for_label }}">{{ form.price_range.label }}</label>
+            {{ form.price_range }}
+            {% for error in form.price_range.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="itaca-form-section">
+        <div class="border-b border-water/10 pb-4">
+          <p class="text-sm font-bold uppercase text-earth">Contacto</p>
+          <h2 class="mt-2 font-heading text-3xl font-bold text-water">Cómo podemos revisar la información</h2>
+        </div>
+        <p class="mt-4 text-sm leading-6 text-ink/70">Indica al menos un canal de contacto: teléfono, WhatsApp o correo.</p>
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.contact_person.id_for_label }}">{{ form.contact_person.label }}</label>
+            {{ form.contact_person }}
+            {% for error in form.contact_person.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.contact_role.id_for_label }}">{{ form.contact_role.label }}</label>
+            {{ form.contact_role }}
+            {% for error in form.contact_role.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.whatsapp_number.id_for_label }}">{{ form.whatsapp_number.label }}</label>
+            {{ form.whatsapp_number }}
+            {% for error in form.whatsapp_number.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-water" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="itaca-form-section">
+        <div class="border-b border-water/10 pb-4">
+          <p class="itaca-kicker">Ubicación</p>
+          <h2 class="mt-2 font-heading text-3xl font-bold text-water">Dónde se encuentra</h2>
+        </div>
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-water" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+            {{ form.address }}
+            {% for error in form.address.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-bold text-water" for="{{ form.neighborhood_or_sector.id_for_label }}">{{ form.neighborhood_or_sector.label }}</label>
+            {{ form.neighborhood_or_sector }}
+            {% for error in form.neighborhood_or_sector.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.latitude.id_for_label }}">{{ form.latitude.label }}</label>
+            {{ form.latitude }}
+            {% if form.latitude.help_text %}<p class="mt-2 text-xs leading-5 text-ink/60">{{ form.latitude.help_text }}</p>{% endif %}
+            {% for error in form.latitude.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.longitude.id_for_label }}">{{ form.longitude.label }}</label>
+            {{ form.longitude }}
+            {% if form.longitude.help_text %}<p class="mt-2 text-xs leading-5 text-ink/60">{{ form.longitude.help_text }}</p>{% endif %}
+            {% for error in form.longitude.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="itaca-form-section">
+        <div class="border-b border-water/10 pb-4">
+          <p class="itaca-kicker">Redes y detalles adicionales</p>
+          <h2 class="mt-2 font-heading text-3xl font-bold text-water">Presencia digital</h2>
+        </div>
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.website_url.id_for_label }}">{{ form.website_url.label }}</label>
+            {{ form.website_url }}
+            {% for error in form.website_url.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.instagram_url.id_for_label }}">{{ form.instagram_url.label }}</label>
+            {{ form.instagram_url }}
+            {% for error in form.instagram_url.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-water" for="{{ form.facebook_url.id_for_label }}">{{ form.facebook_url.label }}</label>
+            {{ form.facebook_url }}
+            {% for error in form.facebook_url.errors %}<p class="mt-2 text-sm font-semibold text-red-700">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="mt-8 flex flex-col gap-3 border-t border-water/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
+        <p class="max-w-xl text-sm leading-6 text-ink/64">Esta solicitud quedará en estado pendiente para revisión administrativa.</p>
+        <button type="submit" class="itaca-btn-primary px-7">
+          Enviar solicitud
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

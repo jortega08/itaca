@@ -1,0 +1,51 @@
+<article class="itaca-card group overflow-hidden">
+  <div class="itaca-card-image aspect-[16/11]" style="background-color: var(--destination-primary);">
+    {% if experience.cover_image %}
+      <img src="{{ experience.cover_image.url }}" alt="Imagen de {{ experience.title }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
+    {% else %}
+      <div class="flex size-full flex-col justify-between p-6 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-accent));">
+        <span class="text-xs font-bold uppercase text-white/75">{{ experience.get_experience_type_display }}</span>
+        <span class="text-3xl font-bold leading-tight">{{ experience.duration|default:"Actividad local" }}</span>
+      </div>
+    {% endif %}
+    <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-water/45 to-transparent"></div>
+
+    {% if experience.is_featured %}
+      <span class="absolute left-4 top-4 itaca-badge bg-sun text-water">Experiencia destacada</span>
+    {% endif %}
+  </div>
+
+  <div class="p-6 sm:p-7">
+    <p class="text-xs font-bold uppercase text-earth">{{ experience.get_experience_type_display }}</p>
+    <h3 class="mt-3 text-2xl font-bold leading-tight text-water">{{ experience.title }}</h3>
+
+    <dl class="mt-4 space-y-2 text-sm leading-6 text-ink/70">
+      {% if experience.duration %}
+        <div class="flex gap-2">
+          <dt class="font-bold text-ink">Duración:</dt>
+          <dd>{{ experience.duration }}</dd>
+        </div>
+      {% endif %}
+      {% if experience.price_reference %}
+        <div class="flex gap-2">
+          <dt class="font-bold text-ink">Precio:</dt>
+          <dd>{{ experience.price_reference }}</dd>
+        </div>
+      {% endif %}
+      {% if experience.recommended_for %}
+        <div>
+          <dt class="font-bold text-ink">Recomendado para:</dt>
+          <dd>{{ experience.recommended_for }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+
+    {% if experience.short_description %}
+      <p class="mt-4 text-sm leading-6 text-ink/70">{{ experience.short_description }}</p>
+    {% endif %}
+
+    <a href="{{ experience.get_absolute_url }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
+      Ver experiencia
+    </a>
+  </div>
+</article>

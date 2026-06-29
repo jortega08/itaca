@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}{{ experience.title }} en {{ destination.name }} — Ítaca{% endblock %}
+
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
+  <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'experiences:experience_list' destination_slug=destination.slug %}">Experiencias</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-bold text-forest" aria-current="page">{{ experience.title }}</li>
+    </ol>
+  </nav>
+
+  <section class="bg-warm-white px-5 py-10 sm:px-8 lg:py-14">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+      <div class="flex min-h-[30rem] flex-col justify-end rounded-md px-6 py-8 text-white sm:px-8" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-accent));">
+        <div class="flex flex-wrap gap-3">
+          <span class="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase text-white ring-1 ring-white/30">{{ experience.get_experience_type_display }}</span>
+          {% if experience.is_featured %}
+            <span class="rounded-full bg-sun px-4 py-2 text-xs font-bold uppercase text-forest">Experiencia destacada</span>
+          {% endif %}
+        </div>
+        <p class="mt-8 text-sm font-bold uppercase text-white/75">{{ destination.name }}, {{ destination.department }}</p>
+        <h1 class="mt-4 font-serif text-5xl font-bold leading-[0.96] sm:text-6xl">{{ experience.title }}</h1>
+        <p class="mt-5 text-base font-semibold text-white/80">
+          {% if experience.duration %}{{ experience.duration }}{% endif %}
+          {% if experience.price_reference %}{% if experience.duration %} · {% endif %}{{ experience.price_reference }}{% endif %}
+        </p>
+        {% if experience.short_description %}
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/80">{{ experience.short_description }}</p>
+        {% endif %}
+      </div>
+
+      <div class="relative min-h-[22rem] overflow-hidden rounded-md bg-forest lg:min-h-full">
+        {% if experience.cover_image %}
+          <img src="{{ experience.cover_image.url }}" alt="Imagen de {{ experience.title }} en {{ destination.name }}" class="size-full object-cover">
+        {% else %}
+          <div class="flex size-full min-h-[22rem] items-end p-8 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
+            <p class="font-serif text-4xl font-bold">{{ experience.get_experience_type_display }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-20">
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_22rem]">
+      <div class="space-y-12">
+        <section class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
+          <h2 class="font-serif text-3xl font-bold text-forest">Sobre esta experiencia</h2>
+          {% if experience.description %}
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ experience.description }}</p>
+          {% elif experience.short_description %}
+            <p class="mt-4 text-base leading-8 text-ink/70">{{ experience.short_description }}</p>
+          {% else %}
+            <p class="mt-4 text-base leading-8 text-ink/70">Muy pronto tendremos mas informacion sobre esta experiencia.</p>
+          {% endif %}
+        </section>
+
+        {% if experience.requirements or experience.includes or experience.not_includes %}
+          <section>
+            <div class="mb-8 border-b border-forest/12 pb-5">
+              <p class="text-sm font-bold uppercase text-earth">Antes de vivirla</p>
+              <h2 class="mt-2 font-serif text-3xl font-bold text-forest">Informacion practica</h2>
+            </div>
+            <div class="grid gap-5 md:grid-cols-3">
+              {% if experience.requirements %}
+                <article class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+                  <h3 class="font-serif text-2xl font-bold text-forest">Requisitos</h3>
+                  <p class="mt-4 whitespace-pre-line text-sm leading-7 text-ink/70">{{ experience.requirements }}</p>
+                </article>
+              {% endif %}
+              {% if experience.includes %}
+                <article class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+                  <h3 class="font-serif text-2xl font-bold text-forest">Incluye</h3>
+                  <p class="mt-4 whitespace-pre-line text-sm leading-7 text-ink/70">{{ experience.includes }}</p>
+                </article>
+              {% endif %}
+              {% if experience.not_includes %}
+                <article class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+                  <h3 class="font-serif text-2xl font-bold text-forest">No incluye</h3>
+                  <p class="mt-4 whitespace-pre-line text-sm leading-7 text-ink/70">{{ experience.not_includes }}</p>
+                </article>
+              {% endif %}
+            </div>
+          </section>
+        {% endif %}
+
+        {% if experience.place %}
+          <section class="rounded-md bg-sand/50 p-6 ring-1 ring-forest/10">
+            <p class="text-sm font-bold uppercase text-earth">Lugar asociado</p>
+            <h2 class="mt-3 font-serif text-3xl font-bold text-forest">{{ experience.place.name }}</h2>
+            {% if experience.place.category %}
+              <p class="mt-2 text-sm font-semibold text-ink/70">{{ experience.place.category.name }}</p>
+            {% endif %}
+            {% if experience.place.short_description %}
+              <p class="mt-4 max-w-3xl text-sm leading-7 text-ink/70">{{ experience.place.short_description }}</p>
+            {% endif %}
+            <a href="{{ experience.place.get_absolute_url }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
+              Ver lugar asociado
+            </a>
+          </section>
+        {% endif %}
+
+        {% if related_experiences %}
+          <section>
+            <div class="mb-8 border-b border-forest/12 pb-5">
+              <p class="text-sm font-bold uppercase text-earth">Tambien puedes vivir</p>
+              <h2 class="mt-2 font-serif text-3xl font-bold text-forest">Experiencias relacionadas</h2>
+            </div>
+            <div class="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+              {% for related_experience in related_experiences %}
+                {% include "experiences/partials/experience_card.html" with experience=related_experience destination=destination %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+
+      <aside class="space-y-6">
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Datos rapidos</h2>
+          <dl class="mt-5 space-y-4 text-sm leading-6 text-ink/70">
+            <div>
+              <dt class="font-bold text-ink">Tipo</dt>
+              <dd>{{ experience.get_experience_type_display }}</dd>
+            </div>
+            {% if experience.duration %}
+              <div>
+                <dt class="font-bold text-ink">Duracion</dt>
+                <dd>{{ experience.duration }}</dd>
+              </div>
+            {% endif %}
+            {% if experience.price_reference %}
+              <div>
+                <dt class="font-bold text-ink">Precio de referencia</dt>
+                <dd>{{ experience.price_reference }}</dd>
+              </div>
+            {% endif %}
+            {% if experience.recommended_for %}
+              <div>
+                <dt class="font-bold text-ink">Recomendado para</dt>
+                <dd>{{ experience.recommended_for }}</dd>
+              </div>
+            {% endif %}
+            {% if experience.meeting_point %}
+              <div>
+                <dt class="font-bold text-ink">Punto de encuentro</dt>
+                <dd>{{ experience.meeting_point }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        </section>
+
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Contacto</h2>
+          {% if experience.contact_name %}
+            <p class="mt-3 text-sm font-semibold text-ink/70">{{ experience.contact_name }}</p>
+          {% endif %}
+          <div class="mt-5 grid gap-3">
+            {% if experience.contact_whatsapp %}
+              <a href="{{ experience.get_whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">WhatsApp</a>
+            {% endif %}
+            {% if experience.contact_phone %}
+              <a href="tel:{{ experience.contact_phone }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Llamar</a>
+            {% endif %}
+            {% if experience.website_url %}
+              <a href="{{ experience.website_url }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Sitio web</a>
+            {% endif %}
+            {% if experience.instagram_url %}
+              <a href="{{ experience.instagram_url }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Instagram</a>
+            {% endif %}
+            {% if experience.get_google_maps_url %}
+              <a href="{{ experience.get_google_maps_url }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Como llegar</a>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Explorar mas</h2>
+          <div class="mt-5 grid gap-3">
+            <a href="{% url 'experiences:experience_list' destination_slug=destination.slug %}" class="inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">Todas las experiencias</a>
+            <a href="{% url 'places:place_list' destination_slug=destination.slug %}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Ver lugares</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}

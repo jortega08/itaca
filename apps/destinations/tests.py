@@ -1,5 +1,11 @@
+from datetime import date, timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+
+from apps.events.models import Event
+from apps.experiences.models import Experience
+from apps.routes.models import Route
 
 from .models import Destination
 
@@ -141,3 +147,104 @@ class DestinationDetailViewTests(TestCase):
         self.assertContains(response, "Historia local de prueba.")
         self.assertContains(response, "Cultura llanera de prueba.")
         self.assertContains(response, "Sabana, agua y atardeceres.")
+
+    def test_destination_detail_links_to_event_list(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+
+        self.assertContains(
+            response,
+            reverse("events:event_list", kwargs={"destination_slug": destination.slug}),
+        )
+
+    def test_destination_detail_shows_upcoming_events(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+        Event.objects.create(
+            destination=destination,
+            title="Encuentro Cultural Itaca",
+            start_date=date.today() + timedelta(days=15),
+            short_description="Evento proximo de prueba.",
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+
+        self.assertContains(response, "Próximos eventos")
+        self.assertContains(response, "Encuentro Cultural Itaca")
+
+    def test_destination_detail_links_to_route_list(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+
+        self.assertContains(
+            response,
+            reverse("routes:route_list", kwargs={"destination_slug": destination.slug}),
+        )
+
+    def test_destination_detail_shows_featured_routes(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+        Route.objects.create(
+            destination=destination,
+            title="Plan familiar de un dia",
+            short_description="Ruta destacada de prueba.",
+            duration="1 dia",
+            is_featured=True,
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+
+        self.assertContains(response, "Rutas recomendadas")
+        self.assertContains(response, "Plan familiar de un dia")
+
+    def test_destination_detail_links_to_experience_list(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+
+        self.assertContains(
+            response,
+            reverse("experiences:experience_list", kwargs={"destination_slug": destination.slug}),
+        )
+
+    def test_destination_detail_shows_featured_experiences(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+        Experience.objects.create(
+            destination=destination,
+            title="Experiencia de cacao local",
+            short_description="Experiencia destacada de prueba.",
+            duration="2 horas",
+            is_featured=True,
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+
+        self.assertContains(response, "Experiencias destacadas")
+        self.assertContains(response, "Experiencia de cacao local")

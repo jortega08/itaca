@@ -1,31 +1,32 @@
-<article class="group overflow-hidden rounded-md bg-white shadow-sm ring-1 ring-forest/10 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+<article class="itaca-card group overflow-hidden">
   <a href="{{ destination.get_absolute_url }}" class="block focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 focus:ring-offset-warm-white" aria-label="Ver destino {{ destination.name }}, {{ destination.department }}">
-    <div class="relative aspect-[4/3] overflow-hidden bg-forest" style="background-color: {{ destination.primary_color|default:'#0B2E23' }};">
+    <div class="itaca-card-image aspect-[5/4]" style="background-color: {{ destination.primary_color|default:'#0B2E23' }};">
       {% if destination.cover_image %}
         <img src="{{ destination.cover_image.url }}" alt="Imagen turística de {{ destination.name }}, {{ destination.department }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
       {% elif destination.hero_image %}
         <img src="{{ destination.hero_image.url }}" alt="Imagen turística de {{ destination.name }}, {{ destination.department }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
       {% else %}
         <div class="flex size-full flex-col justify-between p-6 text-white" style="background: linear-gradient(135deg, {{ destination.primary_color|default:'#0B2E23' }}, {{ destination.secondary_color|default:'#E9D8B8' }});">
-          <span class="text-xs font-bold uppercase text-white/78">{{ destination.department }}</span>
-          <span class="font-serif text-4xl font-bold leading-none">{{ destination.name }}</span>
+          <span class="text-xs font-bold uppercase text-white/80">{{ destination.department }}</span>
+          <span class="font-heading text-4xl font-bold leading-none">{{ destination.name }}</span>
         </div>
       {% endif %}
+      <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-water/55 to-transparent"></div>
       {% if destination.is_featured %}
-        <span class="absolute left-4 top-4 rounded-full bg-sun px-3 py-1 text-xs font-bold text-forest">Destino destacado</span>
+        <span class="absolute left-4 top-4 itaca-badge bg-sun text-water">Destino destacado</span>
       {% endif %}
     </div>
 
-    <div class="p-6">
+    <div class="p-6 sm:p-7">
       <p class="text-xs font-bold uppercase text-earth">{{ destination.department }} · {{ destination.country }}</p>
-      <h2 class="mt-3 font-serif text-3xl font-bold leading-tight text-forest">{{ destination.name }}</h2>
+      <h2 class="mt-3 font-heading text-3xl font-bold leading-tight text-water">{{ destination.name }}</h2>
       {% if destination.tourism_slogan %}
-        <p class="mt-3 text-sm font-bold text-ink">{{ destination.tourism_slogan }}</p>
+        <p class="mt-3 text-sm font-bold text-forest">{{ destination.tourism_slogan }}</p>
       {% endif %}
       {% if destination.short_description %}
-        <p class="mt-4 text-sm leading-6 text-ink/72">{{ destination.short_description }}</p>
+        <p class="mt-4 text-sm leading-6 text-ink/70">{{ destination.short_description }}</p>
       {% endif %}
-      <span class="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-forest/20 px-5 py-2 text-sm font-bold text-forest transition group-hover:border-forest group-hover:bg-forest group-hover:text-white">
+      <span class="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-forest/20 px-5 py-2 text-sm font-bold text-forest transition group-hover:border-forest group-hover:bg-forest group-hover:text-warm-white">
         Ver destino
       </span>
     </div>

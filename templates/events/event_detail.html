@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} en {{ destination.name }} — Ítaca{% endblock %}
+
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
+  <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'events:event_list' destination_slug=destination.slug %}">Eventos</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-bold text-forest" aria-current="page">{{ event.title }}</li>
+    </ol>
+  </nav>
+
+  <section class="bg-warm-white px-5 py-10 sm:px-8 lg:py-14">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+      <div class="flex min-h-[30rem] flex-col justify-end rounded-md px-6 py-8 text-white sm:px-8" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
+        <div class="flex flex-wrap gap-3">
+          <span class="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase text-white ring-1 ring-white/30">{{ event.get_category_display }}</span>
+          {% if event.is_featured %}
+            <span class="rounded-full bg-sun px-4 py-2 text-xs font-bold uppercase text-forest">Destacado</span>
+          {% endif %}
+          {% if event.is_upcoming %}
+            <span class="rounded-full bg-white px-4 py-2 text-xs font-bold uppercase text-forest">Próximo</span>
+          {% endif %}
+        </div>
+        <p class="mt-8 text-sm font-bold uppercase text-white/75">{{ destination.name }}, {{ destination.department }}</p>
+        <h1 class="mt-4 font-serif text-5xl font-bold leading-[0.96] sm:text-6xl">{{ event.title }}</h1>
+        <p class="mt-5 text-base font-semibold text-white/80">
+          {{ event.start_date|date:"d/m/Y" }}
+          {% if event.end_date and event.end_date != event.start_date %}
+            - {{ event.end_date|date:"d/m/Y" }}
+          {% endif %}
+          {% if event.location_name %} · {{ event.location_name }}{% endif %}
+        </p>
+        {% if event.short_description %}
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/80">{{ event.short_description }}</p>
+        {% endif %}
+      </div>
+
+      <div class="relative min-h-[22rem] overflow-hidden rounded-md bg-forest lg:min-h-full">
+        {% if event.cover_image %}
+          <img src="{{ event.cover_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover">
+        {% else %}
+          <div class="flex size-full min-h-[22rem] items-end p-8 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-accent));">
+            <p class="font-serif text-4xl font-bold">{{ event.get_category_display }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-20">
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_22rem]">
+      <div class="space-y-12">
+        <section class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
+          <h2 class="font-serif text-3xl font-bold text-forest">Sobre este evento</h2>
+          {% if event.description %}
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ event.description }}</p>
+          {% elif event.short_description %}
+            <p class="mt-4 text-base leading-8 text-ink/70">{{ event.short_description }}</p>
+          {% else %}
+            <p class="mt-4 text-base leading-8 text-ink/70">Muy pronto tendremos más información sobre este evento.</p>
+          {% endif %}
+        </section>
+
+        {% if related_events %}
+          <section>
+            <div class="mb-8 border-b border-forest/12 pb-5">
+              <p class="text-sm font-bold uppercase text-earth">También en {{ destination.name }}</p>
+              <h2 class="mt-2 font-serif text-3xl font-bold text-forest">Eventos relacionados</h2>
+            </div>
+            <div class="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+              {% for related_event in related_events %}
+                {% include "events/partials/event_card.html" with event=related_event destination=destination %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+
+      <aside class="space-y-6">
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Fecha y lugar</h2>
+          <dl class="mt-5 space-y-4 text-sm leading-6 text-ink/70">
+            <div>
+              <dt class="font-bold text-ink">Fecha</dt>
+              <dd>
+                {{ event.start_date|date:"d/m/Y" }}
+                {% if event.end_date and event.end_date != event.start_date %}
+                  - {{ event.end_date|date:"d/m/Y" }}
+                {% endif %}
+              </dd>
+            </div>
+            {% if event.start_time %}
+              <div>
+                <dt class="font-bold text-ink">Hora</dt>
+                <dd>
+                  {{ event.start_time|time:"g:i a" }}
+                  {% if event.end_time %}- {{ event.end_time|time:"g:i a" }}{% endif %}
+                </dd>
+              </div>
+            {% endif %}
+            {% if event.location_name %}
+              <div>
+                <dt class="font-bold text-ink">Lugar</dt>
+                <dd>{{ event.location_name }}</dd>
+              </div>
+            {% endif %}
+            {% if event.address %}
+              <div>
+                <dt class="font-bold text-ink">Dirección</dt>
+                <dd>{{ event.address }}</dd>
+              </div>
+            {% endif %}
+            {% if event.organizer_name %}
+              <div>
+                <dt class="font-bold text-ink">Organiza</dt>
+                <dd>{{ event.organizer_name }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        </section>
+
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Contacto</h2>
+          <div class="mt-5 grid gap-3">
+            {% if event.get_whatsapp_url %}
+              <a href="{{ event.get_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">WhatsApp</a>
+            {% endif %}
+            {% if event.contact_phone %}
+              <a href="tel:{{ event.contact_phone }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Llamar</a>
+            {% endif %}
+            {% if event.website_url %}
+              <a href="{{ event.website_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Sitio web</a>
+            {% endif %}
+            {% if event.instagram_url %}
+              <a href="{{ event.instagram_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Instagram</a>
+            {% endif %}
+            {% if event.get_google_maps_url %}
+              <a href="{{ event.get_google_maps_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Cómo llegar</a>
+            {% endif %}
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}

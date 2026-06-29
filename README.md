@@ -6,7 +6,26 @@ El viaje empieza aquí.
 
 Ítaca es una plataforma turística colombiana multi-destino para descubrir destinos, experiencias, alojamientos, restaurantes, eventos y planes locales.
 
-Villanueva, Casanare será el primer destino piloto, pero la arquitectura está diseñada para crecer a múltiples ciudades y municipios de Colombia.
+Villanueva, Casanare es el primer destino piloto. La arquitectura está preparada para crecer a múltiples ciudades y municipios de Colombia sin acoplar el producto a un único territorio.
+
+## Estado funcional del MVP
+
+El MVP cuenta actualmente con:
+
+- Home global.
+- Listado público de destinos.
+- Página individual de destino con narrativa e identidad local.
+- Directorio de lugares por destino.
+- Ficha individual de lugar.
+- Tracking de contacto para lugares.
+- Mapa público por destino con Leaflet.
+- Eventos por destino.
+- Rutas y planes sugeridos por destino.
+- Experiencias por destino.
+- Solicitudes públicas de registro.
+- Conversión manual de solicitudes a lugares inactivos.
+- Datos semilla ficticios de desarrollo.
+- Tests automatizados para los módulos principales.
 
 ## Stack
 
@@ -14,14 +33,36 @@ Villanueva, Casanare será el primer destino piloto, pero la arquitectura está 
 - Wagtail CMS
 - PostgreSQL/PostGIS
 - Django Templates
-- HTMX preparado para fases futuras
+- HTMX preparado para interacciones progresivas
 - Tailwind CSS
 - Leaflet
 - Docker
 
-## Instalación local con Docker
+## Identidad visual
 
-1. Copia las variables de entorno de ejemplo:
+Ítaca usa una identidad visual basada en:
+
+- Logo oficial: `static/brand/LOGO_ITACA.svg`
+- Títulos: Playfair Display
+- Cuerpo/UI: DM Sans
+
+La carpeta `static/brand/` contiene los assets oficiales de marca. El logo se integra en header y footer con el alt `Ítaca — El viaje empieza aquí`.
+
+### Paleta oficial
+
+- Azul profundo: `#0D2340`
+- Terracota: `#C65A2E`
+- Arena cálida: `#E7D7B6`
+- Verde natural: `#2F684F`
+- Oro suave: `#D4AF37`
+- Blanco cálido: `#FAF7F2`
+- Grafito: `#333333`
+
+La marca global mantiene coherencia visual en navegación, botones, tarjetas y estados vacíos. Los destinos conservan sus colores propios como capa de acento local.
+
+## Instalación local
+
+1. Copia las variables de entorno:
 
    ```bash
    cp .env.example .env
@@ -33,7 +74,7 @@ Villanueva, Casanare será el primer destino piloto, pero la arquitectura está 
    docker compose up --build
    ```
 
-3. En otra terminal, ejecuta migraciones:
+3. Ejecuta migraciones:
 
    ```bash
    docker compose exec web python manage.py migrate
@@ -45,64 +86,97 @@ Villanueva, Casanare será el primer destino piloto, pero la arquitectura está 
    docker compose exec web python manage.py createsuperuser
    ```
 
-5. Visita la aplicación:
+5. Carga datos semilla:
+
+   ```bash
+   docker compose exec web python manage.py seed_itaca_base
+   ```
+
+6. Visita la aplicación:
 
    - Home pública: http://localhost:8000/
    - Admin Wagtail: http://localhost:8000/admin/
    - Admin Django: http://localhost:8000/django-admin/
 
-> Nota: el proyecto usa GeoDjango/PostGIS. En desarrollo se recomienda Docker porque la imagen instala GDAL/GEOS/PROJ. Si se ejecuta directamente en Windows, esas librerías nativas deben estar instaladas y visibles para Python.
+> Nota: el proyecto usa GeoDjango/PostGIS. En desarrollo se recomienda Docker porque la imagen instala GDAL, GEOS y PROJ. Si se ejecuta directamente en Windows, esas librerías nativas deben estar instaladas y visibles para Python.
 
-## Comandos básicos
+## Variables de entorno
+
+El archivo `.env.example` incluye las variables mínimas para desarrollo:
+
+```env
+DJANGO_SECRET_KEY=change-me
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+DATABASE_URL=postgis://itaca:itaca@db:5432/itaca
+CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
+WAGTAILADMIN_BASE_URL=http://localhost:8000
+```
+
+El archivo `.env` real no debe versionarse.
+
+## Comandos principales
 
 ```bash
 docker compose up --build
-docker compose exec web python manage.py makemigrations
 docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
-npm install
-npm run dev:css
+docker compose exec web python manage.py seed_itaca_base
+docker compose exec web python manage.py test
 npm run build:css
-python manage.py runserver
 ```
 
-## Datos base
-
-Para cargar datos iniciales de desarrollo:
+Comandos útiles adicionales:
 
 ```bash
-python manage.py seed_itaca_base
+npm install
+npm run dev:css
+node --check static/js/place-map.js
+docker compose exec web python manage.py check
+docker compose exec web python manage.py makemigrations --check --dry-run
 ```
 
-Con Docker:
+## Cargar datos semilla
+
+Para cargar datos iniciales de desarrollo:
 
 ```bash
 docker compose exec web python manage.py seed_itaca_base
 ```
 
-El comando crea:
+El comando crea o actualiza de forma idempotente:
 
 - Destino piloto Villanueva, Casanare.
 - Categorías base.
 - Servicios base.
-- Lugares ficticios de desarrollo.
+- Lugares ficticios con coordenadas aproximadas.
+- Eventos ficticios.
+- Rutas ficticias con paradas.
+- Experiencias ficticias.
 
-El comando `seed_itaca_base` crea datos ficticios de desarrollo para Villanueva, Casanare, incluyendo coordenadas aproximadas para probar el mapa localmente.
+Los datos semilla son solo para desarrollo y validación visual. No representan establecimientos, programación ni oferta turística oficial.
 
-Estas coordenadas no representan ubicaciones reales de establecimientos.
-
-## Rutas públicas actuales
+## Rutas públicas principales
 
 - `/` — Home global de Ítaca.
 - `/destinos/` — Listado público de destinos activos.
-- `/destinos/<slug>/` — Página individual de destino con identidad visual y narrativa local.
+- `/destinos/<slug>/` — Página individual de destino.
 - `/destinos/<slug>/lugares/` — Directorio público de lugares activos por destino.
 - `/destinos/<slug>/lugares/<place_slug>/` — Página individual de lugar.
 - `/destinos/<slug>/lugares/<place_slug>/contacto/<click_type>/` — Redirección con tracking de contacto.
 - `/destinos/<slug>/mapa/` — Mapa público de lugares por destino.
 - `/destinos/<slug>/mapa/puntos/` — Endpoint JSON interno para puntos del mapa.
+- `/destinos/<slug>/eventos/` — Listado público de eventos por destino.
+- `/destinos/<slug>/eventos/<event_slug>/` — Página individual de evento.
+- `/destinos/<slug>/rutas/` — Listado público de rutas y planes sugeridos por destino.
+- `/destinos/<slug>/rutas/<route_slug>/` — Página individual de ruta o plan sugerido.
+- `/destinos/<slug>/experiencias/` — Listado público de experiencias por destino.
+- `/destinos/<slug>/experiencias/<experience_slug>/` — Página individual de experiencia.
+- `/registrar-negocio/` — Formulario público global para solicitar aparecer en Ítaca.
+- `/destinos/<slug>/registrar-negocio/` — Formulario público preasociado a un destino.
+- `/registrar-negocio/gracias/` — Confirmación de solicitud recibida.
 
-Tipos válidos de contacto:
+Tipos válidos de tracking de contacto:
 
 - `whatsapp`
 - `phone`
@@ -111,20 +185,68 @@ Tipos válidos de contacto:
 - `instagram`
 - `facebook`
 
-Rutas futuras preparadas por destino:
+## Administración
 
-- `/destinos/<slug>/eventos/`
-- `/destinos/<slug>/rutas/`
-- `/destinos/<slug>/experiencias/`
+- Wagtail está disponible en `/admin/` para gestión editorial.
+- Django admin está disponible en `/django-admin/` para administración técnica.
+- Los destinos, lugares, eventos, rutas, experiencias y solicitudes se gestionan desde el admin.
 
-El mapa usa Leaflet y OpenStreetMap en la etapa inicial. En producción se podrá evaluar un proveedor de tiles más robusto si el tráfico aumenta.
+## Flujo de solicitudes
+
+Las solicitudes públicas (`BusinessSubmission`) no se publican automáticamente.
+
+1. Una persona envía una solicitud desde `/registrar-negocio/` o desde una ruta contextual de destino.
+2. La solicitud entra en estado `pending`.
+3. El equipo revisa la información desde el administrador.
+4. Una solicitud revisada puede convertirse manualmente en un `Place`.
+5. El lugar creado queda inicialmente como:
+
+- `is_active=False`
+- `is_verified=False`
+- `is_featured=False`
+
+Esto permite que el administrador revise y complete la ficha antes de publicarla.
+
+## Testing
+
+Suite principal del MVP:
+
+```bash
+docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput
+```
+
+Validaciones complementarias:
+
+```bash
+npm run build:css
+node --check static/js/place-map.js
+docker compose exec web python manage.py check
+docker compose exec web python manage.py makemigrations --check --dry-run
+```
+
+El checklist funcional del MVP está documentado en `docs/CHECKLIST_MVP.md`.
+
+## Advertencias conocidas
+
+Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compatibilidad futura entre Wagtail/treebeard. No impiden ejecución ni pruebas del MVP. Se revisarán en una fase de actualización de dependencias.
+
+`npm run build:css` puede mostrar un aviso de Browserslist sobre `caniuse-lite`. En la Fase 15 se ejecutó `npx update-browserslist-db@latest`; el comando reportó que `caniuse-lite` estaba actualizado y que no había cambios de navegadores objetivo. El aviso no bloquea la compilación.
+
+## Próximas fases sugeridas
+
+- Endurecimiento de despliegue y configuración productiva.
+- Revisión de dependencias Wagtail/treebeard cuando exista una actualización segura.
+- Panel público para negocios.
+- Autenticación pública.
+- Reservas, pagos, reviews y favoritos.
+- Analítica ampliada por eventos, rutas y experiencias.
 
 ## Estructura del proyecto
 
 - `apps/`: aplicaciones Django del dominio turístico.
 - `apps/core/`: home global y páginas generales.
-- `apps/destinations/`: destinos, identidad visual y narrativa local en fases futuras.
-- `apps/places/`: restaurantes, hoteles, alojamientos, piscinas, sitios turísticos y categorías asociadas.
+- `apps/destinations/`: destinos e identidad local.
+- `apps/places/`: lugares, categorías, servicios, mapa y tracking de contacto.
 - `apps/events/`: eventos asociados a destinos.
 - `apps/routes/`: rutas turísticas o planes sugeridos.
 - `apps/experiences/`: experiencias locales y actividades.
@@ -133,8 +255,8 @@ El mapa usa Leaflet y OpenStreetMap en la etapa inicial. En producción se podr�
 - `config/settings/`: configuración separada por entorno.
 - `templates/`: templates Django server-rendered.
 - `static/`: entrada y salida de Tailwind, JavaScript y assets.
-- `docs/`: decisiones técnicas y changelog de desarrollo.
+- `docs/`: decisiones técnicas, changelog y checklist del MVP.
 
 ## Estado actual
 
-Fase 08: Datos semilla georreferenciados y validación visual del mapa.
+Fase 15: cierre técnico del MVP y preparación de versión estable.

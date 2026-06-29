@@ -76,6 +76,94 @@ Se usa Leaflet con OpenStreetMap para el MVP por simplicidad, bajo costo y facil
 
 Los lugares ficticios de desarrollo incluyen coordenadas aproximadas para permitir pruebas visuales del mapa, popups, filtros y tracking de contacto. Estas coordenadas son de desarrollo y no representan ubicaciones reales de negocios.
 
+## Eventos contextualizados por destino
+
+Los eventos se implementan dentro de `/destinos/<slug>/eventos/` para mantener la estructura territorial de Ítaca y evitar agendas globales descontextualizadas.
+
+## Categorías de evento como choices en el MVP
+
+Las categorías de eventos se manejan inicialmente como `CharField` con choices para evitar sobreingeniería. Si la agenda crece, se podrá extraer un modelo `EventCategory`.
+
+## Sin tracking de eventos en esta fase
+
+Los enlaces de contacto de eventos pueden ser directos en esta fase. El tracking de eventos se evaluará cuando existan necesidades de analítica más precisas.
+
+## Rutas como planes editoriales por destino
+
+Las rutas se implementan como contenido editorial estructurado, no como cálculo automático de recorridos. Esto permite orientar al turista sin depender de APIs externas ni complejidad prematura.
+
+## Paradas de ruta asociables a lugares
+
+Cada ruta puede tener paradas libres o asociadas a lugares existentes. Esto permite conectar el contenido editorial con el directorio de lugares sin obligar a que todas las paradas sean negocios registrados.
+
+## Sin mapa de ruta en esta fase
+
+El mapa de ruta se excluye para controlar el alcance. Primero se valida la utilidad editorial de las rutas y luego se podrá añadir visualización geográfica.
+
+## Experiencias como actividades concretas por destino
+
+Las experiencias se modelan como actividades individuales asociadas a un destino. Esto las diferencia de las rutas, que organizan varios pasos o paradas.
+
+## Relación opcional entre experiencia y lugar
+
+Una experiencia puede estar vinculada a un lugar existente, pero también puede existir como actividad independiente. Esto permite representar actividades comunitarias, rurales, naturales o culturales sin depender siempre de un establecimiento registrado.
+
+## Sin reservas ni pagos en experiencias
+
+Las experiencias se publican como contenido informativo y de contacto. Reservas, disponibilidad y pagos se excluyen para evitar complejidad prematura.
+
+## Solicitudes públicas sin publicación automática
+
+Las solicitudes de negocios, lugares o experiencias entran como registros pendientes de revisión. Esto evita publicar información incorrecta, duplicada o no verificada.
+
+## Registro global y registro contextual por destino
+
+Ítaca permite registrar una solicitud desde una ruta global o desde un destino específico. Esto mantiene flexibilidad para nuevos destinos y mejora la experiencia del usuario cuando ya está navegando una ciudad o municipio.
+
+## Sin panel público para negocios en esta fase
+
+El MVP permite recibir solicitudes, pero no implementa login ni panel de autogestión para negocios. Esto reduce complejidad y mantiene control editorial inicial.
+
+## Conversión manual y control editorial
+
+Las solicitudes públicas pueden convertirse manualmente en lugares desde el administrador, pero nunca se publican automáticamente. El `Place` creado queda inactivo hasta que un administrador complete la revisión.
+
+## Relación entre solicitud y lugar convertido
+
+`BusinessSubmission` mantiene una referencia opcional a `converted_place` para evitar conversiones duplicadas y conservar trazabilidad entre la solicitud original y el contenido creado.
+
+## No conversión automática de servicios
+
+El campo `services_text` no se transforma automáticamente en entidades `Service`. Esta decisión evita crear servicios duplicados, mal escritos o inconsistentes sin revisión editorial.
+
+## Identidad visual global de Ítaca
+
+Ítaca adopta una identidad visual global basada en la paleta azul profundo, terracota, arena cálida, verde natural, oro suave, blanco cálido y grafito. Esta identidad da coherencia a toda la plataforma y evita que el MVP se perciba como un directorio genérico.
+
+## Tipografía editorial y turística
+
+Playfair Display se usa para títulos y elementos editoriales, mientras que DM Sans se usa para cuerpo, navegación, formularios y componentes funcionales. Esta combinación refuerza una experiencia turística cálida sin sacrificar legibilidad.
+
+## Marca global más identidad local
+
+La marca global de Ítaca mantiene consistencia visual, mientras que cada destino puede aportar acentos locales mediante colores, imágenes y narrativa propia. La identidad del destino complementa la marca nacional, no la reemplaza.
+
+## Consolidación antes de nuevas funcionalidades
+
+Antes de agregar reservas, pagos, reviews o paneles públicos, se consolida la experiencia visual y la navegación del MVP para reducir deuda técnica y mejorar coherencia.
+
+## Refinamiento visual posterior a identidad inicial
+
+La primera aplicación de identidad visual no fue suficiente para alcanzar la calidad visual esperada. Se incorpora una fase de dirección de arte para ajustar jerarquía, composición, espaciado y uso controlado de la paleta oficial.
+
+## Cierre técnico antes de nuevas funcionalidades
+
+Después de completar los módulos principales del MVP, se realiza una fase de consolidación técnica y documentación para estabilizar la base antes de agregar funcionalidades más complejas como reservas, pagos, reviews o autenticación pública.
+
+## Warnings conocidos Wagtail/treebeard
+
+Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compatibilidad futura entre Wagtail/treebeard. No impiden ejecución ni pruebas del MVP. Se revisarán en una fase de actualización de dependencias.
+
 ## Slugs únicos por destino en lugares
 
 Los lugares usan slug único por destino, permitiendo que diferentes ciudades tengan negocios o lugares con nombres similares sin conflicto global. La URL pública futura conserva la estructura `/destinos/<destination_slug>/lugares/<place_slug>/`.

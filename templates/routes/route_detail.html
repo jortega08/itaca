@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ route.title }} en {{ destination.name }} — Ítaca{% endblock %}
+
+{% block meta_description %}{{ meta_description }}{% endblock %}
+
+{% block content %}
+<div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
+  <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'routes:route_list' destination_slug=destination.slug %}">Rutas</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-bold text-forest" aria-current="page">{{ route.title }}</li>
+    </ol>
+  </nav>
+
+  <section class="bg-warm-white px-5 py-10 sm:px-8 lg:py-14">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+      <div class="flex min-h-[30rem] flex-col justify-end rounded-md px-6 py-8 text-white sm:px-8" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-accent));">
+        <div class="flex flex-wrap gap-3">
+          <span class="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase text-white ring-1 ring-white/30">{{ route.get_route_type_display }}</span>
+          {% if route.is_featured %}
+            <span class="rounded-full bg-sun px-4 py-2 text-xs font-bold uppercase text-forest">Ruta destacada</span>
+          {% endif %}
+        </div>
+        <p class="mt-8 text-sm font-bold uppercase text-white/75">{{ destination.name }}, {{ destination.department }}</p>
+        <h1 class="mt-4 font-serif text-5xl font-bold leading-[0.96] sm:text-6xl">{{ route.title }}</h1>
+        <p class="mt-5 text-base font-semibold text-white/80">
+          {% if route.duration %}{{ route.duration }}{% endif %}
+          {% if route.difficulty %}{% if route.duration %} · {% endif %}Dificultad {{ route.get_difficulty_display|lower }}{% endif %}
+        </p>
+        {% if route.short_description %}
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/80">{{ route.short_description }}</p>
+        {% endif %}
+      </div>
+
+      <div class="relative min-h-[22rem] overflow-hidden rounded-md bg-forest lg:min-h-full">
+        {% if route.cover_image %}
+          <img src="{{ route.cover_image.url }}" alt="Imagen de {{ route.title }} en {{ destination.name }}" class="size-full object-cover">
+        {% else %}
+          <div class="flex size-full min-h-[22rem] items-end p-8 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
+            <p class="font-serif text-4xl font-bold">{{ route.get_route_type_display }}</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-20">
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_22rem]">
+      <div class="space-y-12">
+        <section class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
+          <h2 class="font-serif text-3xl font-bold text-forest">Sobre esta ruta</h2>
+          {% if route.description %}
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ route.description }}</p>
+          {% elif route.short_description %}
+            <p class="mt-4 text-base leading-8 text-ink/70">{{ route.short_description }}</p>
+          {% else %}
+            <p class="mt-4 text-base leading-8 text-ink/70">Muy pronto tendremos más información sobre esta ruta.</p>
+          {% endif %}
+        </section>
+
+        <section>
+          <div class="mb-8 border-b border-forest/12 pb-5">
+            <p class="text-sm font-bold uppercase text-earth">Recorrido sugerido</p>
+            <h2 class="mt-2 font-serif text-3xl font-bold text-forest">Paradas</h2>
+          </div>
+          {% if stops %}
+            <ol class="space-y-5">
+              {% for stop in stops %}
+                <li class="grid gap-4 border-l-4 bg-white px-6 py-6 ring-1 ring-forest/10 md:grid-cols-[4rem_1fr]" style="border-color: var(--destination-secondary);">
+                  <div class="font-serif text-4xl font-bold text-forest">{{ stop.order }}</div>
+                  <div>
+                    <h3 class="font-serif text-2xl font-bold text-forest">{{ stop.title }}</h3>
+                    {% if stop.description %}
+                      <p class="mt-3 text-sm leading-7 text-ink/70">{{ stop.description }}</p>
+                    {% endif %}
+                    <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/70">
+                      {% if stop.estimated_time %}
+                        <div>
+                          <dt class="font-bold text-ink">Tiempo estimado</dt>
+                          <dd>{{ stop.estimated_time }}</dd>
+                        </div>
+                      {% endif %}
+                      {% if stop.place %}
+                        <div>
+                          <dt class="font-bold text-ink">Lugar relacionado</dt>
+                          <dd><a class="font-bold text-forest underline decoration-forest/30 underline-offset-4" href="{{ stop.place.get_absolute_url }}">{{ stop.place.name }}</a></dd>
+                        </div>
+                      {% endif %}
+                    </dl>
+                    {% if stop.tips %}
+                      <p class="mt-4 rounded-md bg-sand/50 px-4 py-3 text-sm leading-6 text-ink/70">{{ stop.tips }}</p>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="border-l-4 border-sun bg-sand/50 px-6 py-5 text-sm leading-6 text-ink/70">Esta ruta aún no tiene paradas publicadas.</p>
+          {% endif %}
+        </section>
+
+        {% if related_routes %}
+          <section>
+            <div class="mb-8 border-b border-forest/12 pb-5">
+              <p class="text-sm font-bold uppercase text-earth">También puedes recorrer</p>
+              <h2 class="mt-2 font-serif text-3xl font-bold text-forest">Rutas relacionadas</h2>
+            </div>
+            <div class="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+              {% for related_route in related_routes %}
+                {% include "routes/partials/route_card.html" with route=related_route destination=destination %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+
+      <aside class="space-y-6">
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Datos rápidos</h2>
+          <dl class="mt-5 space-y-4 text-sm leading-6 text-ink/70">
+            <div>
+              <dt class="font-bold text-ink">Tipo</dt>
+              <dd>{{ route.get_route_type_display }}</dd>
+            </div>
+            {% if route.duration %}
+              <div>
+                <dt class="font-bold text-ink">Duración</dt>
+                <dd>{{ route.duration }}</dd>
+              </div>
+            {% endif %}
+            {% if route.difficulty %}
+              <div>
+                <dt class="font-bold text-ink">Dificultad</dt>
+                <dd>{{ route.get_difficulty_display }}</dd>
+              </div>
+            {% endif %}
+            {% if route.recommended_for %}
+              <div>
+                <dt class="font-bold text-ink">Recomendado para</dt>
+                <dd>{{ route.recommended_for }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        </section>
+
+        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
+          <h2 class="font-serif text-2xl font-bold text-forest">Explorar más</h2>
+          <div class="mt-5 grid gap-3">
+            <a href="{% url 'routes:route_list' destination_slug=destination.slug %}" class="inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">Todas las rutas</a>
+            <a href="{% url 'places:place_list' destination_slug=destination.slug %}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Ver lugares</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}

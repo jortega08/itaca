@@ -147,7 +147,7 @@
             radius: point.is_featured ? 9 : 7,
             color: "#ffffff",
             weight: 2,
-            fillColor: point.is_verified ? "#1F6F43" : "#2F80ED",
+            fillColor: point.is_verified ? "#2F684F" : "#0D2340",
             fillOpacity: 0.92,
           }).bindPopup(buildPopup(point), {
             className: "itaca-map-popup",

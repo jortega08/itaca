@@ -1,0 +1,62 @@
+<article class="itaca-card group overflow-hidden">
+  <div class="itaca-card-image aspect-[16/11]" style="background-color: var(--destination-primary);">
+    {% if event.cover_image %}
+      <img src="{{ event.cover_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
+    {% else %}
+      <div class="flex size-full flex-col justify-between p-6 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
+        <span class="text-xs font-bold uppercase text-white/75">{{ event.get_category_display }}</span>
+        <span class="text-3xl font-bold leading-tight">{{ event.start_date|date:"d/m/Y" }}</span>
+      </div>
+    {% endif %}
+    <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-water/45 to-transparent"></div>
+
+    <div class="absolute left-4 top-4 flex flex-wrap gap-2">
+      {% if event.is_featured %}
+        <span class="itaca-badge bg-sun text-water">Destacado</span>
+      {% endif %}
+      {% if event.is_upcoming %}
+        <span class="itaca-badge bg-white text-forest">Próximo</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="p-6 sm:p-7">
+    <p class="text-xs font-bold uppercase text-earth">{{ event.get_category_display }}</p>
+    <h3 class="mt-3 text-2xl font-bold leading-tight text-water">{{ event.title }}</h3>
+
+    <dl class="mt-4 space-y-2 text-sm leading-6 text-ink/70">
+      <div class="flex gap-2">
+        <dt class="font-bold text-ink">Fecha:</dt>
+        <dd>
+          {{ event.start_date|date:"d/m/Y" }}
+          {% if event.end_date and event.end_date != event.start_date %}
+            - {{ event.end_date|date:"d/m/Y" }}
+          {% endif %}
+        </dd>
+      </div>
+      {% if event.start_time %}
+        <div class="flex gap-2">
+          <dt class="font-bold text-ink">Hora:</dt>
+          <dd>
+            {{ event.start_time|time:"g:i a" }}
+            {% if event.end_time %}- {{ event.end_time|time:"g:i a" }}{% endif %}
+          </dd>
+        </div>
+      {% endif %}
+      {% if event.location_name %}
+        <div class="flex gap-2">
+          <dt class="font-bold text-ink">Lugar:</dt>
+          <dd>{{ event.location_name }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+
+    {% if event.short_description %}
+      <p class="mt-4 text-sm leading-6 text-ink/70">{{ event.short_description }}</p>
+    {% endif %}
+
+    <a href="{{ event.get_absolute_url }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
+      Ver evento
+    </a>
+  </div>
+</article>

@@ -8,35 +8,37 @@
   <meta name="description" content="{% block meta_description %}Ítaca es una plataforma turística colombiana multi-destino para descubrir destinos, experiencias y planes locales.{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
-<body class="min-h-screen bg-warm-white text-ink antialiased">
-  <header class="relative z-20 border-b border-white/15 bg-forest text-white">
-    <nav class="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between px-5 py-3 sm:px-8" aria-label="Navegación principal">
-      <a href="{% url 'core:home' %}" class="group inline-flex items-center gap-3" aria-label="Ítaca inicio">
-        <span class="flex size-10 items-center justify-center rounded-full border border-white/30 bg-white/10 font-serif text-xl font-bold">Í</span>
+<body class="min-h-screen bg-warm-white font-body text-ink antialiased">
+  <header class="relative z-20 border-b border-water/10 bg-warm-white/95 text-ink shadow-[0_10px_34px_rgba(13,35,64,0.05)] backdrop-blur">
+    <nav class="itaca-container flex min-h-[4.5rem] items-center justify-between py-3" aria-label="Navegación principal">
+      <a href="{% url 'core:home' %}" class="group inline-flex items-center gap-3" aria-label="Ítaca — El viaje empieza aquí">
+        <span class="flex size-12 items-center justify-center overflow-hidden rounded-md bg-white/80 p-1.5 ring-1 ring-water/10 transition group-hover:ring-earth/30">
+          <img src="{% static 'brand/LOGO_ITACA.svg' %}" alt="Ítaca — El viaje empieza aquí" class="size-full object-contain">
+        </span>
         <span class="flex flex-col leading-tight">
-          <span class="font-serif text-xl font-bold">Ítaca</span>
-          <span class="text-xs text-white/72">El viaje empieza aquí</span>
+          <span class="font-heading text-2xl font-bold text-water">Ítaca</span>
+          <span class="text-xs font-semibold text-ink/60">El viaje empieza aquí</span>
         </span>
       </a>
 
-      <div class="hidden items-center gap-8 text-sm font-semibold text-white/82 md:flex">
-        <a class="transition hover:text-white {% if request.resolver_match.app_name == 'core' %}text-sun{% endif %}" href="{% url 'core:home' %}">Inicio</a>
-        <a class="transition hover:text-white {% if request.resolver_match.app_name == 'destinations' %}text-sun{% endif %}" href="{% url 'destinations:destination_list' %}">Destinos</a>
-        <a class="transition hover:text-white" href="#registrar-negocio">Registrar mi negocio</a>
+      <div class="hidden items-center gap-8 md:flex">
+        <a class="itaca-nav-link {% if request.resolver_match.app_name == 'core' %}text-earth{% endif %}" href="{% url 'core:home' %}">Inicio</a>
+        <a class="itaca-nav-link {% if request.resolver_match.app_name == 'destinations' %}text-earth{% endif %}" href="{% url 'destinations:destination_list' %}">Destinos</a>
+        <a class="inline-flex min-h-11 items-center justify-center rounded-full border border-earth/25 bg-sand/50 px-5 py-2 text-sm font-bold text-water transition hover:border-earth hover:bg-earth hover:text-warm-white {% if request.resolver_match.app_name == 'submissions' %}ring-2 ring-sun ring-offset-2 ring-offset-warm-white{% endif %}" href="{% url 'submissions:business_submission_create' %}">Registrar mi negocio</a>
       </div>
 
       <details class="relative md:hidden">
-        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold transition hover:bg-white/15" aria-label="Abrir menú">
+        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-water/20 bg-white text-sm font-bold text-water transition hover:bg-sand/40" aria-label="Abrir menú">
           <span aria-hidden="true">☰</span>
         </summary>
-        <div class="absolute right-0 mt-3 w-56 rounded-md border border-forest/10 bg-warm-white p-2 text-ink shadow-xl">
+        <div class="absolute right-0 mt-3 w-60 rounded-md border border-water/10 bg-warm-white p-2 text-ink shadow-xl">
           <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'core:home' %}">Inicio</a>
           <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'destinations:destination_list' %}">Destinos</a>
-          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="#registrar-negocio">Registrar mi negocio</a>
+          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'submissions:business_submission_create' %}">Registrar mi negocio</a>
         </div>
       </details>
     </nav>
@@ -46,13 +48,26 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-ink px-5 py-10 text-white sm:px-8">
-    <div class="mx-auto flex max-w-7xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
+  <footer class="bg-water px-5 py-14 text-white sm:px-8">
+    <div class="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-end">
       <div>
-        <p class="font-serif text-2xl font-bold">Ítaca</p>
-        <p class="mt-2 text-sm text-white/72">Ítaca — El viaje empieza aquí.</p>
+        <div class="inline-flex items-center gap-3">
+          <span class="flex size-12 items-center justify-center overflow-hidden rounded-md bg-warm-white p-1.5">
+            <img src="{% static 'brand/LOGO_ITACA.svg' %}" alt="Ítaca — El viaje empieza aquí" class="size-full object-contain">
+          </span>
+          <span>
+            <span class="block font-heading text-2xl font-bold">Ítaca</span>
+            <span class="text-sm text-white/70">El viaje empieza aquí.</span>
+          </span>
+        </div>
+        <p class="mt-5 max-w-2xl text-sm leading-6 text-white/70">Plataforma turística colombiana multi-destino para descubrir destinos, lugares, eventos, rutas y experiencias locales con mirada territorial.</p>
+        <p class="mt-4 inline-flex rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase text-sun">Destino piloto: Villanueva, Casanare</p>
       </div>
-      <p class="max-w-md text-sm leading-6 text-white/68">Plataforma turística colombiana multi-destino.</p>
+      <nav class="flex flex-wrap gap-5 text-sm font-bold text-white/80" aria-label="Navegación secundaria">
+        <a class="transition hover:text-sun" href="{% url 'core:home' %}">Inicio</a>
+        <a class="transition hover:text-sun" href="{% url 'destinations:destination_list' %}">Destinos</a>
+        <a class="transition hover:text-sun" href="{% url 'submissions:business_submission_create' %}">Registrar mi negocio</a>
+      </nav>
     </div>
   </footer>
 

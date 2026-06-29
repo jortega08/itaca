@@ -1,7 +1,13 @@
+from datetime import date
+
+from django.db.models import Q
 from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
+from apps.events.models import Event
+from apps.experiences.models import Experience
 from apps.places.models import Place
+from apps.routes.models import Route
 
 from .models import Destination
 
@@ -32,7 +38,6 @@ class DestinationDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         destination = self.object
-        base_path = destination.get_absolute_url()
         context["meta_description"] = (
             destination.short_description
             or destination.tourism_slogan
@@ -70,24 +75,33 @@ class DestinationDetailView(DetailView):
                 "description": (
                     "Conoce ferias, festivales, encuentros culturales y actividades locales."
                 ),
-                "url": f"{base_path}eventos/",
-                "is_available": False,
+                "url": reverse(
+                    "events:event_list",
+                    kwargs={"destination_slug": destination.slug},
+                ),
+                "is_available": True,
             },
             {
                 "title": "Rutas",
                 "description": (
                     "Explora recorridos sugeridos para vivir el destino de forma organizada."
                 ),
-                "url": f"{base_path}rutas/",
-                "is_available": False,
+                "url": reverse(
+                    "routes:route_list",
+                    kwargs={"destination_slug": destination.slug},
+                ),
+                "is_available": True,
             },
             {
                 "title": "Experiencias",
                 "description": (
                     "Descubre actividades locales, naturaleza, gastronomía y cultura."
                 ),
-                "url": f"{base_path}experiencias/",
-                "is_available": False,
+                "url": reverse(
+                    "experiences:experience_list",
+                    kwargs={"destination_slug": destination.slug},
+                ),
+                "is_available": True,
             },
         ]
         context["featured_places"] = (
@@ -95,4 +109,20 @@ class DestinationDetailView(DetailView):
             .select_related("category")
             .order_by("-is_featured", "name")[:3]
         )
+        today = date.today()
+        context["upcoming_events"] = (
+            Event.objects.filter(destination=destination, is_active=True)
+            .filter(Q(end_date__gte=today) | Q(end_date__isnull=True, start_date__gte=today))
+            .order_by("start_date", "start_time", "-is_featured", "title")[:3]
+        )
+        context["featured_routes"] = Route.objects.filter(
+            destination=destination,
+            is_active=True,
+            is_featured=True,
+        ).order_by("title")[:3]
+        context["featured_experiences"] = Experience.objects.filter(
+            destination=destination,
+            is_active=True,
+            is_featured=True,
+        ).select_related("place", "place__category").order_by("title")[:3]
         return context

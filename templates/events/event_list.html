@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Eventos en {{ destination.name }}, {{ destination.department }} — Ítaca{% endblock %}
+
+{% block meta_description %}Consulta eventos, ferias, actividades culturales y planes locales en {{ destination.name }}, {{ destination.department }}, dentro de Ítaca.{% endblock %}
+
+{% block content %}
+<div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
+  <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-bold text-forest" aria-current="page">Eventos</li>
+    </ol>
+  </nav>
+
+  <section class="px-5 py-14 text-white sm:px-8 lg:py-16" style="background-color: var(--destination-primary);">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+      <div>
+        <p class="text-xs font-bold uppercase" style="color: var(--destination-secondary);">{{ destination.department }} · {{ destination.country }}</p>
+        <h1 class="mt-4 font-heading text-4xl font-bold leading-tight sm:text-5xl">Eventos en {{ destination.name }}</h1>
+      </div>
+      <p class="max-w-3xl border-l border-white/25 pl-6 text-base leading-8 text-white/80 sm:text-lg">
+        Conoce ferias, festivales, actividades culturales, encuentros locales y planes especiales de este destino.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-warm-white px-5 py-10 sm:px-8" aria-label="Filtros de eventos">
+    <div class="mx-auto max-w-7xl">
+      <form method="get" action="{% url 'events:event_list' destination_slug=destination.slug %}" class="itaca-filter-panel grid gap-4 lg:grid-cols-[1.2fr_0.9fr_auto_auto]">
+        <div>
+          <label class="block text-sm font-bold text-water" for="event-search">Buscar</label>
+          <input id="event-search" type="search" name="q" value="{{ current_filters.q }}" placeholder="Nombre, lugar, organizador..." class="itaca-input">
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-water" for="event-category">Categoría</label>
+          <select id="event-category" name="category" class="itaca-input">
+            <option value="">Todas</option>
+            {% for category in categories %}
+              <option value="{{ category.value }}" {% if current_filters.category == category.value %}selected{% endif %}>{{ category.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <label class="itaca-check self-end">
+          <input type="checkbox" name="upcoming" value="1" {% if current_filters.upcoming == "1" %}checked{% endif %} class="size-4 accent-forest">
+          Solo próximos
+        </label>
+
+        <div class="flex gap-3 self-end">
+          <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 focus:ring-offset-warm-white" style="background-color: var(--destination-primary);">
+            Buscar
+          </button>
+          <a href="{% url 'events:event_list' destination_slug=destination.slug %}" class="itaca-btn-ghost px-5">
+            Limpiar
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-20">
+    <div class="mx-auto max-w-7xl">
+      {% if upcoming_events %}
+        <div class="mb-8 flex flex-col gap-3 border-b border-water/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="itaca-kicker">Agenda activa</p>
+            <h2 class="mt-2 font-heading text-3xl font-bold text-water">Próximos eventos</h2>
+          </div>
+          <p class="text-sm font-semibold text-ink/60">{{ results_count }} eventos encontrados</p>
+        </div>
+        <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {% for event in upcoming_events %}
+            {% include "events/partials/event_card.html" with event=event destination=destination %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if past_events %}
+        <div class="{% if upcoming_events %}mt-16{% endif %} mb-8 border-b border-water/10 pb-5">
+          <p class="itaca-kicker">Archivo</p>
+          <h2 class="mt-2 font-heading text-3xl font-bold text-water">Eventos pasados</h2>
+        </div>
+        <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          {% for event in past_events %}
+            {% include "events/partials/event_card.html" with event=event destination=destination %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if not upcoming_events and not past_events %}
+        <div class="itaca-empty-state">
+          <p class="font-heading text-2xl font-bold text-water">Aún no hay eventos publicados para este destino.</p>
+          <p class="mt-3 max-w-2xl text-base leading-7 text-ink/70">Cuando exista programación local activa, aparecerá aquí dentro de la agenda de {{ destination.name }}.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

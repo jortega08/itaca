@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitud recibida — Ítaca{% endblock %}
+
+{% block meta_description %}Tu solicitud fue recibida por Ítaca y será revisada antes de su publicación.{% endblock %}
+
+{% block content %}
+<section class="flex min-h-[calc(82svh-4.5rem)] items-center bg-water px-5 py-16 text-white sm:px-8">
+  <div class="mx-auto max-w-4xl">
+    <p class="text-xs font-bold uppercase text-sun">Solicitud recibida</p>
+    <h1 class="mt-5 font-heading text-5xl font-bold leading-tight sm:text-6xl">Gracias por compartir tu información con Ítaca.</h1>
+    <p class="mt-6 max-w-2xl text-lg leading-8 text-white/80">
+      Revisaremos los datos antes de publicarlos en la plataforma. Si necesitamos aclarar algo, usaremos la información de contacto enviada.
+    </p>
+    <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+      <a href="{% url 'core:home' %}" class="itaca-btn-primary focus:ring-white focus:ring-offset-water">
+        Volver al inicio
+      </a>
+      <a href="{% url 'destinations:destination_list' %}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/45 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-water">
+        Explorar destinos
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

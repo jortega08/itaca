@@ -1,5 +1,477 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-06-29 — Fase 15 — Cierre técnico del MVP
+
+### Cambios realizados
+
+- Se revisó el estado del repositorio con `git status --short`; Git ya está inicializado.
+- Se revisó la estructura base del proyecto, configuración Docker, variables de entorno de ejemplo, dependencias Python/npm, Tailwind y assets de marca.
+- Se validó que `.gitignore` cubre `.env`, `.venv/`, `node_modules/`, caches, SQLite, coverage, `staticfiles/` y uploads en `media/`.
+- Se confirmó que `static/brand/LOGO_ITACA.svg` existe y está documentado como logo oficial.
+- Se reorganizó `README.md` como documento final del MVP con instalación, variables, comandos, rutas, administración, flujo de solicitudes, testing, advertencias y próximas fases.
+- Se creó `docs/CHECKLIST_MVP.md` con checklist funcional de navegación, administración, datos semilla y calidad técnica.
+- Se documentaron los warnings conocidos de Wagtail/treebeard como no bloqueantes.
+- Se ejecutó `npx update-browserslist-db@latest`; el comando reportó `caniuse-lite` actualizado y sin cambios de targets.
+- Se ejecutó la suite principal de pruebas y la verificación de migraciones.
+
+### Archivos creados
+
+- `docs/CHECKLIST_MVP.md`
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No aplica.
+- No se crearon migraciones.
+
+### Comandos ejecutados
+
+- `git status --short`
+- `npx update-browserslist-db@latest`
+- `npm run build:css`
+- `node --check static/js/place-map.js`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- `npm run build:css` sigue mostrando aviso de Browserslist sobre `caniuse-lite`, aunque `npx update-browserslist-db@latest` reporta la versión instalada como actualizada. No bloquea el build.
+- `manage.py check`, tests y verificación de migraciones pasan con dos warnings no bloqueantes conocidos de `treebeard.E001`.
+- El worktree contiene cambios previos no relacionados directamente con esta fase y archivos sin seguimiento de fases anteriores; no se revirtieron.
+- No se implementaron funcionalidades nuevas, modelos, apps, URLs ni migraciones.
+
+## 2026-06-29 — Fase 14B — Refinamiento visual dirigido
+
+### Cambios realizados
+
+- Se refinó la dirección visual de la interfaz pública para acercarla a un portal turístico editorial colombiano.
+- Se ajustó el header con logo proporcionado, marca clara, eslogan discreto, navegación más sobria y CTA secundario.
+- Se rediseñó la home con hero más aspiracional, jerarquía de portada, bloque editorial y transiciones de sección más cuidadas.
+- Se ajustó la página individual de destino para equilibrar marca Ítaca, hero editorial y acentos locales del destino.
+- Se refinó el directorio de lugares, la ficha individual, el mapa, los listados de eventos, rutas y experiencias.
+- Se mejoraron tarjetas de destinos, lugares, eventos, rutas y experiencias con proporciones de imagen, badges, espaciado y títulos más consistentes.
+- Se creó una capa moderada de componentes CSS reutilizables para contenedores, secciones, badges, botones, tarjetas, filtros, formularios y estados vacíos.
+- Se ajustó Tailwind para incluir nombres semánticos oficiales de color y familias tipográficas `heading` y `body`.
+- Se reorganizó visualmente el formulario público de registro en cinco secciones: destino/tipo, información del negocio, contacto, ubicación y redes/detalles.
+- Se normalizó el uso tipográfico para reservar Playfair Display a encabezados principales y dejar DM Sans en navegación, formularios, metadatos y tarjetas funcionales.
+- Se validaron visualmente las rutas públicas solicitadas en navegador de escritorio y móvil, sin overflow horizontal.
+
+### Archivos creados
+
+- No se crearon archivos nuevos en esta fase.
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `tailwind.config.js`
+- `static/src/input.css`
+- `static/css/output.css`
+- `templates/base.html`
+- `templates/core/home.html`
+- `templates/destinations/destination_list.html`
+- `templates/destinations/destination_detail.html`
+- `templates/destinations/partials/destination_card.html`
+- `templates/places/place_list.html`
+- `templates/places/place_detail.html`
+- `templates/places/place_map.html`
+- `templates/places/partials/place_card.html`
+- `templates/places/partials/place_results.html`
+- `templates/events/event_list.html`
+- `templates/events/partials/event_card.html`
+- `templates/routes/route_list.html`
+- `templates/routes/partials/route_card.html`
+- `templates/experiences/experience_list.html`
+- `templates/experiences/partials/experience_card.html`
+- `templates/submissions/business_submission_form.html`
+- `templates/submissions/business_submission_success.html`
+
+### Migraciones
+
+- No aplica.
+- `makemigrations --check --dry-run` confirmó que no hay cambios de modelos pendientes.
+
+### Comandos ejecutados
+
+- `npm run build:css`
+- `node --check static/js/place-map.js`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- `npm run build:css` pasa con aviso de `caniuse-lite` desactualizado.
+- `manage.py check`, tests y `makemigrations --check --dry-run` pasan, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- No se agregaron modelos, migraciones, nuevas URLs ni funcionalidades de negocio.
+
+## 2026-06-29 — Fase 14 — Consolidación UX, navegación e identidad visual oficial
+
+### Cambios realizados
+
+- Se definió la paleta oficial de Ítaca como variables CSS globales y semánticas.
+- Se actualizó Tailwind para alinear los alias de color con azul profundo, terracota, arena cálida, verde natural, oro suave, blanco cálido y grafito.
+- Se configuró Playfair Display para títulos y DM Sans para navegación, cuerpo, formularios, botones y componentes funcionales.
+- Se integró `static/brand/LOGO_ITACA.svg` en header y footer.
+- Se consolidaron estilos reutilizables para botones, tarjetas, badges, breadcrumbs y estados vacíos.
+- Se ajustó el header, footer y hero global para una identidad turística colombiana más editorial y cálida.
+- Se ajustaron colores del mapa para usar la paleta oficial en marcadores.
+- Se agregaron smoke tests para rutas públicas principales del MVP.
+
+### Archivos creados
+
+- No se crearon archivos nuevos en esta fase.
+
+### Archivos modificados
+
+- `static/src/input.css`
+- `static/css/output.css`
+- `static/js/place-map.js`
+- `tailwind.config.js`
+- `templates/base.html`
+- `templates/core/home.html`
+- `apps/core/tests.py`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No aplica.
+- `makemigrations --check --dry-run` confirmó que no hay cambios de modelos pendientes.
+
+### Comandos ejecutados
+
+- `npm run build:css`
+- `node --check static/js/place-map.js`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- `static/brand/LOGO_ITACA.svg` existe y quedó integrado; debe mantenerse como fuente oficial del logo.
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- `npm run build:css` pasa con aviso de `caniuse-lite` desactualizado.
+- No se agregaron modelos, migraciones, reservas, pagos, reviews, favoritos ni login público.
+
+## 2026-06-29 — Fase 13 — Conversión manual de solicitudes a lugares
+
+### Cambios realizados
+
+- Se agregó `converted_place` en `BusinessSubmission` para trazar solicitudes convertidas.
+- Se creó el servicio `convert_submission_to_place()` para convertir solicitudes revisadas en lugares.
+- Se validan destino, categoría, contacto mínimo y conversión previa antes de crear el `Place`.
+- La conversión crea lugares con `is_active=False`, `is_verified=False` e `is_featured=False`.
+- Se copia la información principal de la solicitud hacia `Place`.
+- Se agrega `services_text` al final de la descripción del lugar sin crear entidades `Service`.
+- La solicitud queda en estado `converted`, con `converted_place` asignado y nota administrativa de conversión.
+- Se agregó acción de admin para convertir solicitudes seleccionadas en lugares inactivos.
+- Se agregaron tests de servicio, duplicados, slug alternativo, estado, copia de campos y acción de admin.
+
+### Archivos creados
+
+- `apps/submissions/services.py`
+- `apps/submissions/migrations/0002_businesssubmission_converted_place.py`
+
+### Archivos modificados
+
+- `apps/submissions/models.py`
+- `apps/submissions/admin.py`
+- `apps/submissions/tests.py`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- Se creó y aplicó `submissions.0002_businesssubmission_converted_place`.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations submissions`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py test apps.submissions`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- La conversión manual no publica el lugar; el administrador debe revisarlo y activarlo después.
+- No se implementó publicación automática, conversión a eventos/experiencias/rutas, login público, reservas, pagos, reviews ni favoritos.
+
+## 2026-06-29 — Fase 12 — Solicitudes públicas de registro
+
+### Cambios realizados
+
+- Se creó el modelo `BusinessSubmission` para recibir solicitudes públicas sin publicar contenido automáticamente.
+- Se agregó estado de revisión con valores `pending`, `in_review`, `approved`, `rejected` y `converted`.
+- Se configuró el admin de Django para revisar solicitudes, consultar auditoría y cambiar estado mediante acciones simples.
+- Se creó `BusinessSubmissionForm` exponiendo solo campos públicos y validando al menos un canal de contacto.
+- Se implementaron las rutas `/registrar-negocio/`, `/destinos/<destination_slug>/registrar-negocio/` y `/registrar-negocio/gracias/`.
+- Se capturan `source_url`, `ip_address` y `user_agent` al recibir una solicitud válida.
+- Se agregó formulario global con selección de destino activo y formulario contextual con destino fijado desde la URL.
+- Se enlazó el formulario desde la navegación global, la home y la página individual de destino.
+- Se agregaron templates públicos de formulario y confirmación.
+- Se agregaron tests de modelo, formulario, vistas global/contextual, auditoría y página de éxito.
+
+### Archivos creados
+
+- `apps/submissions/forms.py`
+- `apps/submissions/migrations/0001_initial.py`
+- `apps/submissions/tests.py`
+- `templates/submissions/business_submission_form.html`
+- `templates/submissions/business_submission_success.html`
+
+### Archivos modificados
+
+- `apps/submissions/models.py`
+- `apps/submissions/admin.py`
+- `apps/submissions/views.py`
+- `apps/submissions/urls.py`
+- `config/urls.py`
+- `templates/base.html`
+- `templates/core/home.html`
+- `templates/destinations/destination_detail.html`
+- `static/css/output.css`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- Se creó y aplicó `submissions.0001_initial`.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations submissions`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py test apps.submissions`
+- `npm run build:css`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `Invoke-WebRequest http://localhost:8000/registrar-negocio/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/registrar-negocio/`
+- `Invoke-WebRequest http://localhost:8000/registrar-negocio/gracias/`
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- `npm run build:css` pasa con aviso de `caniuse-lite` desactualizado.
+- Las solicitudes públicas entran en estado `pending` y requieren revisión administrativa.
+- No se implementó publicación automática, conversión automática a `Place`, login público, reservas, pagos, reviews ni favoritos.
+
+## 2026-06-29 — Fase 11 — Experiencias por destino
+
+### Cambios realizados
+
+- Se creó el modelo `Experience` asociado obligatoriamente a `Destination`.
+- Se agregó relación opcional con `Place`, validando que el lugar pertenezca al mismo destino.
+- Se agregó slug único por destino, sincronización de coordenadas con `PointField` y métodos `get_absolute_url()`, `get_whatsapp_url()` y `get_google_maps_url()`.
+- Se configuró el admin de Django para gestionar experiencias.
+- Se implementaron las rutas `/destinos/<destination_slug>/experiencias/` y `/destinos/<destination_slug>/experiencias/<experience_slug>/`.
+- Se creó el listado público de experiencias con filtros GET por texto, tipo y destacadas.
+- Se creó la página individual de experiencia con SEO básico, breadcrumb, datos rápidos, información práctica, lugar asociado y contacto directo.
+- Se actualizó la página individual de destino para enlazar a experiencias reales y mostrar experiencias destacadas.
+- Se agregaron 4 experiencias ficticias al comando `seed_itaca_base`.
+- Se agregaron tests de modelo, validación, listado, filtros, detalle, destino y semilla.
+
+### Archivos creados
+
+- `apps/experiences/migrations/0001_initial.py`
+- `apps/experiences/tests.py`
+- `templates/experiences/experience_list.html`
+- `templates/experiences/experience_detail.html`
+- `templates/experiences/partials/experience_card.html`
+
+### Archivos modificados
+
+- `apps/experiences/models.py`
+- `apps/experiences/admin.py`
+- `apps/experiences/views.py`
+- `apps/experiences/urls.py`
+- `apps/core/management/commands/seed_itaca_base.py`
+- `apps/core/tests.py`
+- `apps/destinations/views.py`
+- `apps/destinations/tests.py`
+- `templates/destinations/destination_detail.html`
+- `config/urls.py`
+- `static/css/output.css`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- Se creó y aplicó `experiences.0001_initial`.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations experiences`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py seed_itaca_base`
+- `docker compose exec web python manage.py test apps.experiences`
+- `npm run build:css`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose exec web python manage.py seed_itaca_base` (segunda ejecución para validar idempotencia)
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/experiencias/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/experiencias/experiencia-de-cacao-local/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/`
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- `npm run build:css` pasa con aviso de `caniuse-lite` desactualizado.
+- Las experiencias semilla son ficticias y no representan oferta oficial.
+- La segunda ejecución de `seed_itaca_base` actualizó 4 experiencias existentes, sin crear duplicados.
+- No se implementaron reservas, pagos, reviews, favoritos, disponibilidad por fechas ni tracking específico de experiencias.
+
+## 2026-06-29 — Fase 10 — Rutas y planes sugeridos por destino
+
+### Cambios realizados
+
+- Se creó el modelo `Route` asociado obligatoriamente a `Destination`.
+- Se creó el modelo `RouteStop` para paradas ordenadas, libres o asociadas opcionalmente a lugares.
+- Se agregó slug único por destino para rutas y restricción `route + order` para evitar paradas duplicadas en la misma ruta.
+- Se configuró el admin de Django para rutas con paradas inline.
+- Se implementaron las rutas `/destinos/<destination_slug>/rutas/` y `/destinos/<destination_slug>/rutas/<route_slug>/`.
+- Se creó el listado público de rutas con filtros GET por texto, tipo y dificultad.
+- Se creó la página individual de ruta con SEO básico, breadcrumb, datos rápidos y paradas ordenadas.
+- Se actualizó la página individual de destino para enlazar a rutas reales y mostrar rutas destacadas.
+- Se agregaron 3 rutas ficticias y 10 paradas al comando `seed_itaca_base`.
+- Se agregaron tests de modelos, listado, filtros, detalle, destino y semilla.
+
+### Archivos creados
+
+- `apps/routes/migrations/0001_initial.py`
+- `apps/routes/tests.py`
+- `templates/routes/route_list.html`
+- `templates/routes/route_detail.html`
+- `templates/routes/partials/route_card.html`
+
+### Archivos modificados
+
+- `apps/routes/models.py`
+- `apps/routes/admin.py`
+- `apps/routes/views.py`
+- `apps/routes/urls.py`
+- `apps/core/management/commands/seed_itaca_base.py`
+- `apps/core/tests.py`
+- `apps/destinations/views.py`
+- `apps/destinations/tests.py`
+- `templates/destinations/destination_detail.html`
+- `config/urls.py`
+- `static/css/output.css`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- Se creó y aplicó `routes.0001_initial`.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations routes`
+- `npm run build:css`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py seed_itaca_base`
+- `docker compose exec web python manage.py seed_itaca_base` (segunda ejecución para validar idempotencia)
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.routes`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/rutas/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/rutas/plan-familiar-de-un-dia-en-villanueva/`
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- Las rutas semilla son ficticias y no representan planes oficiales.
+- La segunda ejecución de `seed_itaca_base` actualizó 3 rutas y 10 paradas existentes, sin crear duplicados.
+- No se implementaron mapas de ruta, cálculo automático, experiencias, reservas, pagos ni reviews.
+
+## 2026-06-29 — Fase 09 — Eventos por destino
+
+### Cambios realizados
+
+- Se creó el modelo `Event` asociado obligatoriamente a `Destination`.
+- Se agregó slug único por destino, sincronización de coordenadas con `PointField` y métodos `get_absolute_url()`, `is_upcoming()`, `get_whatsapp_url()` y `get_google_maps_url()`.
+- Se configuró el admin de Django para gestionar eventos.
+- Se implementaron las rutas `/destinos/<destination_slug>/eventos/` y `/destinos/<destination_slug>/eventos/<event_slug>/`.
+- Se creó el listado público de eventos con filtros GET por texto, categoría y próximos.
+- Se creó la página individual de evento con SEO básico, breadcrumb, fecha, lugar, descripción, organizador y enlaces directos de contacto.
+- Se actualizó la página individual de destino para enlazar a eventos reales y mostrar máximo 3 próximos eventos.
+- Se agregaron 4 eventos ficticios de desarrollo al comando `seed_itaca_base`.
+- Se agregaron tests de modelo, listado, filtros, detalle, destino y semilla.
+
+### Archivos creados
+
+- `apps/events/migrations/0001_initial.py`
+- `apps/events/tests.py`
+- `templates/events/event_list.html`
+- `templates/events/event_detail.html`
+- `templates/events/partials/event_card.html`
+
+### Archivos modificados
+
+- `apps/events/models.py`
+- `apps/events/admin.py`
+- `apps/events/views.py`
+- `apps/events/urls.py`
+- `apps/core/management/commands/seed_itaca_base.py`
+- `apps/core/tests.py`
+- `apps/destinations/views.py`
+- `apps/destinations/tests.py`
+- `templates/destinations/destination_detail.html`
+- `config/urls.py`
+- `static/css/output.css`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- Se creó y aplicó `events.0001_initial`.
+- `makemigrations --check --dry-run` confirmó que no hay cambios pendientes.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations events`
+- `npm run build:css`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py seed_itaca_base`
+- `docker compose exec web python manage.py seed_itaca_base` (segunda ejecución para validar idempotencia)
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.events`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/eventos/`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/eventos/festival-local-de-sabores-llaneros/`
+
+### Pendientes o advertencias
+
+- `manage.py check` pasa, pero Wagtail mantiene dos warnings no bloqueantes de `treebeard.E001`.
+- Los eventos semilla son ficticios y no representan programación oficial.
+- La segunda ejecución de `seed_itaca_base` actualizó 4 eventos existentes y no creó duplicados.
+- No se implementaron compra de entradas, reservas, pagos, rutas, experiencias, reviews ni favoritos.
+
 ## 2026-06-29 — Fase 08 — Datos semilla georreferenciados y validación visual del mapa
 
 ### Cambios realizados

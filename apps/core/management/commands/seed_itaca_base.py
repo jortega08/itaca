@@ -1,7 +1,12 @@
+from datetime import date, time, timedelta
+
 from django.core.management.base import BaseCommand
 
 from apps.destinations.models import Destination
+from apps.events.models import Event
+from apps.experiences.models import Experience
 from apps.places.models import Category, Place, Service
+from apps.routes.models import Route, RouteStop
 
 
 class Command(BaseCommand):
@@ -13,12 +18,20 @@ class Command(BaseCommand):
             "categories": 0,
             "services": 0,
             "places": 0,
+            "events": 0,
+            "routes": 0,
+            "route_stops": 0,
+            "experiences": 0,
         }
         updated = {
             "destinations": 0,
             "categories": 0,
             "services": 0,
             "places": 0,
+            "events": 0,
+            "routes": 0,
+            "route_stops": 0,
+            "experiences": 0,
         }
 
         villanueva, was_created = Destination.objects.update_or_create(
@@ -49,10 +62,22 @@ class Command(BaseCommand):
 
         categories = self._seed_categories(created, updated)
         services = self._seed_services(created, updated)
-        self._seed_places(villanueva, categories, services, created, updated)
+        places = self._seed_places(villanueva, categories, services, created, updated)
+        self._seed_events(villanueva, created, updated)
+        self._seed_routes(villanueva, places, created, updated)
+        self._seed_experiences(villanueva, places, created, updated)
 
         self.stdout.write(self.style.SUCCESS("Datos base de Itaca listos."))
-        for key in ("destinations", "categories", "services", "places"):
+        for key in (
+            "destinations",
+            "categories",
+            "services",
+            "places",
+            "events",
+            "routes",
+            "route_stops",
+            "experiences",
+        ):
             self.stdout.write(
                 f"{key}: {created[key]} creados, {updated[key]} actualizados"
             )
@@ -182,6 +207,7 @@ class Command(BaseCommand):
     def _seed_places(self, destination, categories, services, created, updated):
         # Estas coordenadas son aproximadas y se usan solo para desarrollo.
         # No representan ubicaciones reales de establecimientos.
+        places = {}
         place_data = [
             {
                 "name": "Sabana Café Local",
@@ -310,7 +336,458 @@ class Command(BaseCommand):
                 },
             )
             place.services.set([services[slug] for slug in service_slugs])
+            places[item["slug"]] = place
             _count(created, updated, "places", was_created)
+
+        return places
+
+    def _seed_events(self, destination, created, updated):
+        # Eventos ficticios de desarrollo. No representan programación oficial.
+        # Las coordenadas son aproximadas y se usan solo para validar la agenda local.
+        today = date.today()
+        event_data = [
+            {
+                "title": "Festival Local de Sabores Llaneros",
+                "slug": "festival-local-de-sabores-llaneros",
+                "category": Event.Category.GASTRONOMY,
+                "short_description": "Evento ficticio para probar agenda gastronómica local.",
+                "description": (
+                    "Programación ficticia de desarrollo con muestras de cocina, "
+                    "sabores locales y encuentros comunitarios."
+                ),
+                "start_date": today + timedelta(days=18),
+                "end_date": today + timedelta(days=19),
+                "start_time": time(10, 0),
+                "end_time": time(18, 0),
+                "location_name": "Plazoleta ficticia de sabores",
+                "address": "Dirección ficticia de evento 1, Villanueva",
+                "latitude": "4.609950",
+                "longitude": "-72.928980",
+                "organizer_name": "Equipo local ficticio de Ítaca",
+                "contact_phone": "+57 300 200 0001",
+                "contact_whatsapp": "+57 300 200 0001",
+                "contact_email": "eventos-demo@itaca.local",
+                "website_url": "https://example.com/eventos/sabores-llaneros",
+                "instagram_url": "https://www.instagram.com/",
+                "is_featured": True,
+            },
+            {
+                "title": "Encuentro Cultural Ítaca",
+                "slug": "encuentro-cultural-itaca",
+                "category": Event.Category.CULTURE,
+                "short_description": "Encuentro ficticio de música, memoria local y cultura.",
+                "description": (
+                    "Evento semilla ficticio para validar páginas de detalle, "
+                    "filtros por cultura y próximos eventos por destino."
+                ),
+                "start_date": today + timedelta(days=32),
+                "end_date": None,
+                "start_time": time(16, 0),
+                "end_time": time(21, 0),
+                "location_name": "Casa cultural ficticia",
+                "address": "Dirección ficticia de evento 2, Villanueva",
+                "latitude": "4.611320",
+                "longitude": "-72.930140",
+                "organizer_name": "Colectivo cultural ficticio",
+                "contact_phone": "+57 300 200 0002",
+                "contact_whatsapp": "+57 300 200 0002",
+                "contact_email": "cultura-demo@itaca.local",
+                "website_url": "",
+                "instagram_url": "https://www.instagram.com/",
+                "is_featured": True,
+            },
+            {
+                "title": "Mercado Campesino de Fin de Semana",
+                "slug": "mercado-campesino-de-fin-de-semana",
+                "category": Event.Category.LOCAL_COMMERCE,
+                "short_description": "Mercado ficticio con productos locales y ambiente familiar.",
+                "description": (
+                    "Dato semilla ficticio para probar comercio local dentro de la agenda "
+                    "pública de un destino."
+                ),
+                "start_date": today + timedelta(days=11),
+                "end_date": None,
+                "start_time": time(8, 0),
+                "end_time": time(14, 0),
+                "location_name": "Parque de mercado ficticio",
+                "address": "Dirección ficticia de evento 3, Villanueva",
+                "latitude": "4.607820",
+                "longitude": "-72.927860",
+                "organizer_name": "Red campesina ficticia",
+                "contact_phone": "+57 300 200 0003",
+                "contact_whatsapp": "+57 300 200 0003",
+                "contact_email": "mercado-demo@itaca.local",
+                "website_url": "",
+                "instagram_url": "",
+                "is_featured": False,
+            },
+            {
+                "title": "Caminata Natural por la Sabana",
+                "slug": "caminata-natural-por-la-sabana",
+                "category": Event.Category.NATURE,
+                "short_description": "Actividad ficticia para validar eventos de naturaleza.",
+                "description": (
+                    "Recorrido ficticio de desarrollo pensado para probar fechas, "
+                    "ubicación, contacto y agenda territorial."
+                ),
+                "start_date": today + timedelta(days=45),
+                "end_date": None,
+                "start_time": time(6, 30),
+                "end_time": time(10, 30),
+                "location_name": "Punto de encuentro rural ficticio",
+                "address": "Camino rural ficticio de evento 4, Villanueva",
+                "latitude": "4.616480",
+                "longitude": "-72.936100",
+                "organizer_name": "Guías locales ficticios",
+                "contact_phone": "+57 300 200 0004",
+                "contact_whatsapp": "+57 300 200 0004",
+                "contact_email": "naturaleza-demo@itaca.local",
+                "website_url": "https://example.com/eventos/caminata-sabana",
+                "instagram_url": "",
+                "is_featured": False,
+            },
+        ]
+
+        for item in event_data:
+            _, was_created = Event.objects.update_or_create(
+                destination=destination,
+                slug=item["slug"],
+                defaults={
+                    "title": item["title"],
+                    "category": item["category"],
+                    "short_description": item["short_description"],
+                    "description": item["description"],
+                    "start_date": item["start_date"],
+                    "end_date": item["end_date"],
+                    "start_time": item["start_time"],
+                    "end_time": item["end_time"],
+                    "location_name": item["location_name"],
+                    "address": item["address"],
+                    "latitude": item["latitude"],
+                    "longitude": item["longitude"],
+                    "organizer_name": item["organizer_name"],
+                    "contact_phone": item["contact_phone"],
+                    "contact_whatsapp": item["contact_whatsapp"],
+                    "contact_email": item["contact_email"],
+                    "website_url": item["website_url"],
+                    "instagram_url": item["instagram_url"],
+                    "is_featured": item["is_featured"],
+                    "is_active": True,
+                },
+            )
+            _count(created, updated, "events", was_created)
+
+    def _seed_routes(self, destination, places, created, updated):
+        # Rutas ficticias de desarrollo. No representan planes oficiales.
+        route_data = [
+            {
+                "title": "Plan familiar de un día en Villanueva",
+                "slug": "plan-familiar-de-un-dia-en-villanueva",
+                "route_type": Route.RouteType.FAMILY,
+                "duration": "1 día",
+                "difficulty": Route.Difficulty.LOW,
+                "recommended_for": "Familias con niños y visitantes de primera vez",
+                "short_description": "Plan ficticio para combinar café, piscina, comida local y descanso.",
+                "description": (
+                    "Ruta semilla ficticia para validar planes familiares por destino. "
+                    "No representa una recomendación oficial ni un recorrido operado."
+                ),
+                "is_featured": True,
+                "stops": [
+                    {
+                        "order": 1,
+                        "place": "sabana-cafe-local",
+                        "title": "Desayuno tranquilo en Sabana Café Local",
+                        "description": "Inicio sugerido con café y conversación antes de recorrer el destino.",
+                        "estimated_time": "1 hora",
+                        "tips": "Verifica horarios antes de salir; este dato es ficticio de desarrollo.",
+                    },
+                    {
+                        "order": 2,
+                        "place": "piscina-el-descanso",
+                        "title": "Mañana de piscina en Piscina El Descanso",
+                        "description": "Parada pensada para refrescarse y descansar en familia.",
+                        "estimated_time": "3 horas",
+                        "tips": "Lleva hidratación y protector solar.",
+                    },
+                    {
+                        "order": 3,
+                        "place": "restaurante-sabor-de-itaca",
+                        "title": "Almuerzo en Restaurante Sabor de Ítaca",
+                        "description": "Momento de comida local dentro del plan familiar ficticio.",
+                        "estimated_time": "1 hora y 30 minutos",
+                        "tips": "Consulta disponibilidad por WhatsApp si usas estos datos en demo.",
+                    },
+                    {
+                        "order": 4,
+                        "place": None,
+                        "title": "Tarde de descanso en zona verde",
+                        "description": "Cierre libre para caminar, conversar y tomar fotografías del atardecer.",
+                        "estimated_time": "1 hora",
+                        "tips": "Parada libre sin lugar registrado asociado.",
+                    },
+                ],
+            },
+            {
+                "title": "Ruta de sabores locales",
+                "slug": "ruta-de-sabores-locales",
+                "route_type": Route.RouteType.GASTRONOMIC,
+                "duration": "Medio día",
+                "difficulty": Route.Difficulty.LOW,
+                "recommended_for": "Parejas, amigos y amantes de la gastronomía local",
+                "short_description": "Recorrido ficticio para probar café, comida típica y ambiente local.",
+                "description": (
+                    "Ruta gastronómica ficticia para validar paradas asociadas a lugares "
+                    "del directorio sin crear reservas ni pedidos."
+                ),
+                "is_featured": True,
+                "stops": [
+                    {
+                        "order": 1,
+                        "place": "sabana-cafe-local",
+                        "title": "Café y cacao como primera parada",
+                        "description": "Inicio suave para conversar sobre sabores locales.",
+                        "estimated_time": "45 minutos",
+                        "tips": "Los nombres y datos son ficticios para desarrollo.",
+                    },
+                    {
+                        "order": 2,
+                        "place": "restaurante-sabor-de-itaca",
+                        "title": "Comida típica en Restaurante Sabor de Ítaca",
+                        "description": "Parada central del recorrido gastronómico ficticio.",
+                        "estimated_time": "1 hora y 30 minutos",
+                        "tips": "Ideal para validar enlaces a lugares desde rutas.",
+                    },
+                    {
+                        "order": 3,
+                        "place": None,
+                        "title": "Dulce local y caminata corta",
+                        "description": "Recomendación libre para terminar el plan con calma.",
+                        "estimated_time": "40 minutos",
+                        "tips": "Parada editorial sin negocio asociado.",
+                    },
+                ],
+            },
+            {
+                "title": "Atardecer y naturaleza en el llano",
+                "slug": "atardecer-y-naturaleza-en-el-llano",
+                "route_type": Route.RouteType.NATURE,
+                "duration": "3 horas",
+                "difficulty": Route.Difficulty.MEDIUM,
+                "recommended_for": "Turistas que buscan naturaleza, fotografía y descanso",
+                "short_description": "Plan ficticio para vivir naturaleza, sabana y cierre de atardecer.",
+                "description": (
+                    "Ruta de naturaleza ficticia para validar planes sugeridos sin mapa "
+                    "de ruta ni cálculo automático de recorridos."
+                ),
+                "is_featured": False,
+                "stops": [
+                    {
+                        "order": 1,
+                        "place": "cabanas-rio-claro",
+                        "title": "Punto de encuentro en Cabañas Río Claro",
+                        "description": "Inicio sugerido para orientar el recorrido de naturaleza.",
+                        "estimated_time": "30 minutos",
+                        "tips": "Usa ropa cómoda para caminar.",
+                    },
+                    {
+                        "order": 2,
+                        "place": None,
+                        "title": "Caminata por paisaje de sabana",
+                        "description": "Parada libre para contemplar paisaje y tomar fotografías.",
+                        "estimated_time": "1 hora",
+                        "tips": "Evita dejar residuos durante el recorrido.",
+                    },
+                    {
+                        "order": 3,
+                        "place": "glamping-atardecer-llanero",
+                        "title": "Cierre en Glamping Atardecer Llanero",
+                        "description": "Final ficticio para descansar y observar el atardecer.",
+                        "estimated_time": "1 hora y 30 minutos",
+                        "tips": "Confirma disponibilidad si usas estos datos como demo.",
+                    },
+                ],
+            },
+        ]
+
+        for item in route_data:
+            route, was_created = Route.objects.update_or_create(
+                destination=destination,
+                slug=item["slug"],
+                defaults={
+                    "title": item["title"],
+                    "route_type": item["route_type"],
+                    "duration": item["duration"],
+                    "difficulty": item["difficulty"],
+                    "recommended_for": item["recommended_for"],
+                    "short_description": item["short_description"],
+                    "description": item["description"],
+                    "is_featured": item["is_featured"],
+                    "is_active": True,
+                },
+            )
+            _count(created, updated, "routes", was_created)
+
+            for stop_data in item["stops"]:
+                place = places.get(stop_data["place"]) if stop_data["place"] else None
+                _, stop_was_created = RouteStop.objects.update_or_create(
+                    route=route,
+                    order=stop_data["order"],
+                    defaults={
+                        "place": place,
+                        "title": stop_data["title"],
+                        "description": stop_data["description"],
+                        "estimated_time": stop_data["estimated_time"],
+                        "tips": stop_data["tips"],
+                    },
+                )
+                _count(created, updated, "route_stops", stop_was_created)
+
+    def _seed_experiences(self, destination, places, created, updated):
+        # Experiencias ficticias de desarrollo. No representan oferta oficial.
+        # Algunas coordenadas son aproximadas y se usan solo para validar el MVP.
+        experience_data = [
+            {
+                "title": "Experiencia de cacao local",
+                "slug": "experiencia-de-cacao-local",
+                "place": "sabana-cafe-local",
+                "experience_type": Experience.ExperienceType.GASTRONOMY,
+                "duration": "2 horas",
+                "recommended_for": "Visitantes interesados en sabores locales y cacao",
+                "price_reference": "Consultar",
+                "short_description": "Actividad ficticia para conocer sabores locales inspirados en cacao.",
+                "description": (
+                    "Experiencia semilla ficticia para validar actividades gastronomicas "
+                    "por destino. No representa una oferta oficial ni una reserva activa."
+                ),
+                "requirements": "Llevar ropa comoda y disponibilidad para caminar distancias cortas.",
+                "includes": "Orientacion local ficticia, degustacion demostrativa y conversacion cultural.",
+                "not_includes": "No incluye transporte ni compras personales.",
+                "meeting_point": "Sabana Cafe Local, punto ficticio de desarrollo",
+                "latitude": "4.610820",
+                "longitude": "-72.928340",
+                "contact_name": "Operador ficticio de cacao",
+                "contact_phone": "+57 300 300 0001",
+                "contact_whatsapp": "+57 300 300 0001",
+                "contact_email": "experiencias-demo@itaca.local",
+                "website_url": "https://example.com/experiencias/cacao-local",
+                "instagram_url": "https://www.instagram.com/",
+                "is_featured": True,
+            },
+            {
+                "title": "Caminata natural por la sabana",
+                "slug": "caminata-natural-por-la-sabana",
+                "place": None,
+                "experience_type": Experience.ExperienceType.NATURE,
+                "duration": "Medio dia",
+                "recommended_for": "Personas interesadas en naturaleza y fotografia",
+                "price_reference": "Depende del grupo",
+                "short_description": "Caminata ficticia para validar experiencias de naturaleza local.",
+                "description": (
+                    "Actividad ficticia de desarrollo para presentar caminatas, puntos "
+                    "de encuentro y contacto sin implementar calendario ni cupos."
+                ),
+                "requirements": "Usar zapatos comodos, llevar hidratacion y proteccion solar.",
+                "includes": "Acompanamiento local ficticio y recomendaciones de paisaje.",
+                "not_includes": "No incluye transporte, alimentacion ni seguro.",
+                "meeting_point": "Punto rural ficticio de encuentro",
+                "latitude": "4.616480",
+                "longitude": "-72.936100",
+                "contact_name": "Guia local ficticio",
+                "contact_phone": "+57 300 300 0002",
+                "contact_whatsapp": "+57 300 300 0002",
+                "contact_email": "naturaleza-demo@itaca.local",
+                "website_url": "",
+                "instagram_url": "",
+                "is_featured": True,
+            },
+            {
+                "title": "Tarde familiar de piscina y descanso",
+                "slug": "tarde-familiar-de-piscina-y-descanso",
+                "place": "piscina-el-descanso",
+                "experience_type": Experience.ExperienceType.FAMILY,
+                "duration": "3 horas",
+                "recommended_for": "Familias con ninos y grupos de amigos",
+                "price_reference": "Desde $30.000",
+                "short_description": "Pasadia ficticio para probar experiencias familiares por destino.",
+                "description": (
+                    "Experiencia ficticia asociada a un lugar del directorio para validar "
+                    "la relacion opcional entre actividades y establecimientos."
+                ),
+                "requirements": "Llevar vestido de bano, toalla y elementos personales.",
+                "includes": "Uso recreativo ficticio de zona de piscina.",
+                "not_includes": "No incluye transporte ni consumos adicionales.",
+                "meeting_point": "Piscina El Descanso, zona campestre ficticia",
+                "latitude": "4.604880",
+                "longitude": "-72.932670",
+                "contact_name": "Anfitrion ficticio familiar",
+                "contact_phone": "+57 300 300 0003",
+                "contact_whatsapp": "+57 300 300 0003",
+                "contact_email": "familias-demo@itaca.local",
+                "website_url": "",
+                "instagram_url": "https://www.instagram.com/",
+                "is_featured": True,
+            },
+            {
+                "title": "Sabores del llano en Itaca",
+                "slug": "sabores-del-llano-en-itaca",
+                "place": "restaurante-sabor-de-itaca",
+                "experience_type": Experience.ExperienceType.CULTURE,
+                "duration": "2 horas",
+                "recommended_for": "Parejas, amigos y visitantes de primera vez",
+                "price_reference": "Consultar",
+                "short_description": "Actividad ficticia alrededor de comida local y memoria llanera.",
+                "description": (
+                    "Experiencia cultural ficticia para validar detalle, contacto, "
+                    "lugar asociado y filtros por tipo de experiencia."
+                ),
+                "requirements": "Reservar previamente por WhatsApp en entornos de demostracion.",
+                "includes": "Conversacion cultural ficticia y muestra gastronomica demostrativa.",
+                "not_includes": "No incluye transporte ni productos para llevar.",
+                "meeting_point": "Restaurante Sabor de Itaca, sector gastronomico ficticio",
+                "latitude": "4.608430",
+                "longitude": "-72.930920",
+                "contact_name": "Anfitrion ficticio de sabores",
+                "contact_phone": "+57 300 300 0004",
+                "contact_whatsapp": "+57 300 300 0004",
+                "contact_email": "sabores-demo@itaca.local",
+                "website_url": "https://example.com/experiencias/sabores-llano",
+                "instagram_url": "",
+                "is_featured": False,
+            },
+        ]
+
+        for item in experience_data:
+            place = places.get(item["place"]) if item["place"] else None
+            _, was_created = Experience.objects.update_or_create(
+                destination=destination,
+                slug=item["slug"],
+                defaults={
+                    "place": place,
+                    "title": item["title"],
+                    "experience_type": item["experience_type"],
+                    "duration": item["duration"],
+                    "recommended_for": item["recommended_for"],
+                    "price_reference": item["price_reference"],
+                    "short_description": item["short_description"],
+                    "description": item["description"],
+                    "requirements": item["requirements"],
+                    "includes": item["includes"],
+                    "not_includes": item["not_includes"],
+                    "meeting_point": item["meeting_point"],
+                    "latitude": item["latitude"],
+                    "longitude": item["longitude"],
+                    "contact_name": item["contact_name"],
+                    "contact_phone": item["contact_phone"],
+                    "contact_whatsapp": item["contact_whatsapp"],
+                    "contact_email": item["contact_email"],
+                    "website_url": item["website_url"],
+                    "instagram_url": item["instagram_url"],
+                    "is_featured": item["is_featured"],
+                    "is_active": True,
+                },
+            )
+            _count(created, updated, "experiences", was_created)
 
 
 def _count(created, updated, key, was_created):

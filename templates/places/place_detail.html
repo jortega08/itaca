@@ -7,7 +7,7 @@
 {% block content %}
 <div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
   <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
-    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/68">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
       <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
       <li aria-hidden="true">/</li>
       <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
@@ -21,59 +21,55 @@
   </nav>
 
   <section class="bg-warm-white px-5 py-10 sm:px-8 lg:py-14">
-    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
-      <div class="flex min-h-[30rem] flex-col justify-end rounded-md px-6 py-8 text-white sm:px-8" style="background: linear-gradient(135deg, var(--destination-primary), {{ place.category.color|default:destination.secondary_color|default:'#E6B85C' }});">
+    <div class="mx-auto max-w-7xl">
+      <div class="relative isolate flex min-h-[34rem] overflow-hidden rounded-md px-6 py-8 text-white sm:px-8 lg:px-10" style="background: linear-gradient(135deg, var(--destination-primary), {{ place.category.color|default:destination.secondary_color|default:'#E6B85C' }});">
+        {% if place.cover_image %}
+          <img src="{{ place.cover_image.url }}" alt="Imagen de {{ place.name }} en {{ destination.name }}" class="absolute inset-0 -z-10 size-full object-cover">
+          <div class="absolute inset-0 -z-10 bg-gradient-to-r from-water/90 via-water/50 to-water/12"></div>
+        {% endif %}
+        <div class="mt-auto max-w-3xl border-l border-white/30 pl-6 sm:pl-8">
         <div class="flex flex-wrap gap-3">
-          <span class="rounded-full bg-white/16 px-4 py-2 text-xs font-bold uppercase text-white ring-1 ring-white/28">{{ place.category.name }}</span>
+          <span class="itaca-badge-light">{{ place.category.name }}</span>
           {% if place.is_featured %}
-            <span class="rounded-full bg-sun px-4 py-2 text-xs font-bold uppercase text-forest">Destacado</span>
+            <span class="itaca-badge bg-sun text-water">Destacado</span>
           {% endif %}
           {% if place.is_verified %}
-            <span class="rounded-full bg-white px-4 py-2 text-xs font-bold uppercase text-forest">Verificado</span>
+            <span class="itaca-badge bg-white text-forest">Verificado</span>
           {% endif %}
         </div>
-        <p class="mt-8 text-sm font-bold uppercase text-white/76">{{ destination.name }}, {{ destination.department }}</p>
-        <h1 class="mt-4 font-serif text-5xl font-bold leading-[0.96] sm:text-6xl">{{ place.name }}</h1>
+        <p class="mt-8 text-xs font-bold uppercase text-white/75">{{ destination.name }}, {{ destination.department }}</p>
+        <h1 class="mt-4 font-heading text-5xl font-bold leading-[0.96] sm:text-6xl">{{ place.name }}</h1>
         {% if place.neighborhood_or_sector %}
           <p class="mt-5 text-base font-semibold text-white/80">{{ place.neighborhood_or_sector }}</p>
         {% endif %}
         {% if place.short_description %}
-          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/84">{{ place.short_description }}</p>
+          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/80">{{ place.short_description }}</p>
         {% endif %}
-      </div>
-
-      <div class="relative min-h-[22rem] overflow-hidden rounded-md bg-forest lg:min-h-full">
-        {% if place.cover_image %}
-          <img src="{{ place.cover_image.url }}" alt="Imagen de {{ place.name }} en {{ destination.name }}" class="size-full object-cover">
-        {% else %}
-          <div class="flex size-full min-h-[22rem] items-end p-8 text-white" style="background: linear-gradient(135deg, {{ destination.primary_color|default:'#0B2E23' }}, {{ place.category.color|default:destination.secondary_color|default:'#E9D8B8' }});">
-            <p class="font-serif text-4xl font-bold">{{ place.category.name }}</p>
-          </div>
-        {% endif %}
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-20">
+  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-24">
     <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_22rem]">
       <div class="space-y-12">
         <section class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
-          <h2 class="font-serif text-3xl font-bold text-forest">Sobre este lugar</h2>
+          <h2 class="font-heading text-3xl font-bold text-water">Sobre este lugar</h2>
           {% if place.description %}
-            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/74">{{ place.description }}</p>
+            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ place.description }}</p>
           {% elif place.short_description %}
-            <p class="mt-4 text-base leading-8 text-ink/74">{{ place.short_description }}</p>
+            <p class="mt-4 text-base leading-8 text-ink/70">{{ place.short_description }}</p>
           {% else %}
-            <p class="mt-4 text-base leading-8 text-ink/74">Muy pronto tendremos más información sobre este lugar.</p>
+            <p class="mt-4 text-base leading-8 text-ink/70">Muy pronto tendremos más información sobre este lugar.</p>
           {% endif %}
         </section>
 
         {% if place.services.all %}
           <section>
-            <h2 class="font-serif text-3xl font-bold text-forest">Servicios y características</h2>
+            <h2 class="font-heading text-3xl font-bold text-water">Servicios y características</h2>
             <div class="mt-5 flex flex-wrap gap-3">
               {% for service in place.services.all %}
-                <span class="rounded-full bg-sand/70 px-4 py-2 text-sm font-bold text-forest">{{ service.name }}</span>
+                <span class="itaca-badge bg-sand/70 text-forest">{{ service.name }}</span>
               {% endfor %}
             </div>
           </section>
@@ -82,15 +78,15 @@
         {% if place.opening_hours or place.price_range %}
           <section class="grid gap-6 md:grid-cols-2">
             {% if place.opening_hours %}
-              <article class="rounded-md bg-white p-6 ring-1 ring-forest/10">
-                <h2 class="font-serif text-2xl font-bold text-forest">Horarios</h2>
-                <p class="mt-4 whitespace-pre-line text-sm leading-7 text-ink/72">{{ place.opening_hours }}</p>
+              <article class="itaca-card p-6">
+                <h2 class="text-xl font-bold text-water">Horarios</h2>
+                <p class="mt-4 whitespace-pre-line text-sm leading-7 text-ink/70">{{ place.opening_hours }}</p>
               </article>
             {% endif %}
             {% if place.price_range %}
-              <article class="rounded-md bg-white p-6 ring-1 ring-forest/10">
-                <h2 class="font-serif text-2xl font-bold text-forest">Rango de precios</h2>
-                <p class="mt-4 text-sm leading-7 text-ink/72">{{ place.price_range }}</p>
+              <article class="itaca-card p-6">
+                <h2 class="text-xl font-bold text-water">Rango de precios</h2>
+                <p class="mt-4 text-sm leading-7 text-ink/70">{{ place.price_range }}</p>
               </article>
             {% endif %}
           </section>
@@ -98,7 +94,7 @@
 
         {% if place.cover_image or gallery_images %}
           <section>
-            <h2 class="font-serif text-3xl font-bold text-forest">Galería</h2>
+            <h2 class="font-heading text-3xl font-bold text-water">Galería</h2>
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {% if place.cover_image %}
                 <img src="{{ place.cover_image.url }}" alt="Imagen de {{ place.name }} en {{ destination.name }}" class="aspect-[4/3] w-full rounded-md object-cover">
@@ -113,8 +109,8 @@
 
       <aside class="space-y-6">
         {% if contact_actions %}
-          <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
-            <h2 class="font-serif text-2xl font-bold text-forest">Contacto</h2>
+          <section class="itaca-card p-6">
+            <h2 class="text-xl font-bold text-water">Contacto</h2>
             <div class="mt-5 grid gap-3">
               {% for action in contact_actions %}
                 <a href="{% url 'places:place_contact_redirect' destination_slug=destination.slug place_slug=place.slug click_type=action.type %}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">
@@ -125,9 +121,9 @@
           </section>
         {% endif %}
 
-        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
-          <h2 class="font-serif text-2xl font-bold text-forest">Ubicación</h2>
-          <dl class="mt-5 space-y-4 text-sm leading-6 text-ink/72">
+        <section class="itaca-card p-6">
+          <h2 class="text-xl font-bold text-water">Ubicación</h2>
+          <dl class="mt-5 space-y-4 text-sm leading-6 text-ink/70">
             {% if place.address %}
               <div>
                 <dt class="font-bold text-ink">Dirección</dt>
@@ -146,7 +142,7 @@
             </div>
           </dl>
           {% if place.get_google_maps_url %}
-            <a href="{% url 'places:place_contact_redirect' destination_slug=destination.slug place_slug=place.slug click_type='map' %}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">
+            <a href="{% url 'places:place_contact_redirect' destination_slug=destination.slug place_slug=place.slug click_type='map' %}" target="_blank" rel="noopener noreferrer" class="itaca-btn-ghost mt-6 w-full px-5">
               Cómo llegar
             </a>
           {% endif %}
@@ -156,13 +152,13 @@
   </section>
 
   {% if related_places %}
-    <section class="bg-sand/45 px-5 py-16 sm:px-8 lg:py-20">
+    <section class="itaca-section-soft">
       <div class="mx-auto max-w-7xl">
         <div class="max-w-2xl">
-          <p class="text-sm font-bold uppercase text-earth">También puedes explorar</p>
-          <h2 class="mt-4 font-serif text-4xl font-bold leading-tight text-forest">Más lugares en {{ destination.name }}</h2>
+          <p class="itaca-kicker">También puedes explorar</p>
+          <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water">Más lugares en {{ destination.name }}</h2>
         </div>
-        <div class="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {% for related_place in related_places %}
             {% include "places/partials/place_card.html" with place=related_place destination=destination %}
           {% endfor %}
