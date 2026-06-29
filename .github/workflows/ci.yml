@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+  pull_request:
+
+jobs:
+  test:
+    name: Django and assets
+    runs-on: ubuntu-latest
+
+    services:
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: itaca_test
+          POSTGRES_USER: itaca
+          POSTGRES_PASSWORD: itaca
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U itaca -d itaca_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_SECRET_KEY: ci-secret-key-not-for-production
+      DJANGO_DEBUG: "True"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      CSRF_TRUSTED_ORIGINS: http://localhost,http://127.0.0.1
+      DATABASE_URL: postgis://itaca:itaca@localhost:5432/itaca_test
+      DJANGO_SITE_ID: "1"
+      WAGTAILADMIN_BASE_URL: http://localhost
+      USE_S3_MEDIA: "False"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            binutils \
+            gdal-bin \
+            libgdal-dev \
+            libgeos-dev \
+            libproj-dev
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements/local.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Validate start script
+        run: sh -n scripts/start.sh
+
+      - name: Compile CSS
+        run: npm run build:css
+
+      - name: Validate map JavaScript
+        run: node --check static/js/place-map.js
+
+      - name: Run Django checks
+        run: python manage.py check
+
+      - name: Run tests
+        run: python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput
+
+      - name: Check pending migrations
+        run: python manage.py makemigrations --check --dry-run

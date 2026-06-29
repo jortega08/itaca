@@ -124,6 +124,49 @@ El panel muestra:
 - Ranking de lugares más contactados.
 - Solicitudes recientes.
 
+## Preparación para producción
+
+Consultar `docs/DEPLOYMENT.md` para variables de entorno, base PostgreSQL/PostGIS, `collectstatic`, configuración del dominio del `Site`, healthcheck y checklist operativo.
+
+## Media files en producción
+
+El proyecto soporta almacenamiento externo compatible con S3/R2 para imágenes subidas desde admin.
+
+Ver `docs/DEPLOYMENT.md` para configuración.
+
+En desarrollo se mantiene media local.
+
+## Integración continua
+
+El proyecto incluye un workflow de GitHub Actions en:
+
+- `.github/workflows/ci.yml`
+
+El pipeline valida:
+
+- Dependencias Python.
+- Dependencias Node.
+- Compilación CSS.
+- JavaScript del mapa.
+- Checks de Django.
+- Tests completos.
+- Migraciones pendientes.
+
+El CI usa PostgreSQL/PostGIS para mantener compatibilidad con GeoDjango.
+
+## Staging
+
+El proyecto incluye un script de arranque para staging/producción:
+
+```bash
+sh scripts/start.sh
+```
+
+La guía completa está en:
+
+- `docs/DEPLOYMENT.md`
+- `docs/STAGING_CHECKLIST.md`
+
 ## Instalación local
 
 1. Copia las variables de entorno:
@@ -324,4 +367,4 @@ Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compat
 
 ## Estado actual
 
-Fase 18: Analítica administrativa básica de Ítaca.
+Fase 22: preparación de staging y scripts de arranque.

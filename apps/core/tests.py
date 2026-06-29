@@ -61,6 +61,25 @@ class HomeViewTests(TestCase):
         self.assertEqual(schema["@type"], "WebSite")
 
 
+class HealthcheckTests(TestCase):
+    def test_healthz_returns_200(self):
+        response = self.client.get(reverse("core:healthz"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_healthz_returns_safe_json(self):
+        response = self.client.get(reverse("core:healthz"))
+
+        self.assertEqual(response["Content-Type"], "application/json")
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_public_operational_routes_still_respond(self):
+        for url in ("/", "/sitemap.xml", "/robots.txt"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+
+
 class SeedItacaBaseCommandTests(TestCase):
     def run_seed(self):
         call_command("seed_itaca_base", stdout=StringIO())

@@ -196,6 +196,46 @@ El panel de analítica se protege con acceso staff para evitar exposición públ
 
 En esta fase se priorizan indicadores operativos del MVP: contenido publicado, solicitudes recibidas y clics de contacto. Métricas comerciales más avanzadas se evaluarán después.
 
+## Preparación para producción sin despliegue real
+
+La configuración de producción se documenta y se fortalece sin desplegar todavía en un proveedor específico. Esto permite mantener el proyecto portable entre Railway, Render, Fly.io, VPS u otra infraestructura.
+
+## Healthcheck mínimo
+
+Se agrega `/healthz/` como endpoint simple para verificar que la aplicación responde sin exponer información sensible.
+
+## Media files diferidos
+
+La estrategia definitiva para almacenamiento persistente de imágenes se deja para una fase posterior. En producción real se evaluará Cloudflare R2, S3 compatible o volumen persistente según proveedor.
+
+## Media files persistentes con storage compatible S3
+
+Ítaca prepara almacenamiento externo para archivos subidos por administración, usando una configuración opcional compatible con S3/R2. Esto evita pérdida de imágenes en proveedores con filesystem efímero.
+
+## Static files separados de media files
+
+Los archivos estáticos siguen servidos por WhiteNoise, mientras que media files pueden enviarse a almacenamiento persistente externo. Esta separación mantiene simple el despliegue inicial y evita acoplar assets de aplicación con contenido subido por usuarios/admin.
+
+## CI con PostgreSQL/PostGIS
+
+El pipeline de integración continua usa PostgreSQL/PostGIS en lugar de SQLite para mantener fidelidad con el entorno real de Ítaca, especialmente por el uso de GeoDjango y campos geográficos.
+
+## CI antes de despliegue automático
+
+Antes de implementar despliegue automático, se agrega una capa de validación continua para reducir riesgo de integrar cambios con tests fallidos, migraciones pendientes o errores en assets.
+
+## Script de arranque para staging y producción
+
+Se define `scripts/start.sh` como punto de entrada portable para ejecutar migraciones, collectstatic y Gunicorn en entornos de staging o producción.
+
+## Separación entre CI y despliegue
+
+El proyecto mantiene CI sin despliegue automático. El despliegue se configurará en una fase posterior cuando se elija proveedor y estrategia de secrets.
+
+## Staging antes de producción
+
+Antes de publicar Ítaca en producción, se preparará un entorno de staging para validar configuración, dominio, media files, Site domain, sitemap, robots y administración.
+
 ## Slugs únicos por destino en lugares
 
 Los lugares usan slug único por destino, permitiendo que diferentes ciudades tengan negocios o lugares con nombres similares sin conflicto global. La URL pública futura conserva la estructura `/destinos/<destination_slug>/lugares/<place_slug>/`.

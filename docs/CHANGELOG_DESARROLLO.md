@@ -1,5 +1,192 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-06-29 — Fase 22 — Preparación de staging y scripts de arranque
+
+### Cambios realizados
+
+- Se creó `scripts/start.sh` como script portable para migraciones, collectstatic y Gunicorn.
+- Se actualizó el `Dockerfile` para usar el script de arranque como `CMD` productivo.
+- Se mantuvo `docker-compose.yml` como flujo local porque sobrescribe el comando con `runserver`.
+- Se agregó validación sintáctica del script en el workflow de CI.
+- Se documentaron comandos de start/release para proveedores que separan fases de despliegue.
+- Se agregaron variables mínimas de staging y checklist operativo.
+- Se confirmó la alineación de Python 3.13 entre Dockerfile, CI y documentación.
+
+### Archivos creados
+
+- `scripts/start.sh`
+- `docs/STAGING_CHECKLIST.md`
+
+### Archivos modificados
+
+- `Dockerfile`
+- `.github/workflows/ci.yml`
+- `README.md`
+- `docs/DEPLOYMENT.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `sh -n scripts/start.sh` (no disponible en PowerShell local)
+- `docker run --rm -v "${PWD}:/app" -w /app alpine:3.20 sh -n scripts/start.sh`
+- `npm run build:css`
+- `node --check static/js/place-map.js`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose build web`
+- `docker build --build-arg REQUIREMENTS_FILE=production.txt -t itaca:staging-check .`
+- `docker image inspect itaca:staging-check --format '{{json .Config.Cmd}}'`
+
+### Pendientes o advertencias
+
+- No se implementó despliegue automático ni se agregaron secrets reales.
+- `chmod +x scripts/start.sh` no está disponible en PowerShell; el comando documentado usa `sh scripts/start.sh`.
+- `npm run build:css` mantiene el aviso no bloqueante conocido de Browserslist/caniuse-lite.
+- `manage.py check`, tests y migraciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+
+## 2026-06-29 — Fase 21 — CI básico con GitHub Actions
+
+### Cambios realizados
+
+- Se creó un workflow de GitHub Actions para validar el proyecto en push y pull request.
+- Se configuró un servicio PostgreSQL/PostGIS para mantener compatibilidad con GeoDjango.
+- Se agregó instalación de dependencias del sistema, Python y Node dentro del pipeline.
+- Se incluyó compilación CSS con Tailwind y validación sintáctica de `static/js/place-map.js`.
+- Se incluyeron `manage.py check`, tests completos y verificación de migraciones pendientes.
+- Se documentó el CI en README y decisiones técnicas.
+
+### Archivos creados
+
+- `.github/workflows/ci.yml`
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `npm run build:css`
+- `node --check static/js/place-map.js`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- No se implementó despliegue automático ni se agregaron secrets reales.
+- El CI puede mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+- `npm run build:css` mantiene el aviso no bloqueante conocido de Browserslist/caniuse-lite.
+
+## 2026-06-29 — Fase 20 — Almacenamiento persistente de media con S3/R2
+
+### Cambios realizados
+
+- Se agregó `django-storages[boto3]` a los requirements de producción para soportar backends S3 compatibles.
+- Se configuró `USE_S3_MEDIA` en `config/settings/production.py` para activar media externo solo por variable de entorno.
+- Se mantuvo WhiteNoise para archivos estáticos y se cambió únicamente el storage `default` de media cuando S3/R2 está activo.
+- Se agregaron variables de entorno de ejemplo para Cloudflare R2, AWS S3, MinIO u otro proveedor compatible.
+- Se documentó en despliegue cómo configurar media persistente y cuándo se mantiene media local.
+- Se actualizó README y decisiones técnicas con la separación entre static files y media files.
+
+### Archivos creados
+
+- No aplica.
+
+### Archivos modificados
+
+- `.env.production.example`
+- `README.md`
+- `docs/DEPLOYMENT.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `config/settings/production.py`
+- `requirements/production.txt`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `python -m py_compile config\settings\production.py`
+- `docker compose exec web python manage.py check`
+- `docker compose exec -e DJANGO_SETTINGS_MODULE=config.settings.production web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose build web`
+- `docker build --build-arg REQUIREMENTS_FILE=production.txt -t itaca:phase20-production-check .`
+- `docker run --rm ... -e USE_S3_MEDIA=True itaca:phase20-production-check python manage.py check`
+- `docker run --rm ... -e USE_S3_MEDIA=True itaca:phase20-production-check python -c "import django; ..."`
+
+### Pendientes o advertencias
+
+- No se configuró un proveedor real ni credenciales reales.
+- `USE_S3_MEDIA=False` mantiene media local; en proveedores con filesystem efímero esto no es persistente.
+- No se migraron archivos existentes ni se configuró CDN avanzado.
+- `manage.py check`, tests y verificaciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+
+## 2026-06-29 — Fase 19 — Preparación para despliegue y configuración de producción
+
+### Cambios realizados
+
+- Se fortaleció `config/settings/production.py` para requerir `DJANGO_SECRET_KEY` y `DATABASE_URL` en producción.
+- Se hicieron configurables `SITE_ID`, `STATIC_URL`, `MEDIA_URL` y nombre de sitio desde variables de entorno.
+- Se ajustaron banderas de seguridad de producción para SSL, cookies seguras, HSTS y proxy SSL desde entorno.
+- Se creó `.env.production.example` sin secretos reales.
+- Se agregó `/healthz/` como healthcheck JSON mínimo sin consulta a base de datos.
+- Se creó `docs/DEPLOYMENT.md` con pasos de despliegue, variables, PostGIS, collectstatic, Site domain, healthcheck, media files y checklist.
+- Se agregaron tests básicos para `/healthz/` y continuidad de home, sitemap y robots.
+- Se documentó que el `docker-compose.yml` actual es de desarrollo y que producción debe usar variables reales y persistencia para media files.
+
+### Archivos creados
+
+- `.env.production.example`
+- `docs/DEPLOYMENT.md`
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `config/settings/base.py`
+- `config/settings/production.py`
+- `apps/core/views.py`
+- `apps/core/urls.py`
+- `apps/core/tests.py`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py check --deploy`
+- `docker compose exec -e DJANGO_SETTINGS_MODULE=config.settings.production ... web python manage.py check --deploy`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose exec web python manage.py collectstatic --noinput`
+
+### Pendientes o advertencias
+
+- `check --deploy` puede reportar advertencias esperadas en entorno local si no se ejecuta con dominio HTTPS real y variables productivas completas.
+- Con settings de producción, `SECURE_HSTS_PRELOAD=False` puede generar `security.W021`; se deja desactivado hasta confirmar el dominio real.
+- `manage.py check`, tests y migraciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+- No se configuró almacenamiento externo para media files; se evaluará Cloudflare R2, S3 compatible o volumen persistente en una fase posterior.
+- No se realizó despliegue real ni configuración de CI/CD.
+
 ## 2026-06-29 — Fase 18 — Analítica administrativa básica
 
 ### Cambios realizados

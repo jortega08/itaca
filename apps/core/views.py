@@ -1,6 +1,6 @@
-from django.views.generic import TemplateView
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.urls import reverse
+from django.views.generic import TemplateView
 
 from apps.core.seo import SITE_NAME, SITE_SLOGAN, absolute_url, build_seo_context
 from apps.destinations.models import Destination
@@ -66,3 +66,7 @@ def robots_txt(request):
         "",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def healthz(request):
+    return JsonResponse({"status": "ok"})
