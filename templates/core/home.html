@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ítaca — El viaje empieza aquí{% endblock %}
+
+{% block meta_description %}Descubre destinos, experiencias, alojamientos, restaurantes, eventos y planes locales en Colombia con Ítaca.{% endblock %}
+
+{% block content %}
+<section class="relative isolate flex min-h-[calc(92svh-4rem)] items-center overflow-hidden bg-forest text-white" aria-label="Paisaje de sabana, agua y camino rural en Colombia">
+  <div class="absolute inset-0 -z-10 bg-cover bg-center hero-breathe" style="background-image: linear-gradient(90deg, rgba(11, 46, 35, 0.88) 0%, rgba(11, 46, 35, 0.72) 34%, rgba(11, 46, 35, 0.24) 68%, rgba(11, 46, 35, 0.08) 100%), url('{% static 'images/hero-llanos-villanueva.png' %}');"></div>
+  <div class="absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-forest/70 to-transparent"></div>
+
+  <div class="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
+    <div class="max-w-2xl">
+      <p class="animate-fade-up text-sm font-semibold uppercase text-sun">Plataforma turística colombiana</p>
+      <h1 class="mt-5 animate-fade-up-delay font-serif text-6xl font-bold leading-[0.95] sm:text-7xl lg:text-8xl">Ítaca</h1>
+      <p class="mt-5 animate-fade-up-delay text-2xl font-semibold text-white sm:text-3xl">El viaje empieza aquí</p>
+      <p class="mt-6 max-w-xl animate-fade-up-delay text-base leading-8 text-white/84 sm:text-lg">
+        Descubre destinos, experiencias, alojamientos, restaurantes, eventos y planes locales en Colombia.
+      </p>
+      <div class="mt-9 flex animate-fade-up-delay flex-col gap-3 sm:flex-row">
+        <a href="{% url 'destinations:destination_list' %}" class="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-6 py-3 text-sm font-bold text-forest transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-forest">
+          Explorar destinos
+        </a>
+        <a href="#registrar-negocio" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/45 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white/12 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-forest">
+          Registrar mi negocio
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="destinos" class="bg-warm-white px-5 py-16 sm:px-8 lg:py-20">
+  <div class="mx-auto max-w-7xl">
+    <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+      <div>
+        <p class="text-sm font-bold uppercase text-earth">Destinos activos: {{ active_destinations_count }}</p>
+        <h2 class="mt-4 font-serif text-4xl font-bold leading-tight text-forest sm:text-5xl">Destinos para empezar el viaje</h2>
+      </div>
+      <div class="border-l-4 border-water pl-6">
+        <p class="max-w-3xl text-lg leading-8 text-ink/76">
+          Explora ciudades y municipios de Colombia con una mirada local, cultural y auténtica.
+        </p>
+      </div>
+    </div>
+
+    {% if home_destinations %}
+      <div class="mt-12 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+        {% for destination in home_destinations %}
+          {% include "destinations/partials/destination_card.html" with destination=destination %}
+        {% endfor %}
+      </div>
+      <div class="mt-10">
+        <a href="{% url 'destinations:destination_list' %}" class="inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-bold text-white transition hover:bg-earth focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 focus:ring-offset-warm-white">
+          Ver todos los destinos
+        </a>
+      </div>
+    {% else %}
+      <div class="mt-12 border-l-4 border-sun bg-sand/45 px-6 py-8">
+        <p class="font-serif text-2xl font-bold text-forest">Pronto agregaremos nuevos destinos colombianos a Ítaca.</p>
+        <p class="mt-3 max-w-2xl text-base leading-7 text-ink/72">La plataforma ya está lista para crecer por ciudades y municipios, manteniendo la identidad local de cada territorio.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="bg-sand/55 px-5 py-16 sm:px-8 lg:py-20">
+  <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+    <div>
+      <p class="text-sm font-bold uppercase text-earth">Una sola plataforma, muchas identidades locales</p>
+      <h2 class="mt-4 max-w-xl font-serif text-3xl font-bold leading-tight text-ink sm:text-4xl">
+        Cada destino puede contar su propia historia.
+      </h2>
+    </div>
+    <ul class="grid gap-4 text-base leading-7 text-ink/75 sm:grid-cols-2">
+      <li class="border-t border-earth/20 pt-4">Cultura, gastronomía y lugares con raíz territorial.</li>
+      <li class="border-t border-earth/20 pt-4">Rutas, eventos y experiencias preparadas para crecer por municipio.</li>
+      <li class="border-t border-earth/20 pt-4">SEO limpio con URLs pensadas desde cada destino.</li>
+      <li class="border-t border-earth/20 pt-4">Administración editorial lista para Wagtail CMS.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="registrar-negocio" class="bg-forest px-5 py-16 text-white sm:px-8 lg:py-20">
+  <div class="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
+    <div class="max-w-2xl">
+      <p class="text-sm font-bold uppercase text-sun">Próximamente</p>
+      <h2 class="mt-4 font-serif text-3xl font-bold leading-tight sm:text-4xl">Los negocios locales tendrán un lugar para darse a conocer.</h2>
+    </div>
+    <a href="#" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-bold text-forest transition hover:bg-sun focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-forest">
+      Registrar mi negocio
+    </a>
+  </div>
+</section>
+{% endblock %}

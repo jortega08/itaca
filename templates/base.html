@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="es-CO" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ítaca — El viaje empieza aquí{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Ítaca es una plataforma turística colombiana multi-destino para descubrir destinos, experiencias y planes locales.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-warm-white text-ink antialiased">
+  <header class="relative z-20 border-b border-white/15 bg-forest text-white">
+    <nav class="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between px-5 py-3 sm:px-8" aria-label="Navegación principal">
+      <a href="{% url 'core:home' %}" class="group inline-flex items-center gap-3" aria-label="Ítaca inicio">
+        <span class="flex size-10 items-center justify-center rounded-full border border-white/30 bg-white/10 font-serif text-xl font-bold">Í</span>
+        <span class="flex flex-col leading-tight">
+          <span class="font-serif text-xl font-bold">Ítaca</span>
+          <span class="text-xs text-white/72">El viaje empieza aquí</span>
+        </span>
+      </a>
+
+      <div class="hidden items-center gap-8 text-sm font-semibold text-white/82 md:flex">
+        <a class="transition hover:text-white {% if request.resolver_match.app_name == 'core' %}text-sun{% endif %}" href="{% url 'core:home' %}">Inicio</a>
+        <a class="transition hover:text-white {% if request.resolver_match.app_name == 'destinations' %}text-sun{% endif %}" href="{% url 'destinations:destination_list' %}">Destinos</a>
+        <a class="transition hover:text-white" href="#registrar-negocio">Registrar mi negocio</a>
+      </div>
+
+      <details class="relative md:hidden">
+        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold transition hover:bg-white/15" aria-label="Abrir menú">
+          <span aria-hidden="true">☰</span>
+        </summary>
+        <div class="absolute right-0 mt-3 w-56 rounded-md border border-forest/10 bg-warm-white p-2 text-ink shadow-xl">
+          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'core:home' %}">Inicio</a>
+          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'destinations:destination_list' %}">Destinos</a>
+          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="#registrar-negocio">Registrar mi negocio</a>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-ink px-5 py-10 text-white sm:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="font-serif text-2xl font-bold">Ítaca</p>
+        <p class="mt-2 text-sm text-white/72">Ítaca — El viaje empieza aquí.</p>
+      </div>
+      <p class="max-w-md text-sm leading-6 text-white/68">Plataforma turística colombiana multi-destino.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

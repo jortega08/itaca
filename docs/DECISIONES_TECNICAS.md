@@ -1,0 +1,89 @@
+# Decisiones técnicas — Ítaca
+
+## Plataforma multi-destino desde el inicio
+
+Ítaca se diseña como plataforma colombiana multi-destino. Villanueva, Casanare será el primer piloto, pero la arquitectura no depende de una única ciudad. Las apps y URLs futuras deben relacionar el contenido turístico con un destino para permitir crecimiento por municipios y ciudades.
+
+## Uso de Django
+
+Django ofrece una base estable para construir una plataforma pública con modelos relacionales, templates server-rendered, administración, seguridad integrada y una estructura clara para dividir responsabilidades por apps.
+
+## Uso de Wagtail
+
+Wagtail se incluye como CMS editorial para permitir que los destinos tengan narrativa, contenido visual, páginas administrables e identidad local sin convertir el producto en una SPA ni depender de un panel externo.
+
+## Uso de PostgreSQL/PostGIS
+
+PostgreSQL es la base de datos principal por su solidez en aplicaciones relacionales. PostGIS se adopta desde el inicio porque Ítaca necesitará mapas, ubicaciones, rutas y búsquedas territoriales asociadas a destinos.
+
+## Modelo Destination como eje territorial
+
+Todo contenido turístico se relaciona con un destino para evitar que Ítaca quede acoplado a una ciudad específica. Esta decisión permite que lugares, métricas y futuras experiencias crezcan por municipio o ciudad sin duplicar arquitectura.
+
+## Home global desacoplada de un único destino
+
+La home de Ítaca consulta destinos activos desde el modelo `Destination`, evitando contenido fijo asociado exclusivamente a Villanueva. Esto permite que el portal crezca hacia múltiples municipios y ciudades de Colombia.
+
+## Listado público de destinos como primera capa de navegación
+
+La ruta `/destinos/` funciona como puerta de entrada a la estructura multi-destino. Desde allí se podrán enlazar páginas individuales de destino, directorios de lugares, eventos, mapas y rutas.
+
+## Página individual de destino como unidad de experiencia local
+
+Cada destino tiene una página propia para presentar narrativa, historia, cultura, colores, imágenes y accesos a futuras secciones. Esto refuerza la visión de Ítaca como plataforma multi-destino, no como directorio genérico.
+
+## Identidad visual dinámica desde datos
+
+Los colores e imágenes del destino se leen desde el modelo `Destination` y se aplican mediante variables CSS o estilos controlados. Esto permite personalizar cada municipio sin duplicar templates.
+
+## Enlaces futuros preparados sin implementar módulos prematuramente
+
+La página de destino prepara accesos a lugares, mapa, eventos, rutas y experiencias, pero esas funcionalidades se desarrollarán en fases independientes para mantener control del alcance.
+
+## Directorio de lugares siempre contextualizado por destino
+
+Los lugares se consultan desde la ruta `/destinos/<slug>/lugares/`, evitando listados globales descontextualizados. Esto mantiene la arquitectura multi-destino y mejora la navegación turística.
+
+## Filtros server-rendered con mejora progresiva
+
+Los filtros del directorio funcionan con GET tradicional y se mejoran con HTMX para actualizar resultados sin recargar toda la página. Esto conserva accesibilidad, SEO y simplicidad.
+
+## Página individual de lugar dentro del contexto de destino
+
+Cada lugar se consulta mediante una URL que incluye el destino, evitando ambigüedad entre lugares con slugs similares en diferentes municipios. La ficha pública mantiene el contexto territorial desde el breadcrumb, la URL y la identidad visual del destino.
+
+## Tracking de contacto mediante redirecciones internas
+
+Los clics a WhatsApp, teléfono, mapa, web y redes sociales se registran antes de redirigir al usuario. Esto permite medir interés sin implementar todavía reservas, pagos ni paneles de negocio.
+
+## Galería simple sin JavaScript complejo
+
+La galería del lugar se implementa como grid server-rendered para mantener simplicidad, rendimiento y accesibilidad. No se agregan carruseles, lightbox ni scripts complejos en esta fase.
+
+## Slugs únicos por destino en lugares
+
+Los lugares usan slug único por destino, permitiendo que diferentes ciudades tengan negocios o lugares con nombres similares sin conflicto global. La URL pública futura conserva la estructura `/destinos/<destination_slug>/lugares/<place_slug>/`.
+
+## Uso de PointField
+
+Los modelos territoriales usan `PointField` para preparar búsquedas geográficas, mapas y funcionalidades futuras de proximidad. Las coordenadas simples `latitude` y `longitude` se mantienen para edición sencilla y se sincronizan con el punto geoespacial.
+
+## Uso de Docker para desarrollo geoespacial
+
+GeoDjango depende de librerías nativas como GDAL, GEOS y PROJ. Docker se define como el camino recomendado de desarrollo para mantener PostgreSQL/PostGIS y esas dependencias geoespaciales de forma consistente entre máquinas.
+
+## Uso de Django Templates + HTMX
+
+La interfaz pública se construye con Django Templates para priorizar SEO, rendimiento y simplicidad operativa. HTMX queda preparado para interacciones puntuales futuras, evitando una SPA y manteniendo HTML server-rendered como base.
+
+## URLs con `destination_slug`
+
+Las URLs públicas futuras deben incluir el destino, por ejemplo `/destinos/<destination_slug>/lugares/<place_slug>/`. Esto evita lugares o eventos descontextualizados, mejora la estructura SEO y refuerza la arquitectura multi-destino.
+
+## No implementar reservas en el MVP inicial
+
+El MVP se enfoca en descubrimiento turístico, contenido administrable y visibilidad local. Reservas, pagos, favoritos, reviews y monetización se excluyen para evitar complejidad prematura y mantener una base limpia para crecer.
+
+## Admin Wagtail y admin Django separados
+
+Wagtail queda disponible en `/admin/` para gestión editorial. El admin clásico de Django queda en `/django-admin/` para tareas técnicas y administrativas internas.
