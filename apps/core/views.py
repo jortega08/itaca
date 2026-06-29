@@ -1,5 +1,8 @@
 from django.views.generic import TemplateView
+from django.http import HttpResponse
+from django.urls import reverse
 
+from apps.core.seo import SITE_NAME, SITE_SLOGAN, absolute_url, build_seo_context
 from apps.destinations.models import Destination
 
 
@@ -19,4 +22,47 @@ class HomeView(TemplateView):
         )
         context["active_destinations_count"] = active_destinations.count()
         context["has_featured_destinations"] = bool(featured_destinations)
+        canonical_url = absolute_url(self.request, "/")
+        context.update(
+            build_seo_context(
+                self.request,
+                title="Ítaca — El viaje empieza aquí",
+                description=(
+                    "Descubre destinos, lugares, eventos, rutas y experiencias locales "
+                    "en Colombia con Ítaca, una plataforma turística multi-destino."
+                ),
+                path="/",
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "description": "Plataforma turística colombiana multi-destino.",
+                    "url": canonical_url,
+                    "publisher": {
+                        "@type": "Organization",
+                        "name": SITE_NAME,
+                        "url": canonical_url,
+                        "slogan": SITE_SLOGAN,
+                    },
+                },
+            )
+        )
         return context
+
+
+def robots_txt(request):
+    sitemap_url = request.build_absolute_uri(reverse("sitemap"))
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "Disallow: /admin/",
+        "Disallow: /django-admin/",
+        "Disallow: /destinos/*/mapa/puntos/",
+        "Disallow: /destinos/*/lugares/*/contacto/",
+        "",
+        f"Sitemap: {sitemap_url}",
+        "",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")

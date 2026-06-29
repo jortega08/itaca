@@ -1,7 +1,15 @@
 from django.db.models import Case, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views import View
 
+from apps.core.seo import (
+    absolute_url,
+    build_seo_context,
+    image_absolute_url,
+    truncate_description,
+    website_reference,
+)
 from apps.destinations.models import Destination
 
 from .models import Experience
@@ -26,6 +34,37 @@ class ExperienceListView(View):
             "has_active_filters": any(current_filters.values()),
             "results_count": experiences.count(),
         }
+        title = f"Experiencias en {destination.name}, {destination.department} — Ítaca"
+        description = (
+            f"Descubre experiencias turísticas, actividades locales, naturaleza, "
+            f"gastronomía y cultura en {destination.name}, {destination.department}, "
+            f"dentro de Ítaca."
+        )
+        canonical_path = reverse(
+            "experiences:experience_list",
+            kwargs={"destination_slug": destination.slug},
+        )
+        context.update(
+            build_seo_context(
+                request,
+                title=title,
+                description=description,
+                path=canonical_path,
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": title,
+                    "description": description,
+                    "url": absolute_url(request, canonical_path),
+                    "isPartOf": website_reference(request),
+                    "about": {
+                        "@type": "TouristDestination",
+                        "name": destination.name,
+                    },
+                },
+            )
+        )
         return render(request, self.template_name, context)
 
     def _get_current_filters(self, request):
@@ -95,17 +134,100 @@ class ExperienceDetailView(View):
             )
             .order_by("same_type_order", "-is_featured", "title")[:3]
         )
+        meta_description = (
+            experience.short_description
+            or truncate_description(experience.description)
+            or "Consulta esta experiencia turística en Ítaca y descubre actividades locales del destino."
+        )
+        meta_description = truncate_description(meta_description)
+        canonical_url = absolute_url(request, experience.get_absolute_url())
+        image_url = image_absolute_url(request, experience.cover_image)
+        schema = _build_experience_schema(
+            experience=experience,
+            destination=destination,
+            canonical_url=canonical_url,
+            description=meta_description,
+            image_url=image_url,
+        )
         context = {
             "destination": destination,
             "experience": experience,
             "related_experiences": related_experiences,
-            "meta_description": (
-                experience.short_description
-                or _truncate_meta_description(experience.description)
-                or "Consulta esta experiencia turistica en Itaca y descubre actividades locales del destino."
-            ),
         }
+        context.update(
+            build_seo_context(
+                request,
+                title=f"{experience.title} en {destination.name} — Ítaca",
+                description=meta_description,
+                path=experience.get_absolute_url(),
+                image_url=image_url,
+                seo_type="article",
+                schema=schema,
+            )
+        )
         return render(request, self.template_name, context)
+
+
+def _build_experience_schema(*, experience, destination, canonical_url, description, image_url):
+    latitude, longitude = _get_experience_coordinates(experience)
+    has_location_signal = bool(
+        experience.place_id or experience.meeting_point or latitude is not None
+    )
+
+    if not has_location_signal:
+        return {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": experience.title,
+            "description": description,
+            "url": canonical_url,
+            "image": image_url,
+            "about": destination.name,
+        }
+
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "TouristAttraction",
+        "name": experience.title,
+        "description": description,
+        "url": canonical_url,
+        "image": image_url,
+        "isPartOf": {
+            "@type": "TouristDestination",
+            "name": destination.name,
+        },
+    }
+    address = experience.meeting_point or getattr(experience.place, "address", "")
+    if address:
+        schema["address"] = {
+            "@type": "PostalAddress",
+            "streetAddress": address,
+            "addressLocality": destination.name,
+            "addressRegion": destination.department,
+            "addressCountry": "CO",
+        }
+    if latitude is not None and longitude is not None:
+        schema["geo"] = {
+            "@type": "GeoCoordinates",
+            "latitude": float(latitude),
+            "longitude": float(longitude),
+        }
+
+    return schema
+
+
+def _get_experience_coordinates(experience):
+    if experience.latitude is not None and experience.longitude is not None:
+        return experience.latitude, experience.longitude
+
+    if (
+        experience.place
+        and experience.place.latitude is not None
+        and experience.place.longitude is not None
+    ):
+        return experience.place.latitude, experience.place.longitude
+
+    return None, None
 
 
 def _get_experience_types_for_destination(destination):
@@ -124,13 +246,3 @@ def _get_experience_types_for_destination(destination):
         for experience_type in used_types
     ]
 
-
-def _truncate_meta_description(value):
-    if not value:
-        return ""
-
-    clean_value = " ".join(value.split())
-    if len(clean_value) <= 155:
-        return clean_value
-
-    return f"{clean_value[:152].rstrip()}..."

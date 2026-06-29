@@ -1,7 +1,15 @@
 from django.db.models import Case, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views import View
 
+from apps.core.seo import (
+    absolute_url,
+    build_seo_context,
+    image_absolute_url,
+    truncate_description,
+    website_reference,
+)
 from apps.destinations.models import Destination
 
 from .models import Route
@@ -27,6 +35,36 @@ class RouteListView(View):
             "has_active_filters": any(current_filters.values()),
             "results_count": routes.count(),
         }
+        title = f"Rutas en {destination.name}, {destination.department} — Ítaca"
+        description = (
+            f"Explora rutas, planes sugeridos y recorridos turísticos en "
+            f"{destination.name}, {destination.department}, dentro de Ítaca."
+        )
+        canonical_path = reverse(
+            "routes:route_list",
+            kwargs={"destination_slug": destination.slug},
+        )
+        context.update(
+            build_seo_context(
+                request,
+                title=title,
+                description=description,
+                path=canonical_path,
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": title,
+                    "description": description,
+                    "url": absolute_url(request, canonical_path),
+                    "isPartOf": website_reference(request),
+                    "about": {
+                        "@type": "TouristDestination",
+                        "name": destination.name,
+                    },
+                },
+            )
+        )
         return render(request, self.template_name, context)
 
     def _get_current_filters(self, request):
@@ -91,17 +129,39 @@ class RouteDetailView(View):
             )
             .order_by("same_type_order", "-is_featured", "title")[:3]
         )
+        meta_description = (
+            route.short_description
+            or truncate_description(route.description)
+            or "Consulta esta ruta sugerida en Ítaca para recorrer el destino de forma organizada."
+        )
+        meta_description = truncate_description(meta_description)
+        canonical_url = absolute_url(request, route.get_absolute_url())
+        image_url = image_absolute_url(request, route.cover_image)
         context = {
             "destination": destination,
             "route": route,
             "stops": stops,
             "related_routes": related_routes,
-            "meta_description": (
-                route.short_description
-                or _truncate_meta_description(route.description)
-                or "Consulta esta ruta sugerida en Ítaca para recorrer el destino de forma organizada."
-            ),
         }
+        context.update(
+            build_seo_context(
+                request,
+                title=f"{route.title} en {destination.name} — Ítaca",
+                description=meta_description,
+                path=route.get_absolute_url(),
+                image_url=image_url,
+                seo_type="article",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "Article",
+                    "headline": route.title,
+                    "description": meta_description,
+                    "url": canonical_url,
+                    "image": image_url,
+                    "about": destination.name,
+                },
+            )
+        )
         return render(request, self.template_name, context)
 
 
@@ -139,13 +199,3 @@ def _get_difficulties_for_destination(destination):
         if difficulty
     ]
 
-
-def _truncate_meta_description(value):
-    if not value:
-        return ""
-
-    clean_value = " ".join(value.split())
-    if len(clean_value) <= 155:
-        return clean_value
-
-    return f"{clean_value[:152].rstrip()}..."

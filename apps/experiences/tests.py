@@ -1,3 +1,6 @@
+import json
+import re
+
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
@@ -255,3 +258,25 @@ class ExperiencePublicViewTests(TestCase):
         self.assertContains(response, "3 horas")
         self.assertContains(response, "Familiar")
         self.assertContains(response, "Experiencia familiar ficticia.")
+
+    def test_experience_detail_includes_valid_schema(self):
+        response = self.client.get(self.get_detail_url())
+        schema = _extract_json_ld(response)
+
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@type"], "TouristAttraction")
+        self.assertEqual(schema["name"], "Tarde familiar de piscina")
+        self.assertEqual(schema["isPartOf"]["name"], "Villanueva")
+
+
+def _extract_json_ld(response):
+    html = response.content.decode()
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        html,
+        re.S,
+    )
+    if not match:
+        raise AssertionError("No JSON-LD script found in response.")
+
+    return json.loads(match.group(1))

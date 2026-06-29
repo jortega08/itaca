@@ -1,3 +1,6 @@
+import json
+import re
+
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -262,3 +265,25 @@ class RoutePublicViewTests(TestCase):
         self.assertContains(response, "1 dia")
         self.assertContains(response, "Baja")
         self.assertContains(response, "Desayuno local")
+
+    def test_route_detail_includes_article_schema(self):
+        response = self.client.get(self.get_detail_url())
+        schema = _extract_json_ld(response)
+
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@type"], "Article")
+        self.assertEqual(schema["headline"], "Plan familiar de un dia")
+        self.assertEqual(schema["about"], "Villanueva")
+
+
+def _extract_json_ld(response):
+    html = response.content.decode()
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        html,
+        re.S,
+    )
+    if not match:
+        raise AssertionError("No JSON-LD script found in response.")
+
+    return json.loads(match.group(1))

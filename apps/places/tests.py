@@ -1,3 +1,5 @@
+import json
+import re
 from decimal import Decimal
 from io import StringIO
 
@@ -300,6 +302,21 @@ class PlaceListViewTests(TestCase):
         self.assertContains(response, "Cafe de prueba con cacao local.")
         self.assertContains(response, "Wi-Fi")
 
+    def test_place_detail_includes_local_business_schema(self):
+        response = self.client.get(self.get_detail_url())
+        html = response.content.decode()
+        schema = _extract_json_ld(response)
+
+        self.assertIn(
+            f'<link rel="canonical" href="http://testserver{self.featured_place.get_absolute_url()}">',
+            html,
+        )
+        self.assertIn('property="og:title"', html)
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@type"], "LocalBusiness")
+        self.assertEqual(schema["name"], "Sabana Cafe Local")
+        self.assertEqual(schema["geo"]["longitude"], -72.8)
+
     def test_place_detail_shows_tracked_contact_links(self):
         response = self.client.get(self.get_detail_url())
 
@@ -454,3 +471,16 @@ class SeededPlaceMapEndpointTests(TestCase):
         self.assertEqual(len(points), 6)
         for point in points:
             self.assertIn("/destinos/villanueva-casanare/lugares/", point["detail_url"])
+
+
+def _extract_json_ld(response):
+    html = response.content.decode()
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        html,
+        re.S,
+    )
+    if not match:
+        raise AssertionError("No JSON-LD script found in response.")
+
+    return json.loads(match.group(1))

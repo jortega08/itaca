@@ -1,5 +1,150 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-06-29 — Fase 18 — Analítica administrativa básica
+
+### Cambios realizados
+
+- Se implementó el panel interno `/admin-analytics/` dentro de la app `apps.analytics`.
+- Se protegió la vista con acceso exclusivo para usuarios staff mediante `staff_member_required`.
+- Se agregaron tarjetas de resumen para contenidos activos, solicitudes públicas y clics de contacto.
+- Se agregó tabla de métricas por destino activo con conteos de lugares, eventos, rutas, experiencias, clics y solicitudes.
+- Se agregó resumen de clics por tipo y ranking de hasta 10 lugares más contactados.
+- Se agregaron solicitudes recientes con estado visual, destino, tipo y resumen de contacto.
+- Se añadió enlace de navegación visible solo para usuarios staff.
+- Se agregaron tests de acceso, permisos y contenido básico del dashboard.
+
+### Archivos creados
+
+- `templates/analytics/dashboard.html`
+- `apps/analytics/tests.py`
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `config/urls.py`
+- `templates/base.html`
+- `apps/analytics/views.py`
+- `apps/analytics/urls.py`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `python -m py_compile apps\analytics\views.py apps\analytics\urls.py apps\analytics\tests.py config\urls.py`
+- `docker compose exec web python manage.py test apps.analytics --noinput`
+- `npm run build:css`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- `manage.py check`, tests y migraciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+- No se implementó tracking de visitas, analytics externo, exportación, filtros avanzados ni gráficos complejos.
+
+## 2026-06-29 — Fase 17 — Sitemap XML y robots.txt
+
+### Cambios realizados
+
+- Se implementó `/sitemap.xml` con el framework de sitemaps de Django.
+- Se creó un sitemap dinámico por tipo de contenido público: vistas estáticas, destinos, secciones de destino, lugares, eventos, rutas y experiencias.
+- Se filtró el sitemap para incluir solo destinos y contenidos activos asociados a destinos activos.
+- Se implementó `/robots.txt` como respuesta `text/plain` con sitemap absoluto y bloqueos para admin, endpoint JSON del mapa y rutas de tracking de contacto.
+- Se agregaron tests básicos para validar contenido, tipo de respuesta y exclusiones de sitemap/robots.
+- Se mantuvieron fuera del alcance analytics, Search Console, sitemap de imágenes, índice de sitemaps, RSS, reservas, pagos, reviews y login público.
+
+### Archivos creados
+
+- `apps/core/sitemaps.py`
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `config/urls.py`
+- `apps/core/urls.py`
+- `apps/core/views.py`
+- `apps/core/tests.py`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `python -m py_compile apps\core\sitemaps.py apps\core\views.py config\urls.py apps\core\urls.py apps\core\tests.py`
+- `docker compose exec web python manage.py test apps.core --noinput`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- `manage.py check`, tests y migraciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+- En desarrollo, el sitemap XML usa el dominio configurado por `django.contrib.sites`; en producción se debe ajustar el dominio real del sitio.
+- No se implementó sitemap de imágenes, índice de sitemaps, Search Console ni analytics.
+
+## 2026-06-29 — Fase 16 — SEO avanzado, Open Graph y datos estructurados
+
+### Cambios realizados
+
+- Se creó un helper reutilizable en `apps/core/seo.py` para limpiar textos, truncar descripciones, construir URLs absolutas, resolver imágenes sociales y serializar JSON-LD.
+- Se centralizó en `templates/base.html` la salida de title, meta description, canonical, Open Graph, Twitter Cards y JSON-LD.
+- Se agregó metadata SEO server-rendered para home, destinos, lugares, mapa, eventos, rutas, experiencias y formularios públicos.
+- Se implementaron schemas básicos `WebSite`, `CollectionPage`, `TouristDestination`, `LocalBusiness`, `Event`, `Article`, `TouristAttraction` y `WebPage` según tipo de página.
+- Se agregó selección conservadora de imágenes sociales por entidad cuando existe imagen pública.
+- Se añadieron tests básicos de canonical, Open Graph y JSON-LD parseable para páginas públicas principales.
+- No se implementaron sitemap XML, robots.txt, analytics, reservas, pagos, reviews, favoritos ni login público.
+
+### Archivos creados
+
+- `apps/core/seo.py`
+
+### Archivos modificados
+
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `templates/base.html`
+- `apps/core/views.py`
+- `apps/destinations/views.py`
+- `apps/places/views.py`
+- `apps/events/views.py`
+- `apps/routes/views.py`
+- `apps/experiences/views.py`
+- `apps/submissions/views.py`
+- `apps/core/tests.py`
+- `apps/destinations/tests.py`
+- `apps/places/tests.py`
+- `apps/events/tests.py`
+- `apps/routes/tests.py`
+- `apps/experiences/tests.py`
+- `apps/submissions/tests.py`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `python -m py_compile apps\core\seo.py apps\core\views.py apps\destinations\views.py apps\places\views.py apps\events\views.py apps\routes\views.py apps\experiences\views.py apps\submissions\views.py`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput`
+- `npm run build:css`
+- `node --check static/js/place-map.js`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+
+### Pendientes o advertencias
+
+- `npm run build:css` puede seguir mostrando el aviso no bloqueante de Browserslist/caniuse-lite documentado en la Fase 15.
+- `manage.py check`, tests y migraciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+- La fase no incluye sitemap XML, robots.txt, Search Console ni analytics externo.
+
 ## 2026-06-29 — Fase 15 — Cierre técnico del MVP
 
 ### Cambios realizados

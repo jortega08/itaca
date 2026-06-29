@@ -1,3 +1,5 @@
+import json
+import re
 from datetime import date, timedelta
 
 from django.db import IntegrityError, transaction
@@ -221,3 +223,29 @@ class EventPublicViewTests(TestCase):
         self.assertContains(response, "Villanueva")
         self.assertContains(response, "Sabores ficticios del llano.")
         self.assertContains(response, self.future_event.start_date.strftime("%d/%m/%Y"))
+
+    def test_event_detail_includes_event_schema(self):
+        response = self.client.get(self.get_detail_url())
+        schema = _extract_json_ld(response)
+
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@type"], "Event")
+        self.assertEqual(schema["name"], "Festival Local de Sabores Llaneros")
+        self.assertEqual(schema["startDate"], self.future_event.start_date.isoformat())
+        self.assertEqual(
+            schema["eventAttendanceMode"],
+            "https://schema.org/OfflineEventAttendanceMode",
+        )
+
+
+def _extract_json_ld(response):
+    html = response.content.decode()
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        html,
+        re.S,
+    )
+    if not match:
+        raise AssertionError("No JSON-LD script found in response.")
+
+    return json.loads(match.group(1))

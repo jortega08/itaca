@@ -1,3 +1,5 @@
+import json
+import re
 from io import StringIO
 
 from django.core.management import call_command
@@ -45,6 +47,18 @@ class HomeViewTests(TestCase):
         response = self.client.get(reverse("core:home"))
 
         self.assertNotContains(response, "Destino Oculto")
+
+    def test_home_includes_seo_metadata_and_json_ld(self):
+        response = self.client.get(reverse("core:home"))
+        html = response.content.decode()
+        schema = _extract_json_ld(response)
+
+        self.assertIn("<title>Ítaca — El viaje empieza aquí</title>", html)
+        self.assertIn('name="description"', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/">', html)
+        self.assertIn('property="og:title"', html)
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@type"], "WebSite")
 
 
 class SeedItacaBaseCommandTests(TestCase):
@@ -167,3 +181,87 @@ class PublicRouteSmokeTests(TestCase):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
+
+
+class DiscoveryFilesTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_itaca_base", stdout=StringIO())
+        Destination.objects.create(
+            name="Destino Oculto",
+            department="Meta",
+            is_active=False,
+        )
+
+    def test_robots_txt_returns_plain_text_with_expected_rules(self):
+        response = self.client.get("/robots.txt")
+        body = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/plain", response["Content-Type"])
+        self.assertIn("User-agent: *", body)
+        self.assertIn("Allow: /", body)
+        self.assertIn("Sitemap: http://testserver/sitemap.xml", body)
+        self.assertIn("Disallow: /admin/", body)
+        self.assertIn("Disallow: /django-admin/", body)
+        self.assertIn("Disallow: /destinos/*/mapa/puntos/", body)
+        self.assertIn("Disallow: /destinos/*/lugares/*/contacto/", body)
+        self.assertNotIn("Disallow: /registrar-negocio/", body)
+
+    def test_sitemap_xml_returns_public_indexable_urls(self):
+        response = self.client.get("/sitemap.xml")
+        body = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("xml", response["Content-Type"])
+        self.assertIn("<urlset", body)
+        self.assertIn("<loc>http://example.com/</loc>", body)
+        self.assertIn("/destinos/</loc>", body)
+        self.assertIn("/registrar-negocio/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/lugares/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/mapa/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/eventos/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/rutas/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/experiencias/</loc>", body)
+        self.assertIn("/destinos/villanueva-casanare/registrar-negocio/</loc>", body)
+        self.assertIn(
+            "/destinos/villanueva-casanare/lugares/sabana-cafe-local/</loc>",
+            body,
+        )
+        self.assertIn(
+            "/destinos/villanueva-casanare/eventos/festival-local-de-sabores-llaneros/</loc>",
+            body,
+        )
+        self.assertIn(
+            "/destinos/villanueva-casanare/rutas/plan-familiar-de-un-dia-en-villanueva/</loc>",
+            body,
+        )
+        self.assertIn(
+            "/destinos/villanueva-casanare/experiencias/experiencia-de-cacao-local/</loc>",
+            body,
+        )
+
+    def test_sitemap_xml_excludes_internal_tracking_admin_and_inactive_urls(self):
+        response = self.client.get("/sitemap.xml")
+        body = response.content.decode()
+
+        self.assertNotIn("/mapa/puntos/", body)
+        self.assertNotIn("/contacto/", body)
+        self.assertNotIn("/admin/", body)
+        self.assertNotIn("/django-admin/", body)
+        self.assertNotIn("/registrar-negocio/gracias/", body)
+        self.assertNotIn("/destinos/destino-oculto-meta/", body)
+
+
+def _extract_json_ld(response):
+    html = response.content.decode()
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        html,
+        re.S,
+    )
+    if not match:
+        raise AssertionError("No JSON-LD script found in response.")
+
+    return json.loads(match.group(1))

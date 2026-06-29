@@ -4,6 +4,13 @@ from django.db.models import Q
 from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
+from apps.core.seo import (
+    absolute_url,
+    build_seo_context,
+    image_absolute_url,
+    truncate_description,
+    website_reference,
+)
 from apps.events.models import Event
 from apps.experiences.models import Experience
 from apps.places.models import Place
@@ -23,6 +30,30 @@ class DestinationListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["active_destinations_count"] = self.get_queryset().count()
+        title = "Destinos en Ítaca — Explora Colombia"
+        description = (
+            "Explora destinos colombianos en Ítaca y descubre ciudades, municipios, "
+            "cultura, naturaleza, alojamientos, restaurantes y experiencias locales."
+        )
+        canonical_path = reverse("destinations:destination_list")
+        canonical_url = absolute_url(self.request, canonical_path)
+        context.update(
+            build_seo_context(
+                self.request,
+                title=title,
+                description=description,
+                path=canonical_path,
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": title,
+                    "description": description,
+                    "url": canonical_url,
+                    "isPartOf": website_reference(self.request),
+                },
+            )
+        )
         return context
 
 
@@ -38,12 +69,49 @@ class DestinationDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         destination = self.object
-        context["meta_description"] = (
+        meta_description = (
             destination.short_description
             or destination.tourism_slogan
             or (
                 "Explora este destino colombiano en Ítaca: cultura, naturaleza, "
                 "alojamientos, restaurantes, eventos y experiencias locales."
+            )
+        )
+        meta_description = truncate_description(meta_description)
+        canonical_url = absolute_url(self.request, destination.get_absolute_url())
+        image_url = image_absolute_url(
+            self.request,
+            destination.hero_image or destination.cover_image,
+        )
+        schema = {
+            "@context": "https://schema.org",
+            "@type": "TouristDestination",
+            "name": destination.name,
+            "description": meta_description,
+            "url": canonical_url,
+            "image": image_url,
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": destination.name,
+                "addressRegion": destination.department,
+                "addressCountry": "CO",
+            },
+        }
+        if destination.latitude is not None and destination.longitude is not None:
+            schema["geo"] = {
+                "@type": "GeoCoordinates",
+                "latitude": float(destination.latitude),
+                "longitude": float(destination.longitude),
+            }
+        context.update(
+            build_seo_context(
+                self.request,
+                title=f"{destination.name}, {destination.department} — Ítaca",
+                description=meta_description,
+                path=destination.get_absolute_url(),
+                image_url=image_url,
+                seo_type="article",
+                schema=schema,
             )
         )
         context["future_sections"] = [

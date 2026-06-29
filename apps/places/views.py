@@ -4,6 +4,13 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import View
 
+from apps.core.seo import (
+    absolute_url,
+    build_seo_context,
+    image_absolute_url,
+    truncate_description,
+    website_reference,
+)
 from apps.destinations.models import Destination
 
 from .models import Category, Place, PlaceContactClick, Service
@@ -55,6 +62,36 @@ class PlaceListView(View):
             "has_active_filters": any(current_filters.values()),
             "results_count": places.count(),
         }
+        title = f"Lugares en {destination.name}, {destination.department} — Ítaca"
+        description = (
+            f"Descubre restaurantes, hoteles, cabañas, piscinas, cafés y lugares "
+            f"turísticos en {destination.name}, {destination.department}, dentro de Ítaca."
+        )
+        canonical_path = reverse(
+            "places:place_list",
+            kwargs={"destination_slug": destination.slug},
+        )
+        context.update(
+            build_seo_context(
+                request,
+                title=title,
+                description=description,
+                path=canonical_path,
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": title,
+                    "description": description,
+                    "url": absolute_url(request, canonical_path),
+                    "isPartOf": website_reference(request),
+                    "about": {
+                        "@type": "TouristDestination",
+                        "name": destination.name,
+                    },
+                },
+            )
+        )
 
         if request.headers.get("HX-Request"):
             return render(request, self.partial_template_name, context)
@@ -147,18 +184,54 @@ class PlaceDetailView(View):
             )
             .order_by("same_category_order", "-is_featured", "-is_verified", "name")[:3]
         )
+        meta_description = (
+            place.short_description
+            or truncate_description(place.description)
+            or "Consulta información, ubicación, servicios y contacto de este lugar en Ítaca."
+        )
+        meta_description = truncate_description(meta_description)
+        canonical_url = absolute_url(request, place.get_absolute_url())
+        image_url = image_absolute_url(request, place.cover_image)
+        schema = {
+            "@context": "https://schema.org",
+            "@type": "LocalBusiness",
+            "name": place.name,
+            "description": meta_description,
+            "url": canonical_url,
+            "telephone": place.phone,
+            "image": image_url,
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": place.address,
+                "addressLocality": destination.name,
+                "addressRegion": destination.department,
+                "addressCountry": "CO",
+            },
+        }
+        if place.latitude is not None and place.longitude is not None:
+            schema["geo"] = {
+                "@type": "GeoCoordinates",
+                "latitude": float(place.latitude),
+                "longitude": float(place.longitude),
+            }
         context = {
             "destination": destination,
             "place": place,
             "gallery_images": gallery_images,
             "related_places": related_places,
             "contact_actions": _build_contact_actions(place),
-            "meta_description": (
-                place.short_description
-                or _truncate_meta_description(place.description)
-                or "Consulta información, ubicación, servicios y contacto de este lugar en Ítaca."
-            ),
         }
+        context.update(
+            build_seo_context(
+                request,
+                title=f"{place.name} en {destination.name}, {destination.department} — Ítaca",
+                description=meta_description,
+                path=place.get_absolute_url(),
+                image_url=image_url,
+                seo_type="article",
+                schema=schema,
+            )
+        )
         return render(request, self.template_name, context)
 
 
@@ -238,6 +311,36 @@ class PlaceMapView(View):
             ),
             "places_with_coordinates_count": places_with_coordinates_count,
         }
+        title = f"Mapa turístico de {destination.name}, {destination.department} — Ítaca"
+        description = (
+            f"Consulta en el mapa lugares, restaurantes, alojamientos, piscinas y "
+            f"puntos de interés de {destination.name}, {destination.department}, dentro de Ítaca."
+        )
+        canonical_path = reverse(
+            "places:place_map",
+            kwargs={"destination_slug": destination.slug},
+        )
+        context.update(
+            build_seo_context(
+                request,
+                title=title,
+                description=description,
+                path=canonical_path,
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": title,
+                    "description": description,
+                    "url": absolute_url(request, canonical_path),
+                    "isPartOf": website_reference(request),
+                    "about": {
+                        "@type": "TouristDestination",
+                        "name": destination.name,
+                    },
+                },
+            )
+        )
         return render(request, self.template_name, context)
 
 
@@ -380,13 +483,3 @@ def _serialize_map_point(place):
         "is_verified": place.is_verified,
     }
 
-
-def _truncate_meta_description(value):
-    if not value:
-        return ""
-
-    clean_value = " ".join(value.split())
-    if len(clean_value) <= 155:
-        return clean_value
-
-    return f"{clean_value[:152].rstrip()}..."

@@ -177,6 +177,17 @@ class BusinessSubmissionViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
+    def test_global_submission_form_includes_seo_metadata(self):
+        response = self.client.get(reverse("submissions:business_submission_create"))
+        html = response.content.decode()
+
+        self.assertIn("<title>Registrar negocio — Ítaca</title>", html)
+        self.assertIn('name="description"', html)
+        self.assertIn(
+            '<link rel="canonical" href="http://testserver/registrar-negocio/">',
+            html,
+        )
+
     def test_valid_global_post_creates_pending_submission(self):
         response = self.client.post(
             reverse("submissions:business_submission_create"),

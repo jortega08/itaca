@@ -1,3 +1,5 @@
+import json
+import re
 from datetime import date, timedelta
 
 from django.test import TestCase
@@ -129,6 +131,30 @@ class DestinationDetailViewTests(TestCase):
         self.assertContains(response, "El viaje empieza en el sur de Casanare")
         self.assertContains(response, "Naturaleza, descanso y cultura llanera.")
 
+    def test_destination_detail_includes_tourist_destination_schema(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            short_description="Naturaleza, descanso y cultura llanera.",
+            latitude="4.612000",
+            longitude="-72.927000",
+            is_active=True,
+        )
+
+        response = self.client.get(destination.get_absolute_url())
+        html = response.content.decode()
+        schema = _extract_json_ld(response)
+
+        self.assertIn(
+            f'<link rel="canonical" href="http://testserver{destination.get_absolute_url()}">',
+            html,
+        )
+        self.assertIn('property="og:title"', html)
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@type"], "TouristDestination")
+        self.assertEqual(schema["name"], "Villanueva")
+        self.assertEqual(schema["geo"]["latitude"], 4.612)
+
     def test_destination_detail_shows_narrative_content_when_available(self):
         destination = Destination.objects.create(
             name="Villanueva",
@@ -248,3 +274,16 @@ class DestinationDetailViewTests(TestCase):
 
         self.assertContains(response, "Experiencias destacadas")
         self.assertContains(response, "Experiencia de cacao local")
+
+
+def _extract_json_ld(response):
+    html = response.content.decode()
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        html,
+        re.S,
+    )
+    if not match:
+        raise AssertionError("No JSON-LD script found in response.")
+
+    return json.loads(match.group(1))

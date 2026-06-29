@@ -164,6 +164,38 @@ Después de completar los módulos principales del MVP, se realiza una fase de c
 
 Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compatibilidad futura entre Wagtail/treebeard. No impiden ejecución ni pruebas del MVP. Se revisarán en una fase de actualización de dependencias.
 
+## SEO avanzado server-rendered
+
+Ítaca genera metadata SEO desde vistas server-rendered para mantener control sobre titles, descriptions, canonical URLs, Open Graph y JSON-LD sin depender de renderizado del lado cliente.
+
+## JSON-LD conservador
+
+Los datos estructurados se generan solo con información disponible en el sistema. No se inventan precios, horarios, redes ni ubicaciones. Esto reduce riesgo de datos engañosos para buscadores.
+
+## Schema.org por tipo de contenido
+
+Los tipos de Schema.org se eligen según la naturaleza de cada página: destinos, lugares, eventos, rutas, experiencias y colecciones.
+
+## Sitemap dinámico por contenido activo
+
+El sitemap se genera dinámicamente desde los modelos activos de Ítaca para evitar indexar contenido inactivo, pendiente o administrativo.
+
+## Exclusión de endpoints internos y tracking
+
+`robots.txt` bloquea endpoints JSON internos y rutas de tracking para que los buscadores no indexen URLs técnicas sin valor de contenido.
+
+## Analítica administrativa sin tracking adicional
+
+La primera versión de analítica usa datos ya existentes en el sistema, especialmente clics de contacto, contenidos activos y solicitudes públicas. No se implementa tracking de visitas para evitar complejidad prematura.
+
+## Dashboard staff-only
+
+El panel de analítica se protege con acceso staff para evitar exposición pública de métricas internas.
+
+## Métricas operativas antes que métricas comerciales
+
+En esta fase se priorizan indicadores operativos del MVP: contenido publicado, solicitudes recibidas y clics de contacto. Métricas comerciales más avanzadas se evaluarán después.
+
 ## Slugs únicos por destino en lugares
 
 Los lugares usan slug único por destino, permitiendo que diferentes ciudades tengan negocios o lugares con nombres similares sin conflicto global. La URL pública futura conserva la estructura `/destinos/<destination_slug>/lugares/<place_slug>/`.

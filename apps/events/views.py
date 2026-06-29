@@ -1,9 +1,17 @@
-from datetime import date
+from datetime import date, datetime
 
 from django.db.models import Case, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views import View
 
+from apps.core.seo import (
+    absolute_url,
+    build_seo_context,
+    image_absolute_url,
+    truncate_description,
+    website_reference,
+)
 from apps.destinations.models import Destination
 
 from .models import Event
@@ -40,6 +48,36 @@ class EventListView(View):
             "has_active_filters": any(current_filters.values()),
             "results_count": events.count(),
         }
+        title = f"Eventos en {destination.name}, {destination.department} — Ítaca"
+        description = (
+            f"Consulta eventos, ferias, actividades culturales y planes locales en "
+            f"{destination.name}, {destination.department}, dentro de Ítaca."
+        )
+        canonical_path = reverse(
+            "events:event_list",
+            kwargs={"destination_slug": destination.slug},
+        )
+        context.update(
+            build_seo_context(
+                request,
+                title=title,
+                description=description,
+                path=canonical_path,
+                seo_type="website",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "CollectionPage",
+                    "name": title,
+                    "description": description,
+                    "url": absolute_url(request, canonical_path),
+                    "isPartOf": website_reference(request),
+                    "about": {
+                        "@type": "TouristDestination",
+                        "name": destination.name,
+                    },
+                },
+            )
+        )
         return render(request, self.template_name, context)
 
     def _get_current_filters(self, request):
@@ -102,16 +140,63 @@ class EventDetailView(View):
             )
             .order_by("same_category_order", "-is_featured", "start_date", "title")[:3]
         )
+        meta_description = (
+            event.short_description
+            or truncate_description(event.description)
+            or "Consulta información, fecha, lugar y contacto de este evento en Ítaca."
+        )
+        meta_description = truncate_description(meta_description)
+        canonical_url = absolute_url(request, event.get_absolute_url())
+        image_url = image_absolute_url(request, event.cover_image)
+        schema = {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            "name": event.title,
+            "description": meta_description,
+            "startDate": _format_schema_datetime(event.start_date, event.start_time),
+            "endDate": _format_schema_datetime(
+                event.end_date or (event.start_date if event.end_time else None),
+                event.end_time,
+            ),
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "url": canonical_url,
+            "image": image_url,
+        }
+        if event.location_name or event.address:
+            location = {
+                "@type": "Place",
+                "name": event.location_name,
+                "address": event.address,
+            }
+            if event.latitude is not None and event.longitude is not None:
+                location["geo"] = {
+                    "@type": "GeoCoordinates",
+                    "latitude": float(event.latitude),
+                    "longitude": float(event.longitude),
+                }
+            schema["location"] = location
+        if event.organizer_name:
+            schema["organizer"] = {
+                "@type": "Organization",
+                "name": event.organizer_name,
+            }
         context = {
             "destination": destination,
             "event": event,
             "related_events": related_events,
-            "meta_description": (
-                event.short_description
-                or _truncate_meta_description(event.description)
-                or "Consulta información, fecha, lugar y contacto de este evento en Ítaca."
-            ),
         }
+        context.update(
+            build_seo_context(
+                request,
+                title=f"{event.title} en {destination.name} — Ítaca",
+                description=meta_description,
+                path=event.get_absolute_url(),
+                image_url=image_url,
+                seo_type="article",
+                schema=schema,
+            )
+        )
         return render(request, self.template_name, context)
 
 
@@ -132,12 +217,12 @@ def _get_categories_for_destination(destination):
     ]
 
 
-def _truncate_meta_description(value):
-    if not value:
-        return ""
+def _format_schema_datetime(value_date, value_time=None):
+    if value_date is None:
+        return None
 
-    clean_value = " ".join(value.split())
-    if len(clean_value) <= 155:
-        return clean_value
+    if value_time is None:
+        return value_date.isoformat()
 
-    return f"{clean_value[:152].rstrip()}..."
+    return datetime.combine(value_date, value_time).isoformat()
+

@@ -24,6 +24,7 @@ El MVP cuenta actualmente con:
 - Experiencias por destino.
 - Solicitudes públicas de registro.
 - Conversión manual de solicitudes a lugares inactivos.
+- Panel interno de analítica administrativa básica.
 - Datos semilla ficticios de desarrollo.
 - Tests automatizados para los módulos principales.
 
@@ -59,6 +60,69 @@ La carpeta `static/brand/` contiene los assets oficiales de marca. El logo se in
 - Grafito: `#333333`
 
 La marca global mantiene coherencia visual en navegación, botones, tarjetas y estados vacíos. Los destinos conservan sus colores propios como capa de acento local.
+
+## SEO del MVP
+
+El MVP incluye metadata SEO básica y avanzada en páginas públicas:
+
+- Titles dinámicos.
+- Meta descriptions.
+- Canonical URLs.
+- Open Graph.
+- Twitter Cards.
+- JSON-LD Schema.org básico.
+
+Tipos principales usados:
+
+- `WebSite` para home.
+- `CollectionPage` para listados.
+- `TouristDestination` para destinos.
+- `LocalBusiness` para lugares.
+- `Event` para eventos.
+- `Article` para rutas.
+- `TouristAttraction` o `Article` para experiencias.
+
+La metadata se genera desde vistas server-rendered mediante helpers internos en `apps/core/seo.py`. No se incluyen analytics externo ni integraciones con buscadores en esta fase.
+
+## Sitemap y robots.txt
+
+El MVP expone:
+
+- `/sitemap.xml` — Sitemap XML con páginas públicas indexables.
+- `/robots.txt` — Reglas básicas para crawlers.
+
+El sitemap incluye:
+
+- Home.
+- Destinos activos.
+- Secciones públicas de destino.
+- Lugares activos.
+- Eventos activos.
+- Rutas activas.
+- Experiencias activas.
+
+No incluye:
+
+- Admin.
+- Endpoints JSON internos.
+- Rutas de tracking de contacto.
+
+## Analítica administrativa
+
+El MVP incluye un panel interno de analítica básica en:
+
+- `/admin-analytics/`
+
+El acceso está restringido a usuarios staff.
+
+El panel muestra:
+
+- Resumen de destinos, lugares, eventos, rutas y experiencias.
+- Solicitudes públicas recibidas.
+- Solicitudes pendientes y convertidas.
+- Clics de contacto registrados en lugares.
+- Ranking de lugares más contactados.
+- Solicitudes recientes.
 
 ## Instalación local
 
@@ -189,6 +253,7 @@ Tipos válidos de tracking de contacto:
 
 - Wagtail está disponible en `/admin/` para gestión editorial.
 - Django admin está disponible en `/django-admin/` para administración técnica.
+- La analítica administrativa básica está disponible en `/admin-analytics/` para usuarios staff.
 - Los destinos, lugares, eventos, rutas, experiencias y solicitudes se gestionan desde el admin.
 
 ## Flujo de solicitudes
@@ -259,4 +324,4 @@ Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compat
 
 ## Estado actual
 
-Fase 15: cierre técnico del MVP y preparación de versión estable.
+Fase 18: Analítica administrativa básica de Ítaca.

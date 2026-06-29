@@ -4,8 +4,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Ítaca — El viaje empieza aquí{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Ítaca es una plataforma turística colombiana multi-destino para descubrir destinos, experiencias y planes locales.{% endblock %}">
+  {% firstof seo_title "Ítaca — El viaje empieza aquí" as resolved_seo_title %}
+  {% firstof seo_description "Descubre destinos, lugares, eventos, rutas y experiencias locales en Colombia con Ítaca." as resolved_seo_description %}
+  {% firstof seo_canonical_url request.build_absolute_uri as resolved_seo_canonical_url %}
+  {% firstof seo_type "website" as resolved_seo_type %}
+  <title>{{ resolved_seo_title }}</title>
+  <meta name="description" content="{{ resolved_seo_description }}">
+  <link rel="canonical" href="{{ resolved_seo_canonical_url }}">
+  <meta property="og:title" content="{{ resolved_seo_title }}">
+  <meta property="og:description" content="{{ resolved_seo_description }}">
+  <meta property="og:type" content="{{ resolved_seo_type }}">
+  <meta property="og:url" content="{{ resolved_seo_canonical_url }}">
+  <meta property="og:site_name" content="Ítaca">
+  {% if seo_image_url %}
+    <meta property="og:image" content="{{ seo_image_url }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ resolved_seo_title }}">
+  <meta name="twitter:description" content="{{ resolved_seo_description }}">
+  {% if seo_image_url %}
+    <meta name="twitter:image" content="{{ seo_image_url }}">
+  {% endif %}
+  {% if schema_json %}
+    <script type="application/ld+json">
+{{ schema_json|safe }}
+    </script>
+  {% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -28,6 +52,9 @@
       <div class="hidden items-center gap-8 md:flex">
         <a class="itaca-nav-link {% if request.resolver_match.app_name == 'core' %}text-earth{% endif %}" href="{% url 'core:home' %}">Inicio</a>
         <a class="itaca-nav-link {% if request.resolver_match.app_name == 'destinations' %}text-earth{% endif %}" href="{% url 'destinations:destination_list' %}">Destinos</a>
+        {% if request.user.is_staff %}
+          <a class="itaca-nav-link {% if request.resolver_match.app_name == 'analytics' %}text-earth{% endif %}" href="{% url 'analytics:analytics_dashboard' %}">Analítica</a>
+        {% endif %}
         <a class="inline-flex min-h-11 items-center justify-center rounded-full border border-earth/25 bg-sand/50 px-5 py-2 text-sm font-bold text-water transition hover:border-earth hover:bg-earth hover:text-warm-white {% if request.resolver_match.app_name == 'submissions' %}ring-2 ring-sun ring-offset-2 ring-offset-warm-white{% endif %}" href="{% url 'submissions:business_submission_create' %}">Registrar mi negocio</a>
       </div>
 
@@ -38,6 +65,9 @@
         <div class="absolute right-0 mt-3 w-60 rounded-md border border-water/10 bg-warm-white p-2 text-ink shadow-xl">
           <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'core:home' %}">Inicio</a>
           <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'destinations:destination_list' %}">Destinos</a>
+          {% if request.user.is_staff %}
+            <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'analytics:analytics_dashboard' %}">Analítica</a>
+          {% endif %}
           <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'submissions:business_submission_create' %}">Registrar mi negocio</a>
         </div>
       </details>
