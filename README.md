@@ -20,6 +20,7 @@ El MVP cuenta actualmente con:
 - Herramientas de promoción para landings de lugares.
 - Analítica básica de landings comerciales.
 - Tracking de contacto para lugares.
+- Preparacion administrativa para Google Places API oficial.
 - Mapa público por destino con Leaflet.
 - Eventos por destino.
 - Rutas y planes sugeridos por destino.
@@ -135,6 +136,25 @@ No existe todavía panel privado para negocios.
 Esta analítica no usa cookies ni identifica usuarios. Se usa para medir el valor operativo de las landings para los negocios.
 
 Los clics de contacto siguen registrándose por separado mediante `PlaceContactClick`.
+
+## Preparacion para Google Places API
+
+Itaca queda preparada para asociar lugares internos con perfiles oficiales de Google Maps sin consumir la API todavia.
+
+Cada `Place` puede guardar de forma opcional:
+
+- `google_place_id`.
+- `google_maps_url`.
+- `google_rating`.
+- `google_review_count`.
+- `google_last_synced_at`.
+- `google_sync_enabled`.
+
+La configuracion se controla por entorno con `GOOGLE_PLACES_API_KEY` y `GOOGLE_PLACES_ENABLED`, apagado por defecto. El admin permite cargar datos manuales y crear o actualizar una fuente externa Google en `PlaceExternalReviewSource` sin llamadas reales.
+
+El comando `audit_google_places_readiness` audita cuantos lugares estan listos para una futura sincronizacion oficial.
+
+No se realiza scraping, no se copian resenas completas y no se consumen APIs automaticamente en esta fase. La guia completa esta en `docs/GOOGLE_PLACES.md`.
 
 ## Sitemap y robots.txt
 
@@ -274,6 +294,8 @@ DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
 DATABASE_URL=postgis://itaca:itaca@db:5432/itaca
 CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
 WAGTAILADMIN_BASE_URL=http://localhost:8000
+GOOGLE_PLACES_API_KEY=
+GOOGLE_PLACES_ENABLED=False
 ```
 
 El archivo `.env` real no debe versionarse.
@@ -285,6 +307,7 @@ docker compose up --build
 docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py seed_itaca_base
+docker compose exec web python manage.py audit_google_places_readiness
 docker compose exec web python manage.py test
 npm run build:css
 ```
@@ -426,4 +449,4 @@ Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compat
 
 ## Estado actual
 
-Fase 26: analítica de landings comerciales.
+Fase 27: preparacion para integracion oficial con Google Places API.

@@ -10,6 +10,7 @@ from .models import (
     PlaceLandingEvent,
     Service,
 )
+from .google_places import build_google_maps_place_url
 
 
 @admin.register(Category)
@@ -70,6 +71,56 @@ class PlaceExternalReviewSourceInline(admin.StackedInline):
     )
 
 
+@admin.action(description="Crear/actualizar fuente externa Google desde datos manuales")
+def update_google_external_source_from_place(modeladmin, request, queryset):
+    processed = 0
+    skipped = 0
+
+    for place in queryset:
+        profile_url = place.google_maps_url or build_google_maps_place_url(
+            place.google_place_id
+        )
+        if not profile_url:
+            skipped += 1
+            continue
+
+        defaults = {
+            "profile_url": profile_url,
+            "external_place_id": place.google_place_id,
+            "rating": place.google_rating,
+            "review_count": place.google_review_count,
+            "last_synced_at": place.google_last_synced_at,
+            "is_active": True,
+        }
+        source = (
+            PlaceExternalReviewSource.objects.filter(
+                place=place,
+                platform=PlaceExternalReviewSource.Platform.GOOGLE,
+            )
+            .order_by("order", "created_at")
+            .first()
+        )
+
+        if source:
+            for field, value in defaults.items():
+                setattr(source, field, value)
+            source.save(update_fields=[*defaults.keys(), "updated_at"])
+        else:
+            PlaceExternalReviewSource.objects.create(
+                place=place,
+                platform=PlaceExternalReviewSource.Platform.GOOGLE,
+                **defaults,
+            )
+
+        processed += 1
+
+    modeladmin.message_user(
+        request,
+        f"Fuentes externas Google creadas/actualizadas: {processed}. "
+        f"Omitidas por falta de datos: {skipped}.",
+    )
+
+
 @admin.register(Place)
 class PlaceAdmin(admin.ModelAdmin):
     list_display = (
@@ -79,6 +130,9 @@ class PlaceAdmin(admin.ModelAdmin):
         "neighborhood_or_sector",
         "is_featured",
         "is_verified",
+        "google_sync_enabled",
+        "google_rating",
+        "google_review_count",
         "is_active",
         "updated_at",
     )
@@ -87,6 +141,7 @@ class PlaceAdmin(admin.ModelAdmin):
         "category",
         "is_featured",
         "is_verified",
+        "google_sync_enabled",
         "is_active",
     )
     search_fields = (
@@ -95,11 +150,14 @@ class PlaceAdmin(admin.ModelAdmin):
         "neighborhood_or_sector",
         "destination__name",
         "category__name",
+        "google_place_id",
+        "google_maps_url",
     )
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("services",)
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("created_at", "updated_at", "google_last_synced_at")
     inlines = (PlaceImageInline, PlaceHighlightInline, PlaceExternalReviewSourceInline)
+    actions = (update_google_external_source_from_place,)
     fieldsets = (
         (
             "Destino y categoria",
@@ -187,6 +245,24 @@ class PlaceAdmin(admin.ModelAdmin):
                     "instagram_url",
                     "facebook_url",
                 )
+            },
+        ),
+        (
+            "Integracion Google Places",
+            {
+                "fields": (
+                    "google_place_id",
+                    "google_maps_url",
+                    "google_rating",
+                    "google_review_count",
+                    "google_last_synced_at",
+                    "google_sync_enabled",
+                ),
+                "description": (
+                    "La integracion con Google debe usar API oficial. No copiar "
+                    "resenas completas ni hacer scraping. En esta fase los datos "
+                    "se cargan manualmente o quedan listos para sincronizacion futura."
+                ),
             },
         ),
         (

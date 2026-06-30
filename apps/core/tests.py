@@ -217,6 +217,17 @@ class SeedItacaBaseCommandTests(TestCase):
         self.assertEqual(Experience.objects.filter(destination=destination).count(), 4)
 
 
+class GooglePlacesReadinessCommandTests(TestCase):
+    def test_audit_google_places_readiness_command_runs_without_api(self):
+        output = StringIO()
+
+        call_command("audit_google_places_readiness", stdout=output)
+
+        body = output.getvalue()
+        self.assertIn("Preparacion Google Places", body)
+        self.assertIn("Google Places configurado: no", body)
+
+
 class PublicRouteSmokeTests(TestCase):
     @classmethod
     def setUpTestData(cls):

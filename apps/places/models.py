@@ -158,6 +158,17 @@ class Place(models.Model):
     menu_url = models.URLField(blank=True)
     video_url = models.URLField(blank=True)
     featured_message = models.TextField(blank=True)
+    google_place_id = models.CharField(max_length=255, blank=True)
+    google_maps_url = models.URLField(blank=True)
+    google_rating = models.DecimalField(
+        max_digits=3,
+        decimal_places=2,
+        blank=True,
+        null=True,
+    )
+    google_review_count = models.PositiveIntegerField(blank=True, null=True)
+    google_last_synced_at = models.DateTimeField(blank=True, null=True)
+    google_sync_enabled = models.BooleanField(default=False)
     is_featured = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)

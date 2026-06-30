@@ -1,5 +1,59 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-06-30 — Fase 27 — Preparacion para integracion oficial con Google Places API
+
+### Cambios realizados
+
+- Se agregaron campos opcionales de Google en `Place`: `google_place_id`, `google_maps_url`, `google_rating`, `google_review_count`, `google_last_synced_at` y `google_sync_enabled`.
+- Se agregaron variables de entorno `GOOGLE_PLACES_API_KEY` y `GOOGLE_PLACES_ENABLED`, apagadas por defecto.
+- Se creo el helper `apps/places/google_places.py` con utilidades sin llamadas reales a Google.
+- Se actualizo Django Admin para editar campos Google y crear/actualizar una fuente externa Google desde datos manuales del lugar.
+- Se creo el comando `audit_google_places_readiness` para auditar preparacion sin consumir API.
+- Se agregaron tests de modelo, helper, accion admin y comando de auditoria.
+- Se documento la estrategia futura de integracion oficial sin scraping ni copia masiva de resenas.
+
+### Archivos creados
+
+- `apps/places/google_places.py`
+- `apps/core/management/commands/audit_google_places_readiness.py`
+- `apps/places/migrations/0005_place_google_last_synced_at_place_google_maps_url_and_more.py`
+- `docs/GOOGLE_PLACES.md`
+
+### Archivos modificados
+
+- `.env.example`
+- `.env.production.example`
+- `apps/places/models.py`
+- `apps/places/admin.py`
+- `apps/places/tests.py`
+- `apps/core/tests.py`
+- `config/settings/base.py`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+- `docs/DEPLOYMENT.md`
+
+### Migraciones
+
+- `places.0005_place_google_last_synced_at_place_google_maps_url_and_more` creada para campos Google opcionales en `Place`.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations places`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py audit_google_places_readiness`
+- `docker compose exec web python manage.py test apps.places apps.core --noinput`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker compose exec web python manage.py showmigrations places`
+- `python -m py_compile apps/places/google_places.py apps/core/management/commands/audit_google_places_readiness.py`
+
+### Pendientes o advertencias
+
+- `manage.py check`, `makemigrations` y tests mantienen los warnings no bloqueantes conocidos de `treebeard.E001`.
+- No se implementaron llamadas reales a Google Places API, sincronizacion automatica, scraping, copia de resenas, tareas programadas, pagos, reservas, reviews propias ni login publico.
+
 ## 2026-06-29 — Fase 26 — Analítica de landings comerciales
 
 ### Cambios realizados

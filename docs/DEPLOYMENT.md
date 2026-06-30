@@ -45,6 +45,8 @@ Checklist mínimo:
 - `AWS_QUERYSTRING_AUTH`
 - `AWS_DEFAULT_ACL`
 - `AWS_S3_FILE_OVERWRITE`
+- `GOOGLE_PLACES_API_KEY`
+- `GOOGLE_PLACES_ENABLED`
 
 ## Variables mínimas para staging
 
@@ -64,9 +66,26 @@ SECURE_SSL_REDIRECT=True
 SESSION_COOKIE_SECURE=True
 CSRF_COOKIE_SECURE=True
 USE_S3_MEDIA=False
+GOOGLE_PLACES_API_KEY=
+GOOGLE_PLACES_ENABLED=False
 ```
 
 Para staging sin media persistente puede usarse `USE_S3_MEDIA=False`. Si se subirán imágenes reales desde admin o Wagtail, activar S3/R2 antes de cargar contenido.
+
+## Google Places API
+
+La integracion con Google Places queda preparada pero apagada por defecto.
+
+- `GOOGLE_PLACES_ENABLED=False` evita consumo accidental de API.
+- `GOOGLE_PLACES_API_KEY` debe configurarse solo en el proveedor de despliegue, nunca en archivos versionados.
+- La sincronizacion futura debe usar endpoints oficiales de Google Places API y solicitar solo los campos necesarios para controlar costos y cumplir politicas del proveedor.
+- No se permite scraping ni copia masiva de resenas externas.
+
+Antes de activar una fase de sincronizacion real, auditar la preparacion con:
+
+```bash
+python manage.py audit_google_places_readiness
+```
 
 ## Base de datos PostgreSQL/PostGIS
 

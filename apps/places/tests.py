@@ -6,11 +6,18 @@ from urllib.parse import quote
 
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.destinations.models import Destination
 
+from .admin import update_google_external_source_from_place
+from .google_places import (
+    build_google_maps_place_url,
+    can_sync_google_place,
+    google_places_is_configured,
+    normalize_google_rating,
+)
 from .models import (
     Category,
     Place,
@@ -103,6 +110,83 @@ class PlaceModelTests(TestCase):
         self.assertEqual(place.landing_headline, "Café con identidad local")
         self.assertEqual(place.main_cta_type, Place.MainCtaType.WHATSAPP)
         self.assertEqual(place.menu_url, "https://example.com/menu")
+
+    def test_place_accepts_optional_google_fields(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar Google Manual",
+            google_place_id="ChIJ123456",
+            google_maps_url="https://www.google.com/maps/place/?q=place_id:ChIJ123456",
+            google_rating=Decimal("4.50"),
+            google_review_count=84,
+            google_sync_enabled=True,
+        )
+
+        self.assertEqual(place.google_place_id, "ChIJ123456")
+        self.assertEqual(place.google_rating, Decimal("4.50"))
+        self.assertEqual(place.google_review_count, 84)
+        self.assertTrue(place.google_sync_enabled)
+
+    def test_build_google_maps_place_url_generates_expected_url(self):
+        self.assertEqual(
+            build_google_maps_place_url("ChIJ123456"),
+            "https://www.google.com/maps/place/?q=place_id:ChIJ123456",
+        )
+
+    @override_settings(GOOGLE_PLACES_ENABLED=True, GOOGLE_PLACES_API_KEY="")
+    def test_google_places_is_configured_returns_false_without_api_key(self):
+        self.assertFalse(google_places_is_configured())
+
+    @override_settings(GOOGLE_PLACES_ENABLED=False, GOOGLE_PLACES_API_KEY="test-key")
+    def test_can_sync_google_place_returns_false_when_not_configured(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar pendiente de sync",
+            google_place_id="ChIJ123456",
+            google_sync_enabled=True,
+        )
+
+        self.assertFalse(can_sync_google_place(place))
+
+    def test_normalize_google_rating_returns_two_decimal_rating(self):
+        self.assertEqual(normalize_google_rating("4.7"), Decimal("4.70"))
+        self.assertIsNone(normalize_google_rating("9.8"))
+
+    def test_admin_action_creates_google_external_source_from_manual_data(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar con fuente Google",
+            google_place_id="ChIJ123456",
+            google_rating=Decimal("4.70"),
+            google_review_count=120,
+        )
+
+        class DummyModelAdmin:
+            message = ""
+
+            def message_user(self, request, message):
+                self.message = message
+
+        dummy_admin = DummyModelAdmin()
+        update_google_external_source_from_place(
+            dummy_admin,
+            None,
+            Place.objects.filter(pk=place.pk),
+        )
+
+        source = PlaceExternalReviewSource.objects.get(
+            place=place,
+            platform=PlaceExternalReviewSource.Platform.GOOGLE,
+        )
+        self.assertEqual(source.external_place_id, "ChIJ123456")
+        self.assertEqual(source.profile_url, build_google_maps_place_url("ChIJ123456"))
+        self.assertEqual(source.rating, Decimal("4.70"))
+        self.assertEqual(source.review_count, 120)
+        self.assertTrue(source.is_active)
+        self.assertIn("creadas/actualizadas: 1", dummy_admin.message)
 
     def test_place_highlight_is_created_for_place(self):
         place = Place.objects.create(

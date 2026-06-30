@@ -88,6 +88,18 @@ En esta fase no se implementa tracking de visitas ni analítica externa. La medi
 
 Los eventos promocionales se registran en `PlaceLandingEvent`, mientras que los clics de contacto continúan en `PlaceContactClick`. Esta separación permite distinguir visibilidad de intención de contacto.
 
+## Preparacion para Google Places sin consumo automatico
+
+Itaca prepara campos, configuracion y administracion para una integracion futura con Google Places API, pero no consume la API automaticamente en esta fase. Esto evita costos, uso accidental de credenciales y dependencia prematura.
+
+## Google como fuente externa controlada
+
+Los datos de Google se modelan como fuente externa dentro de la reputacion centralizada, manteniendo trazabilidad hacia el perfil original y evitando presentar ratings externos como ratings propios de Itaca.
+
+## Sin scraping de Google Maps
+
+La integracion futura debe usar APIs oficiales y respetar condiciones del proveedor. No se implementa scraping ni copia masiva de resenas.
+
 ## Sin edición pública por negocios en esta fase
 
 La personalización de la landing se gestiona desde Django Admin. No se implementa login ni panel de autogestión para negocios para evitar complejidad prematura.
