@@ -5,7 +5,13 @@ from django.core.management.base import BaseCommand
 from apps.destinations.models import Destination
 from apps.events.models import Event
 from apps.experiences.models import Experience
-from apps.places.models import Category, Place, Service
+from apps.places.models import (
+    Category,
+    Place,
+    PlaceExternalReviewSource,
+    PlaceHighlight,
+    Service,
+)
 from apps.routes.models import Route, RouteStop
 
 
@@ -18,6 +24,8 @@ class Command(BaseCommand):
             "categories": 0,
             "services": 0,
             "places": 0,
+            "place_highlights": 0,
+            "place_review_sources": 0,
             "events": 0,
             "routes": 0,
             "route_stops": 0,
@@ -28,6 +36,8 @@ class Command(BaseCommand):
             "categories": 0,
             "services": 0,
             "places": 0,
+            "place_highlights": 0,
+            "place_review_sources": 0,
             "events": 0,
             "routes": 0,
             "route_stops": 0,
@@ -73,6 +83,8 @@ class Command(BaseCommand):
             "categories",
             "services",
             "places",
+            "place_highlights",
+            "place_review_sources",
             "events",
             "routes",
             "route_stops",
@@ -225,6 +237,79 @@ class Command(BaseCommand):
                 "services": ["wi-fi", "comida-tipica", "familiar"],
                 "is_featured": True,
                 "is_verified": True,
+                "landing_headline": "Café y encuentros con sabor de sabana",
+                "landing_subheadline": (
+                    "Un café ficticio para conversar, probar cacao local y empezar "
+                    "el recorrido por Villanueva."
+                ),
+                "landing_intro": (
+                    "Sabana Café Local es un lugar ficticio creado para mostrar cómo "
+                    "una cafetería puede usar su landing dentro de Ítaca. Combina "
+                    "ambiente tranquilo, productos inspirados en sabores locales y "
+                    "atención cercana para visitantes y vecinos."
+                ),
+                "promo_text": "Ideal para pausas tranquilas, encuentros de trabajo y tardes de café.",
+                "featured_message": (
+                    "Aquí el visitante encuentra una parada sencilla para conversar, "
+                    "descansar y conectar con una versión ficticia de la cultura cafetera local."
+                ),
+                "main_cta_type": Place.MainCtaType.WHATSAPP,
+                "main_cta_label": "Escribir por WhatsApp",
+                "menu_url": "https://example.com/menu/sabana-cafe-local",
+                "brand_primary_color": "#6B3F24",
+                "brand_secondary_color": "#D9A05B",
+                "brand_accent_color": "#2F684F",
+                "highlights": [
+                    {
+                        "title": "Café local",
+                        "description": "Bebidas ficticias inspiradas en cacao, café y sabores de la región.",
+                        "icon_name": "coffee",
+                        "order": 1,
+                    },
+                    {
+                        "title": "Ambiente tranquilo",
+                        "description": "Un espacio pensado para conversar, leer o iniciar el recorrido.",
+                        "icon_name": "armchair",
+                        "order": 2,
+                    },
+                    {
+                        "title": "Atención por WhatsApp",
+                        "description": "Contacto directo para confirmar horarios ficticios de demostración.",
+                        "icon_name": "message-circle",
+                        "order": 3,
+                    },
+                ],
+                "review_sources": [
+                    {
+                        "platform": PlaceExternalReviewSource.Platform.GOOGLE,
+                        "profile_url": "https://example.com/reputacion/sabana-cafe-google",
+                        "external_place_id": "demo-google-sabana-cafe",
+                        "rating": "4.60",
+                        "review_count": 86,
+                        "summary": (
+                            "Fuente ficticia con menciones agregadas a atención amable, "
+                            "bebidas calientes y ambiente tranquilo."
+                        ),
+                        "order": 1,
+                    },
+                    {
+                        "platform": PlaceExternalReviewSource.Platform.TRIPADVISOR,
+                        "profile_url": "https://example.com/reputacion/sabana-cafe-tripadvisor",
+                        "external_place_id": "demo-tripadvisor-sabana-cafe",
+                        "rating": "4.40",
+                        "review_count": 24,
+                        "summary": "Perfil ficticio para validar reputación externa sin copiar reseñas.",
+                        "order": 2,
+                    },
+                    {
+                        "platform": PlaceExternalReviewSource.Platform.FACEBOOK,
+                        "profile_url": "https://example.com/reputacion/sabana-cafe-facebook",
+                        "rating": "4.70",
+                        "review_count": 41,
+                        "summary": "Página ficticia con señales agregadas de comunidad y cercanía.",
+                        "order": 3,
+                    },
+                ],
             },
             {
                 "name": "Hotel Camino del Llano",
@@ -310,6 +395,76 @@ class Command(BaseCommand):
                 "services": ["comida-tipica", "restaurante", "musica-en-vivo"],
                 "is_featured": True,
                 "is_verified": True,
+                "landing_headline": "Comida llanera con sabor local",
+                "landing_subheadline": "Un espacio familiar ficticio para disfrutar Villanueva.",
+                "landing_intro": (
+                    "Restaurante Sabor de Ítaca es un dato semilla ficticio para "
+                    "validar una landing comercial gastronómica. Presenta platos "
+                    "tradicionales imaginarios, ambiente cálido y una invitación clara "
+                    "a contactar el lugar desde la página."
+                ),
+                "promo_text": "Ideal para almuerzos familiares y encuentros de fin de semana.",
+                "featured_message": (
+                    "La propuesta ficticia combina ambiente tranquilo, atención cercana "
+                    "y sabores inspirados en la cultura llanera."
+                ),
+                "main_cta_type": Place.MainCtaType.WHATSAPP,
+                "main_cta_label": "Contactar por WhatsApp",
+                "menu_url": "https://example.com/menu/restaurante-sabor-de-itaca",
+                "brand_primary_color": "#8A3E24",
+                "brand_secondary_color": "#E6B85C",
+                "brand_accent_color": "#2F684F",
+                "highlights": [
+                    {
+                        "title": "Comida típica",
+                        "description": "Platos ficticios inspirados en sabores del llano.",
+                        "icon_name": "chef-hat",
+                        "order": 1,
+                    },
+                    {
+                        "title": "Ambiente familiar",
+                        "description": "Un lugar semilla para mostrar planes compartidos en Ítaca.",
+                        "icon_name": "users",
+                        "order": 2,
+                    },
+                    {
+                        "title": "Música en vivo",
+                        "description": "Destacado ficticio para validar mensajes comerciales controlados.",
+                        "icon_name": "music",
+                        "order": 3,
+                    },
+                ],
+                "review_sources": [
+                    {
+                        "platform": PlaceExternalReviewSource.Platform.GOOGLE,
+                        "profile_url": "https://example.com/reputacion/restaurante-sabor-google",
+                        "external_place_id": "demo-google-restaurante-sabor",
+                        "rating": "4.50",
+                        "review_count": 132,
+                        "summary": (
+                            "Fuente ficticia con métricas agregadas sobre comida típica, "
+                            "ambiente familiar y ubicación."
+                        ),
+                        "order": 1,
+                    },
+                    {
+                        "platform": PlaceExternalReviewSource.Platform.TRIPADVISOR,
+                        "profile_url": "https://example.com/reputacion/restaurante-sabor-tripadvisor",
+                        "external_place_id": "demo-tripadvisor-restaurante-sabor",
+                        "rating": "4.30",
+                        "review_count": 38,
+                        "summary": "Perfil ficticio para demostrar enlaces a reseñas externas.",
+                        "order": 2,
+                    },
+                    {
+                        "platform": PlaceExternalReviewSource.Platform.FACEBOOK,
+                        "profile_url": "https://example.com/reputacion/restaurante-sabor-facebook",
+                        "rating": "4.80",
+                        "review_count": 57,
+                        "summary": "Página ficticia con señales agregadas de atención cercana.",
+                        "order": 3,
+                    },
+                ],
             },
         ]
 
@@ -330,16 +485,67 @@ class Command(BaseCommand):
                     "longitude": item["longitude"],
                     "price_range": item["price_range"],
                     "opening_hours": item["opening_hours"],
+                    "landing_headline": item.get("landing_headline", ""),
+                    "landing_subheadline": item.get("landing_subheadline", ""),
+                    "landing_intro": item.get("landing_intro", ""),
+                    "promo_text": item.get("promo_text", ""),
+                    "featured_message": item.get("featured_message", ""),
+                    "main_cta_type": item.get("main_cta_type", ""),
+                    "main_cta_label": item.get("main_cta_label", ""),
+                    "menu_url": item.get("menu_url", ""),
+                    "video_url": item.get("video_url", ""),
+                    "brand_primary_color": item.get("brand_primary_color", ""),
+                    "brand_secondary_color": item.get("brand_secondary_color", ""),
+                    "brand_accent_color": item.get("brand_accent_color", ""),
                     "is_featured": item["is_featured"],
                     "is_verified": item["is_verified"],
                     "is_active": True,
                 },
             )
             place.services.set([services[slug] for slug in service_slugs])
+            self._seed_place_highlights(place, item.get("highlights", []), created, updated)
+            self._seed_place_review_sources(
+                place,
+                item.get("review_sources", []),
+                created,
+                updated,
+            )
             places[item["slug"]] = place
             _count(created, updated, "places", was_created)
 
         return places
+
+    def _seed_place_highlights(self, place, highlights, created, updated):
+        for highlight_data in highlights:
+            _, was_created = PlaceHighlight.objects.update_or_create(
+                place=place,
+                title=highlight_data["title"],
+                defaults={
+                    "description": highlight_data.get("description", ""),
+                    "icon_name": highlight_data.get("icon_name", ""),
+                    "order": highlight_data.get("order", 0),
+                    "is_active": highlight_data.get("is_active", True),
+                },
+            )
+            _count(created, updated, "place_highlights", was_created)
+
+    def _seed_place_review_sources(self, place, review_sources, created, updated):
+        for source_data in review_sources:
+            _, was_created = PlaceExternalReviewSource.objects.update_or_create(
+                place=place,
+                platform=source_data["platform"],
+                profile_url=source_data["profile_url"],
+                defaults={
+                    "external_place_id": source_data.get("external_place_id", ""),
+                    "rating": source_data.get("rating"),
+                    "review_count": source_data.get("review_count"),
+                    "summary": source_data.get("summary", ""),
+                    "last_synced_at": source_data.get("last_synced_at"),
+                    "is_active": source_data.get("is_active", True),
+                    "order": source_data.get("order", 0),
+                },
+            )
+            _count(created, updated, "place_review_sources", was_created)
 
     def _seed_events(self, destination, created, updated):
         # Eventos ficticios de desarrollo. No representan programación oficial.

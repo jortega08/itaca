@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-warm-white">
+  <nav class="px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
+    <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
+      <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a class="font-semibold transition hover:text-forest" href="{{ place.get_absolute_url }}">{{ place.name }}</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-bold text-forest" aria-current="page">Kit de promoción</li>
+    </ol>
+  </nav>
+
+  <section class="bg-water px-5 py-12 text-white sm:px-8 lg:py-16">
+    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <div>
+        <p class="text-xs font-bold uppercase text-sun">Herramienta pública de promoción</p>
+        <h1 class="mt-4 max-w-4xl font-heading text-4xl font-bold leading-tight sm:text-5xl">Kit de promoción de {{ place.name }}</h1>
+        <p class="mt-5 max-w-3xl text-base leading-8 text-white/75">Copia la URL, comparte textos sugeridos y usa el QR para llevar clientes hacia la landing centralizada de Ítaca.</p>
+      </div>
+      <a href="{{ place.get_absolute_url }}" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-bold text-water transition hover:bg-sun">
+        Volver a la landing
+      </a>
+    </div>
+  </section>
+
+  <section class="px-5 py-12 sm:px-8 lg:py-16">
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div>
+        <p class="itaca-kicker">URL publica</p>
+        <h2 class="mt-3 text-2xl font-bold text-water">Enlace centralizado</h2>
+        <p class="mt-3 max-w-3xl text-sm leading-6 text-ink/70">Este enlace puede usarse en Instagram, Facebook, WhatsApp Business, Google Business Profile, QR físicos, tarjetas digitales y campañas locales.</p>
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+          <label class="sr-only" for="promotion-share-url">URL publica de la landing</label>
+          <input id="promotion-share-url" type="text" value="{{ share_url }}" readonly class="min-h-11 flex-1 rounded-md border border-water/15 bg-white px-4 py-2 text-sm font-semibold text-water shadow-sm">
+          <button type="button" class="inline-flex min-h-11 items-center justify-center rounded-full bg-water px-5 py-2 text-sm font-bold text-white transition hover:bg-forest" data-copy-target="#promotion-share-url" data-copy-success="Enlace copiado" data-promotion-event-url="{{ promotion_event_url }}" data-promotion-event-type="copy_link">
+            Copiar enlace
+          </button>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a href="{{ share_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center rounded-full border border-water/15 px-5 py-2 text-sm font-bold text-water transition hover:border-forest hover:bg-forest hover:text-white" data-promotion-event-url="{{ promotion_event_url }}" data-promotion-event-type="share_whatsapp">
+            Compartir por WhatsApp
+          </a>
+          <a href="{{ share_facebook_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center rounded-full border border-water/15 px-5 py-2 text-sm font-bold text-water transition hover:border-forest hover:bg-forest hover:text-white" data-promotion-event-url="{{ promotion_event_url }}" data-promotion-event-type="share_facebook">
+            Compartir por Facebook
+          </a>
+          <a href="{{ share_twitter_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center rounded-full border border-water/15 px-5 py-2 text-sm font-bold text-water transition hover:border-forest hover:bg-forest hover:text-white" data-promotion-event-url="{{ promotion_event_url }}" data-promotion-event-type="share_twitter">
+            Compartir por X/Twitter
+          </a>
+        </div>
+      </div>
+
+      <aside class="rounded-md border border-water/10 bg-white p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase text-earth">QR de la landing</p>
+        <img src="{{ qr_url }}" alt="QR de la landing de {{ place.name }}" class="mt-4 aspect-square w-full rounded-md border border-water/10 bg-white p-3">
+        <a href="{{ qr_url }}" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-water px-5 py-2 text-sm font-bold text-white transition hover:bg-forest">
+          Ver QR
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="bg-white px-5 py-12 sm:px-8 lg:py-16">
+    <div class="mx-auto max-w-7xl">
+      <div class="max-w-3xl">
+        <p class="itaca-kicker">Textos sugeridos</p>
+        <h2 class="mt-3 text-2xl font-bold text-water">Copys listos para promocionar</h2>
+        <p class="mt-3 text-sm leading-6 text-ink/70">Son textos base generados con informacion publica del lugar. No incluyen promociones inventadas ni reservas internas.</p>
+      </div>
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-2">
+        <article class="rounded-md border border-water/10 bg-warm-white p-5">
+          <h3 class="text-lg font-bold text-water">WhatsApp Business</h3>
+          <textarea id="copy-whatsapp" readonly rows="5" class="mt-4 w-full rounded-md border border-water/15 bg-white p-4 text-sm leading-6 text-ink/80">{{ promotion_texts.whatsapp }}</textarea>
+          <button type="button" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-water px-5 py-2 text-sm font-bold text-white transition hover:bg-forest" data-copy-target="#copy-whatsapp" data-copy-success="Texto copiado">
+            Copiar texto
+          </button>
+        </article>
+
+        <article class="rounded-md border border-water/10 bg-warm-white p-5">
+          <h3 class="text-lg font-bold text-water">Instagram/Facebook</h3>
+          <textarea id="copy-social" readonly rows="5" class="mt-4 w-full rounded-md border border-water/15 bg-white p-4 text-sm leading-6 text-ink/80">{{ promotion_texts.social }}</textarea>
+          <button type="button" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-water px-5 py-2 text-sm font-bold text-white transition hover:bg-forest" data-copy-target="#copy-social" data-copy-success="Texto copiado">
+            Copiar texto
+          </button>
+        </article>
+
+        <article class="rounded-md border border-water/10 bg-warm-white p-5">
+          <h3 class="text-lg font-bold text-water">Bio o link corto</h3>
+          <textarea id="copy-bio" readonly rows="4" class="mt-4 w-full rounded-md border border-water/15 bg-white p-4 text-sm leading-6 text-ink/80">{{ promotion_texts.bio }}</textarea>
+          <button type="button" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-water px-5 py-2 text-sm font-bold text-white transition hover:bg-forest" data-copy-target="#copy-bio" data-copy-success="Texto copiado">
+            Copiar texto
+          </button>
+        </article>
+
+        <article class="rounded-md border border-water/10 bg-warm-white p-5">
+          <h3 class="text-lg font-bold text-water">Historia o publicación</h3>
+          <textarea id="copy-story" readonly rows="6" class="mt-4 w-full rounded-md border border-water/15 bg-white p-4 text-sm leading-6 text-ink/80">{{ promotion_texts.story }}</textarea>
+          <button type="button" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-water px-5 py-2 text-sm font-bold text-white transition hover:bg-forest" data-copy-target="#copy-story" data-copy-success="Texto copiado">
+            Copiar texto
+          </button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="px-5 py-12 sm:px-8">
+    <div class="mx-auto max-w-7xl rounded-md border border-water/10 bg-sand/45 p-6 sm:p-8">
+      <p class="itaca-kicker">Recomendación de uso</p>
+      <p class="mt-3 max-w-4xl text-base leading-7 text-water">Publica la URL principal de la landing en perfiles digitales y usa el QR en piezas físicas. El kit es público porque solo muestra información promocional ya visible; la edición de datos sigue en Django Admin.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

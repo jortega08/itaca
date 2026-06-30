@@ -61,6 +61,8 @@ def robots_txt(request):
         "Disallow: /django-admin/",
         "Disallow: /destinos/*/mapa/puntos/",
         "Disallow: /destinos/*/lugares/*/contacto/",
+        "Disallow: /destinos/*/lugares/*/qr/",
+        "Disallow: /destinos/*/lugares/*/promocion/",
         "",
         f"Sitemap: {sitemap_url}",
         "",

@@ -1,5 +1,194 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-06-29 — Fase 26 — Analítica de landings comerciales
+
+### Cambios realizados
+
+- Se agregó el modelo `PlaceLandingEvent` para registrar eventos operativos de landings comerciales.
+- Se creó el helper `track_landing_event` para registrar eventos sin bloquear la carga de landing, QR o kit promocional.
+- Se registran vistas de landing, vistas del kit promocional y visualizaciones de QR.
+- Se creó el endpoint público `/destinos/<destination_slug>/lugares/<place_slug>/promocion/evento/` para acciones de copiar enlace y compartir.
+- Se actualizó el JavaScript público para enviar eventos de copiar enlace, compartir por WhatsApp, Facebook y X/Twitter en segundo plano.
+- Se registró `PlaceLandingEvent` en Django Admin como modelo de solo lectura.
+- Se agregó al dashboard interno el bloque “Analítica de landings comerciales” con totales por evento y ranking de landings más vistas.
+- Se mantuvo separado el tracking de contactos existente en `PlaceContactClick`.
+- Se agregaron tests de modelo, tracking de vistas, endpoint promocional y dashboard.
+- Se documentó que esta analítica no usa cookies, identificación de usuarios ni analytics externo.
+
+### Archivos creados
+
+- `apps/places/analytics.py`
+- `apps/places/migrations/0004_placelandingevent.py`
+
+### Archivos modificados
+
+- `apps/places/models.py`
+- `apps/places/admin.py`
+- `apps/places/views.py`
+- `apps/places/urls.py`
+- `apps/places/tests.py`
+- `apps/analytics/views.py`
+- `apps/analytics/tests.py`
+- `templates/places/place_detail.html`
+- `templates/places/place_promotion_kit.html`
+- `templates/analytics/dashboard.html`
+- `static/css/output.css`
+- `static/js/site.js`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- `places.0004_placelandingevent` aplicada correctamente.
+
+### Comandos ejecutados
+
+- `docker compose exec web python manage.py makemigrations places`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.places apps.analytics --noinput`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `npm run build:css`
+- `node --check static/js/site.js`
+- `node --check static/js/place-map.js`
+
+### Pendientes o advertencias
+
+- `manage.py check`, tests y verificación de migraciones mantienen los warnings no bloqueantes conocidos de `treebeard.E001`.
+- `npm run build:css` mantiene el aviso no bloqueante conocido de Browserslist/caniuse-lite.
+- No se implementó Google Analytics, PostHog, Plausible ni analytics externo.
+- No se implementaron cookies, identificación de usuarios, fingerprinting, login público, panel de negocios, pagos, reservas, reviews propias ni favoritos.
+
+## 2026-06-29 — Fase 25 — Herramientas de promoción para la landing del lugar
+
+### Cambios realizados
+
+- Se agregó un bloque público de compartir dentro de la landing de lugar con copiar enlace, WhatsApp, Facebook, X/Twitter, QR y kit de promoción.
+- Se creó el endpoint público `/destinos/<destination_slug>/lugares/<place_slug>/qr/` para generar un QR PNG bajo demanda apuntando a la landing pública del lugar.
+- Se creó la página pública `/destinos/<destination_slug>/lugares/<place_slug>/promocion/` como kit promocional con URL, QR y textos sugeridos para WhatsApp Business, redes, bio e historias/publicaciones.
+- Se agregó soporte `noindex,follow` en `base.html` para páginas auxiliares no indexables.
+- Se actualizaron robots.txt y tests para mantener QR y kit promocional fuera de indexación.
+- Se agregó JavaScript progresivo para copiar enlaces y textos sugeridos sin librerías externas.
+- Se ajustó el dashboard de analítica para hablar de landings comerciales más contactadas usando los clics de contacto existentes.
+- Se agregó `qrcode[pil]` como dependencia ligera para generar QR sin servicios externos.
+- Se agregaron tests de QR, kit promocional, bloque de compartir, URLs sociales, robots, sitemap y dashboard.
+
+### Archivos creados
+
+- `templates/places/place_promotion_kit.html`
+
+### Archivos modificados
+
+- `apps/places/views.py`
+- `apps/places/urls.py`
+- `apps/places/tests.py`
+- `apps/core/views.py`
+- `apps/core/tests.py`
+- `apps/analytics/views.py`
+- `apps/analytics/tests.py`
+- `requirements/base.txt`
+- `templates/base.html`
+- `templates/places/place_detail.html`
+- `templates/analytics/dashboard.html`
+- `static/css/output.css`
+- `static/js/site.js`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- No aplica.
+
+### Comandos ejecutados
+
+- `node --check static/js/site.js`
+- `node --check static/js/place-map.js`
+- `npm run build:css`
+- `docker compose ps`
+- `docker compose build web`
+- `docker compose up -d web`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.places apps.core apps.analytics --noinput`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `docker build --build-arg REQUIREMENTS_FILE=production.txt -t itaca:phase25-check .`
+
+### Pendientes o advertencias
+
+- `manage.py check`, tests y verificación de migraciones mantienen los warnings no bloqueantes conocidos de `treebeard.E001`.
+- `npm run build:css` mantiene el aviso no bloqueante conocido de Browserslist/caniuse-lite.
+- No se implementó login público, panel de negocios, pagos, reservas, reviews propias, favoritos ni tracking de visitas.
+- El kit promocional es público y solo muestra información ya visible o textos sugeridos; la edición sigue restringida al admin.
+
+## 2026-06-29 — Fase 24 — Landing comercial con reputación centralizada
+
+### Cambios realizados
+
+- Se agregaron campos opcionales de personalización comercial al modelo `Place`.
+- Se creó `PlaceHighlight` para gestionar destacados comerciales controlados por lugar.
+- Se creó `PlaceExternalReviewSource` para centralizar fuentes externas de reputación sin scraping.
+- Se actualizó Django Admin con fieldsets de landing, identidad visual, CTA, enlaces comerciales y fuentes externas.
+- Se agregó inline de destacados comerciales dentro del admin de lugares.
+- Se agregó inline de fuentes externas de reputación con aviso administrativo sobre no copiar reseñas completas sin autorización.
+- Se rediseñó `place_detail.html` como landing comercial dentro de la marca Ítaca.
+- Se agregó sección de “Reputación en internet” con plataforma, rating, conteo, resumen, actualización y enlace a la fuente original.
+- Se agregaron CTA principal con fallback, acciones rápidas visibles y enlace para compartir por WhatsApp.
+- Se enriqueció el SEO del detalle de lugar con titulares, intro e imagen hero cuando existen.
+- Se actualizó la tarjeta pública de lugar para usar `landing_headline` como apoyo comercial.
+- Se enriqueció la semilla de `Sabana Café Local` y `Restaurante Sabor de Ítaca` con datos ficticios de landing, destacados y fuentes externas idempotentes.
+- Se agregaron tests básicos de modelo, vista, CTA, compartir, SEO, fuentes externas y semilla.
+
+### Archivos creados
+
+- `apps/places/migrations/0002_place_brand_accent_color_place_brand_primary_color_and_more.py`
+- `apps/places/migrations/0003_placeexternalreviewsource.py`
+
+### Archivos modificados
+
+- `apps/places/models.py`
+- `apps/places/admin.py`
+- `apps/places/views.py`
+- `apps/places/tests.py`
+- `apps/core/tests.py`
+- `apps/core/management/commands/seed_itaca_base.py`
+- `templates/places/place_detail.html`
+- `templates/places/partials/place_card.html`
+- `static/css/output.css`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- `places.0002_place_brand_accent_color_place_brand_primary_color_and_more` aplicada correctamente.
+- `places.0003_placeexternalreviewsource` aplicada correctamente.
+
+### Comandos ejecutados
+
+- `docker compose ps`
+- `docker compose exec web python manage.py makemigrations places`
+- `docker compose exec web python manage.py migrate`
+- `docker compose exec web python manage.py seed_itaca_base`
+- `docker compose exec web python manage.py seed_itaca_base` (segunda ejecución idempotente)
+- `docker compose exec web python manage.py test apps.places apps.core --noinput`
+- `npm run build:css`
+- `docker compose exec web python manage.py check`
+- `docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput`
+- `docker compose exec web python manage.py makemigrations --check --dry-run`
+- `Invoke-WebRequest http://localhost:8000/destinos/villanueva-casanare/lugares/restaurante-sabor-de-itaca/`
+
+### Pendientes o advertencias
+
+- `manage.py check`, tests y migraciones pueden mostrar los warnings no bloqueantes conocidos de `treebeard.E001`.
+- `npm run build:css` mantiene el aviso no bloqueante conocido de Browserslist/caniuse-lite.
+- No se implementó constructor libre de páginas, panel público para negocios, pagos, reservas internas, reviews ni favoritos.
+- No se implementaron integraciones reales con Google Places, Tripadvisor, Booking, Facebook ni otras APIs externas.
+- No se implementó scraping, importación automática ni copia masiva de comentarios externos.
+- `menu_url` y `video_url` se muestran como enlaces externos; no se embeben videos ni se descarga contenido externo.
+
 ## 2026-06-29 — Fase 22 — Preparación de staging y scripts de arranque
 
 ### Cambios realizados

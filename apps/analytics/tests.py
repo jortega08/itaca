@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.destinations.models import Destination
-from apps.places.models import Category, Place, PlaceContactClick
+from apps.places.models import Category, Place, PlaceContactClick, PlaceLandingEvent
 from apps.submissions.models import BusinessSubmission
 
 
@@ -61,7 +61,7 @@ class AnalyticsDashboardContentTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertContains(response, "Destinos activos")
-        self.assertContains(response, "Lugares activos")
+        self.assertContains(response, "Landings activas")
         self.assertContains(response, "Eventos activos")
         self.assertContains(response, "Solicitudes pendientes")
         self.assertContains(response, "Clics de contacto totales")
@@ -99,7 +99,60 @@ class AnalyticsDashboardContentTests(TestCase):
 
         self.assertContains(response, "WhatsApp")
         self.assertContains(response, "Sabana Cafe Local")
-        self.assertContains(response, "Lugares más contactados")
+        self.assertContains(response, "Landings comerciales")
+        self.assertContains(response, "Landings más contactadas")
+
+    def test_dashboard_shows_landing_analytics_metrics_and_ranking(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            is_active=True,
+        )
+        category = Category.objects.create(name="Restaurantes", is_active=True)
+        place = Place.objects.create(
+            destination=destination,
+            category=category,
+            name="Sabana Cafe Local",
+            is_active=True,
+        )
+        PlaceLandingEvent.objects.create(
+            place=place,
+            event_type=PlaceLandingEvent.EventType.LANDING_VIEW,
+            source_path=place.get_absolute_url(),
+        )
+        PlaceLandingEvent.objects.create(
+            place=place,
+            event_type=PlaceLandingEvent.EventType.QR_VIEW,
+            source_path=f"{place.get_absolute_url()}qr/",
+        )
+        PlaceLandingEvent.objects.create(
+            place=place,
+            event_type=PlaceLandingEvent.EventType.COPY_LINK,
+            source_path=place.get_absolute_url(),
+        )
+        PlaceLandingEvent.objects.create(
+            place=place,
+            event_type=PlaceLandingEvent.EventType.SHARE_WHATSAPP,
+            source_path=place.get_absolute_url(),
+        )
+        PlaceContactClick.objects.create(
+            place=place,
+            destination=destination,
+            click_type=PlaceContactClick.ClickType.WHATSAPP,
+            ip_address="203.0.113.10",
+            user_agent="Analytics tests",
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, "Analítica de landings comerciales")
+        self.assertContains(response, "Total de eventos de landing")
+        self.assertContains(response, "Vistas de landing")
+        self.assertContains(response, "Vistas de QR")
+        self.assertContains(response, "Copias de enlace")
+        self.assertContains(response, "Compartidos por WhatsApp")
+        self.assertContains(response, "Landings más vistas")
+        self.assertContains(response, "Sabana Cafe Local")
 
     def test_dashboard_shows_recent_business_submissions(self):
         destination = Destination.objects.create(

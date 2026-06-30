@@ -2,6 +2,7 @@ import json
 import re
 from decimal import Decimal
 from io import StringIO
+from urllib.parse import quote
 
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
@@ -10,7 +11,15 @@ from django.urls import reverse
 
 from apps.destinations.models import Destination
 
-from .models import Category, Place, PlaceContactClick, Service
+from .models import (
+    Category,
+    Place,
+    PlaceContactClick,
+    PlaceExternalReviewSource,
+    PlaceHighlight,
+    PlaceLandingEvent,
+    Service,
+)
 
 
 class PlaceModelTests(TestCase):
@@ -71,6 +80,127 @@ class PlaceModelTests(TestCase):
             place.get_google_maps_url(),
             "https://www.google.com/maps?q=5.283333,-72.800000",
         )
+
+    def test_place_accepts_optional_landing_fields(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Cafe Landing",
+            landing_headline="Café con identidad local",
+            landing_subheadline="Una frase comercial de prueba.",
+            landing_intro="Texto editorial de landing.",
+            brand_primary_color="#2F684F",
+            brand_secondary_color="#E6B85C",
+            brand_accent_color="#2F80ED",
+            promo_text="Promoción ficticia.",
+            featured_message="Mensaje destacado ficticio.",
+            main_cta_type=Place.MainCtaType.WHATSAPP,
+            main_cta_label="Escribir por WhatsApp",
+            menu_url="https://example.com/menu",
+            video_url="https://example.com/video",
+        )
+
+        self.assertEqual(place.landing_headline, "Café con identidad local")
+        self.assertEqual(place.main_cta_type, Place.MainCtaType.WHATSAPP)
+        self.assertEqual(place.menu_url, "https://example.com/menu")
+
+    def test_place_highlight_is_created_for_place(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar con destacado",
+        )
+        highlight = PlaceHighlight.objects.create(
+            place=place,
+            title="Ambiente familiar",
+            description="Destacado comercial controlado.",
+        )
+
+        self.assertEqual(highlight.place, place)
+        self.assertEqual(str(highlight), "Ambiente familiar — Lugar con destacado")
+
+    def test_place_highlights_are_ordered_by_order(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar ordenado",
+        )
+        PlaceHighlight.objects.create(place=place, title="Segundo", order=2)
+        PlaceHighlight.objects.create(place=place, title="Primero", order=1)
+
+        self.assertEqual(
+            list(place.highlights.values_list("title", flat=True)),
+            ["Primero", "Segundo"],
+        )
+
+    def test_place_external_review_source_is_created_for_place(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar con reputación",
+        )
+        source = PlaceExternalReviewSource.objects.create(
+            place=place,
+            platform=PlaceExternalReviewSource.Platform.GOOGLE,
+            profile_url="https://example.com/google",
+            rating=Decimal("4.60"),
+            review_count=25,
+            summary="Resumen editorial permitido.",
+        )
+
+        self.assertEqual(source.place, place)
+        self.assertEqual(source.rating, Decimal("4.60"))
+        self.assertEqual(source.review_count, 25)
+        self.assertEqual(str(source), "Google Maps — Lugar con reputación")
+
+    def test_place_external_review_source_allows_optional_metrics(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar sin métricas",
+        )
+        source = PlaceExternalReviewSource.objects.create(
+            place=place,
+            platform=PlaceExternalReviewSource.Platform.OTHER,
+            profile_url="https://example.com/otro",
+        )
+
+        self.assertIsNone(source.rating)
+        self.assertIsNone(source.review_count)
+
+    def test_place_landing_event_is_created_for_place_and_destination(self):
+        place = Place.objects.create(
+            destination=self.destination,
+            category=self.category,
+            name="Lugar con analitica",
+        )
+        event = PlaceLandingEvent.objects.create(
+            place=place,
+            event_type=PlaceLandingEvent.EventType.LANDING_VIEW,
+            source_path=place.get_absolute_url(),
+            referrer="https://example.com",
+            ip_address="203.0.113.10",
+            user_agent="Itaca tests",
+        )
+
+        self.assertEqual(event.place, place)
+        self.assertEqual(event.destination, self.destination)
+        self.assertEqual(event.event_type, PlaceLandingEvent.EventType.LANDING_VIEW)
+
+    def test_place_landing_event_type_choices_include_defined_types(self):
+        choices = dict(PlaceLandingEvent.EventType.choices)
+
+        for event_type in (
+            PlaceLandingEvent.EventType.LANDING_VIEW,
+            PlaceLandingEvent.EventType.PROMOTION_KIT_VIEW,
+            PlaceLandingEvent.EventType.QR_VIEW,
+            PlaceLandingEvent.EventType.COPY_LINK,
+            PlaceLandingEvent.EventType.SHARE_WHATSAPP,
+            PlaceLandingEvent.EventType.SHARE_FACEBOOK,
+            PlaceLandingEvent.EventType.SHARE_TWITTER,
+        ):
+            with self.subTest(event_type=event_type):
+                self.assertIn(event_type, choices)
 
 
 class PlaceListViewTests(TestCase):
@@ -177,6 +307,39 @@ class PlaceListViewTests(TestCase):
                 "destination_slug": destination.slug,
                 "place_slug": place.slug,
                 "click_type": click_type,
+            },
+        )
+
+    def get_qr_url(self, place=None, destination=None):
+        place = place or self.featured_place
+        destination = destination or place.destination
+        return reverse(
+            "places:place_qr",
+            kwargs={
+                "destination_slug": destination.slug,
+                "place_slug": place.slug,
+            },
+        )
+
+    def get_promotion_kit_url(self, place=None, destination=None):
+        place = place or self.featured_place
+        destination = destination or place.destination
+        return reverse(
+            "places:place_promotion_kit",
+            kwargs={
+                "destination_slug": destination.slug,
+                "place_slug": place.slug,
+            },
+        )
+
+    def get_promotion_event_url(self, place=None, destination=None):
+        place = place or self.featured_place
+        destination = destination or place.destination
+        return reverse(
+            "places:place_promotion_event",
+            kwargs={
+                "destination_slug": destination.slug,
+                "place_slug": place.slug,
             },
         )
 
@@ -322,6 +485,285 @@ class PlaceListViewTests(TestCase):
 
         self.assertContains(response, self.get_contact_url("whatsapp"))
         self.assertContains(response, self.get_contact_url("map"))
+
+    def test_place_detail_tracks_landing_view(self):
+        response = self.client.get(
+            self.get_detail_url(),
+            REMOTE_ADDR="203.0.113.20",
+            HTTP_REFERER="https://example.com/origen",
+            HTTP_USER_AGENT="Landing analytics test",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        event = PlaceLandingEvent.objects.get(
+            place=self.featured_place,
+            event_type=PlaceLandingEvent.EventType.LANDING_VIEW,
+        )
+        self.assertEqual(event.destination, self.destination)
+        self.assertEqual(event.source_path, self.get_detail_url())
+        self.assertEqual(event.referrer, "https://example.com/origen")
+        self.assertEqual(event.ip_address, "203.0.113.20")
+        self.assertEqual(event.user_agent, "Landing analytics test")
+
+    def test_inactive_place_detail_does_not_track_landing_event(self):
+        response = self.client.get(self.get_detail_url(self.inactive_place))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(PlaceLandingEvent.objects.exists())
+
+    def test_place_detail_shows_landing_headline_when_present(self):
+        self.featured_place.landing_headline = "Comida llanera con sabor local"
+        self.featured_place.save()
+
+        response = self.client.get(self.get_detail_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Comida llanera con sabor local")
+
+    def test_place_detail_does_not_fail_without_business_logo(self):
+        self.featured_place.business_logo = None
+        self.featured_place.landing_headline = "Landing sin logo"
+        self.featured_place.save()
+
+        response = self.client.get(self.get_detail_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Landing sin logo")
+
+    def test_place_detail_shows_active_highlights_only(self):
+        PlaceHighlight.objects.create(
+            place=self.featured_place,
+            title="Ambiente familiar",
+            description="Destacado visible.",
+            is_active=True,
+        )
+        PlaceHighlight.objects.create(
+            place=self.featured_place,
+            title="Destacado oculto",
+            description="No debe aparecer.",
+            is_active=False,
+        )
+
+        response = self.client.get(self.get_detail_url())
+
+        self.assertContains(response, "Ambiente familiar")
+        self.assertNotContains(response, "Destacado oculto")
+
+    def test_place_detail_shows_active_external_review_sources_only(self):
+        PlaceExternalReviewSource.objects.create(
+            place=self.featured_place,
+            platform=PlaceExternalReviewSource.Platform.GOOGLE,
+            profile_url="https://example.com/google",
+            rating=Decimal("4.60"),
+            review_count=42,
+            summary="Resumen agregado permitido.",
+            is_active=True,
+        )
+        PlaceExternalReviewSource.objects.create(
+            place=self.featured_place,
+            platform=PlaceExternalReviewSource.Platform.FACEBOOK,
+            profile_url="https://example.com/facebook",
+            summary="Fuente inactiva.",
+            is_active=False,
+        )
+
+        response = self.client.get(self.get_detail_url())
+
+        self.assertContains(response, "Reputación en internet")
+        self.assertContains(response, "Google Maps")
+        self.assertContains(response, "4.60")
+        self.assertContains(response, "42 reseñas registradas en la fuente")
+        self.assertContains(response, "Resumen agregado permitido.")
+        self.assertContains(response, "Ver reseñas en Google Maps")
+        self.assertNotContains(response, "Fuente inactiva.")
+
+    def test_place_detail_without_external_sources_still_works(self):
+        response = self.client.get(self.get_detail_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Este lugar todavía no tiene fuentes externas de reputación registradas en Ítaca.",
+        )
+
+    def test_place_detail_main_cta_uses_tracking_for_whatsapp(self):
+        self.featured_place.main_cta_type = Place.MainCtaType.WHATSAPP
+        self.featured_place.main_cta_label = "Contactar por WhatsApp"
+        self.featured_place.save()
+
+        response = self.client.get(self.get_detail_url())
+
+        self.assertContains(response, "Contactar por WhatsApp")
+        self.assertContains(response, self.get_contact_url("whatsapp"))
+
+    def test_place_detail_share_whatsapp_url_contains_public_place_url(self):
+        response = self.client.get(self.get_detail_url())
+        public_url = f"http://testserver{self.featured_place.get_absolute_url()}"
+
+        self.assertContains(response, quote(public_url, safe=""))
+        self.assertContains(response, "https://wa.me/?text=")
+
+    def test_place_detail_shows_promotion_share_block(self):
+        response = self.client.get(self.get_detail_url())
+
+        self.assertContains(response, "Comparte esta landing")
+        self.assertContains(response, self.get_promotion_kit_url())
+        self.assertContains(response, self.get_qr_url())
+
+    def test_place_detail_share_buttons_include_expected_urls(self):
+        response = self.client.get(self.get_detail_url())
+        public_url = f"http://testserver{self.featured_place.get_absolute_url()}"
+
+        self.assertContains(response, quote(public_url, safe=""))
+        self.assertContains(response, "https://www.facebook.com/sharer/sharer.php?u=")
+        self.assertContains(response, "https://twitter.com/intent/tweet")
+
+    def test_place_qr_returns_png_for_active_place(self):
+        response = self.client.get(self.get_qr_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+        self.assertGreater(len(response.content), 100)
+
+    def test_place_qr_tracks_qr_view(self):
+        response = self.client.get(self.get_qr_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            PlaceLandingEvent.objects.filter(
+                place=self.featured_place,
+                event_type=PlaceLandingEvent.EventType.QR_VIEW,
+            ).exists()
+        )
+
+    def test_place_qr_returns_404_for_inactive_destination(self):
+        response = self.client.get(
+            self.get_qr_url(place=self.featured_place, destination=self.inactive_destination)
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_place_qr_returns_404_for_inactive_place(self):
+        response = self.client.get(self.get_qr_url(self.inactive_place))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_place_qr_returns_404_for_place_from_another_destination(self):
+        response = self.client.get(
+            self.get_qr_url(place=self.other_destination_place, destination=self.destination)
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_promotion_kit_returns_200_for_active_place(self):
+        response = self.client.get(self.get_promotion_kit_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Kit de promoción de Sabana Cafe Local")
+
+    def test_promotion_kit_tracks_promotion_kit_view(self):
+        response = self.client.get(self.get_promotion_kit_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            PlaceLandingEvent.objects.filter(
+                place=self.featured_place,
+                event_type=PlaceLandingEvent.EventType.PROMOTION_KIT_VIEW,
+            ).exists()
+        )
+
+    def test_promotion_kit_shows_public_url_and_suggested_texts(self):
+        response = self.client.get(self.get_promotion_kit_url())
+        public_url = f"http://testserver{self.featured_place.get_absolute_url()}"
+
+        self.assertContains(response, public_url)
+        self.assertContains(response, "WhatsApp Business")
+        self.assertContains(response, "Instagram/Facebook")
+        self.assertContains(response, "Bio o link corto")
+        self.assertContains(response, "Historia o publicación")
+
+    def test_promotion_kit_includes_qr_and_noindex(self):
+        response = self.client.get(self.get_promotion_kit_url())
+
+        self.assertContains(response, self.get_qr_url())
+        self.assertContains(response, '<meta name="robots" content="noindex,follow">')
+
+    def test_promotion_kit_returns_404_for_inactive_place(self):
+        response = self.client.get(self.get_promotion_kit_url(self.inactive_place))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_promotion_event_post_copy_link_tracks_event(self):
+        response = self.client.post(
+            self.get_promotion_event_url(),
+            data=json.dumps({"event_type": PlaceLandingEvent.EventType.COPY_LINK}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        self.assertTrue(
+            PlaceLandingEvent.objects.filter(
+                place=self.featured_place,
+                event_type=PlaceLandingEvent.EventType.COPY_LINK,
+            ).exists()
+        )
+
+    def test_promotion_event_post_share_whatsapp_tracks_event(self):
+        response = self.client.post(
+            self.get_promotion_event_url(),
+            data=json.dumps({"event_type": PlaceLandingEvent.EventType.SHARE_WHATSAPP}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            PlaceLandingEvent.objects.filter(
+                place=self.featured_place,
+                event_type=PlaceLandingEvent.EventType.SHARE_WHATSAPP,
+            ).exists()
+        )
+
+    def test_promotion_event_post_invalid_type_returns_400(self):
+        response = self.client.post(
+            self.get_promotion_event_url(),
+            data=json.dumps({"event_type": "landing_view"}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(PlaceLandingEvent.objects.exists())
+
+    def test_promotion_event_post_for_place_from_another_destination_returns_404(self):
+        response = self.client.post(
+            self.get_promotion_event_url(
+                place=self.other_destination_place,
+                destination=self.destination,
+            ),
+            data=json.dumps({"event_type": PlaceLandingEvent.EventType.COPY_LINK}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(PlaceLandingEvent.objects.exists())
+
+    def test_promotion_event_get_returns_405(self):
+        response = self.client.get(self.get_promotion_event_url())
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_place_detail_seo_uses_landing_subheadline(self):
+        self.featured_place.landing_subheadline = "Meta description comercial de prueba."
+        self.featured_place.save()
+
+        response = self.client.get(self.get_detail_url())
+        schema = _extract_json_ld(response)
+
+        self.assertContains(
+            response,
+            '<meta name="description" content="Meta description comercial de prueba.">',
+        )
+        self.assertEqual(schema["description"], "Meta description comercial de prueba.")
 
     def test_contact_redirect_registers_click_and_redirects_to_whatsapp(self):
         response = self.client.get(

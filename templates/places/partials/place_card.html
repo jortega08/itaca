@@ -1,6 +1,8 @@
 <article class="itaca-card group overflow-hidden">
   <div class="itaca-card-image aspect-[16/11]" style="background-color: {{ place.category.color|default:destination.primary_color|default:'#0B2E23' }};">
-    {% if place.cover_image %}
+    {% if place.hero_image %}
+      <img src="{{ place.hero_image.url }}" alt="Imagen principal de {{ place.name }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
+    {% elif place.cover_image %}
       <img src="{{ place.cover_image.url }}" alt="Imagen de {{ place.name }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
     {% else %}
       <div class="flex size-full flex-col justify-between p-6 text-white" style="background: linear-gradient(135deg, {{ destination.primary_color|default:'#0B2E23' }}, {{ place.category.color|default:destination.secondary_color|default:'#E9D8B8' }});">
@@ -28,6 +30,10 @@
       <p class="mt-2 text-sm font-semibold text-ink/70">{{ place.neighborhood_or_sector }}</p>
     {% elif place.address %}
       <p class="mt-2 text-sm font-semibold text-ink/70">{{ place.address }}</p>
+    {% endif %}
+
+    {% if place.landing_headline %}
+      <p class="mt-4 text-base font-bold leading-6 text-forest">{{ place.landing_headline }}</p>
     {% endif %}
 
     {% if place.short_description %}

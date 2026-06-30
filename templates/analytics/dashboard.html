@@ -28,6 +28,64 @@
       </div>
     </section>
 
+    <section aria-labelledby="analitica-landings">
+      <div class="mb-6 border-b border-water/10 pb-4">
+        <p class="itaca-kicker">Analítica de landings comerciales</p>
+        <h2 id="analitica-landings" class="mt-2 text-2xl font-bold text-water">Visibilidad y promoción</h2>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {% for metric in landing_event_summary %}
+          <article class="rounded-md border border-water/10 bg-white px-5 py-5 shadow-sm">
+            <p class="text-sm font-semibold leading-5 text-ink/60">{{ metric.label }}</p>
+            <p class="mt-3 text-3xl font-bold text-water">{{ metric.value }}</p>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="mt-8">
+        <h3 class="text-xl font-bold text-water">Landings más vistas</h3>
+        {% if top_landing_places %}
+          <div class="mt-4 overflow-x-auto rounded-md border border-water/10 bg-white">
+            <table class="min-w-full divide-y divide-water/10 text-left text-sm">
+              <thead class="bg-sand/40 text-xs font-bold uppercase text-water">
+                <tr>
+                  <th class="px-4 py-3">Lugar</th>
+                  <th class="px-4 py-3">Destino</th>
+                  <th class="px-4 py-3 text-right">Vistas landing</th>
+                  <th class="px-4 py-3 text-right">Vistas QR</th>
+                  <th class="px-4 py-3 text-right">Vistas kit</th>
+                  <th class="px-4 py-3 text-right">Copias</th>
+                  <th class="px-4 py-3 text-right">Compartidos</th>
+                  <th class="px-4 py-3 text-right">Clics de contacto</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-water/10">
+                {% for row in top_landing_places %}
+                  <tr>
+                    <td class="px-4 py-3">
+                      <a class="font-bold text-water underline decoration-water/20 underline-offset-4 hover:text-earth" href="{{ row.public_url }}">{{ row.place.name }}</a>
+                      <a class="ml-2 text-xs font-bold text-forest underline decoration-forest/30 underline-offset-4" href="{{ row.admin_url }}">Admin</a>
+                    </td>
+                    <td class="px-4 py-3 text-ink/70">{{ row.place.destination.name }}</td>
+                    <td class="px-4 py-3 text-right font-bold text-water">{{ row.landing_views }}</td>
+                    <td class="px-4 py-3 text-right">{{ row.qr_views }}</td>
+                    <td class="px-4 py-3 text-right">{{ row.promotion_kit_views }}</td>
+                    <td class="px-4 py-3 text-right">{{ row.copy_links }}</td>
+                    <td class="px-4 py-3 text-right">{{ row.shared_total }}</td>
+                    <td class="px-4 py-3 text-right">{{ row.contact_clicks_total }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="itaca-empty-state mt-4">
+            <p class="font-bold text-water">Aún no hay eventos de landings comerciales registrados.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
     <section aria-labelledby="metricas-destino">
       <div class="mb-6 border-b border-water/10 pb-4">
         <p class="itaca-kicker">Métricas por destino</p>
@@ -105,8 +163,8 @@
 
       <section aria-labelledby="ranking-lugares">
         <div class="mb-6 border-b border-water/10 pb-4">
-          <p class="itaca-kicker">Ranking de lugares</p>
-          <h2 id="ranking-lugares" class="mt-2 text-2xl font-bold text-water">Lugares más contactados</h2>
+          <p class="itaca-kicker">Landings comerciales</p>
+          <h2 id="ranking-lugares" class="mt-2 text-2xl font-bold text-water">Landings más contactadas</h2>
         </div>
         {% if top_places %}
           <div class="overflow-x-auto rounded-md border border-water/10 bg-white">
@@ -148,7 +206,7 @@
           </div>
         {% else %}
           <div class="itaca-empty-state">
-            <p class="font-bold text-water">Aún no hay lugares con interacciones de contacto.</p>
+            <p class="font-bold text-water">Aún no hay landings con interacciones de contacto.</p>
           </div>
         {% endif %}
       </section>

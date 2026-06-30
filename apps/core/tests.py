@@ -9,7 +9,7 @@ from django.urls import reverse
 from apps.destinations.models import Destination
 from apps.events.models import Event
 from apps.experiences.models import Experience
-from apps.places.models import Place
+from apps.places.models import Place, PlaceExternalReviewSource, PlaceHighlight
 from apps.routes.models import Route, RouteStop
 
 
@@ -122,6 +122,47 @@ class SeedItacaBaseCommandTests(TestCase):
 
         self.assertEqual(Place.objects.filter(destination=destination).count(), 6)
 
+    def test_seed_creates_landing_data_without_duplicate_highlights(self):
+        self.run_seed()
+        self.run_seed()
+
+        destination = Destination.objects.get(slug="villanueva-casanare")
+        cafe = Place.objects.get(destination=destination, slug="sabana-cafe-local")
+        restaurant = Place.objects.get(
+            destination=destination,
+            slug="restaurante-sabor-de-itaca",
+        )
+
+        self.assertEqual(cafe.landing_headline, "Café y encuentros con sabor de sabana")
+        self.assertEqual(cafe.main_cta_type, Place.MainCtaType.WHATSAPP)
+        self.assertEqual(restaurant.landing_headline, "Comida llanera con sabor local")
+        self.assertEqual(PlaceHighlight.objects.filter(place=cafe).count(), 3)
+        self.assertEqual(PlaceHighlight.objects.filter(place=restaurant).count(), 3)
+
+    def test_seed_creates_external_review_sources_without_duplicates(self):
+        self.run_seed()
+        self.run_seed()
+
+        destination = Destination.objects.get(slug="villanueva-casanare")
+        cafe = Place.objects.get(destination=destination, slug="sabana-cafe-local")
+        restaurant = Place.objects.get(
+            destination=destination,
+            slug="restaurante-sabor-de-itaca",
+        )
+
+        self.assertEqual(PlaceExternalReviewSource.objects.filter(place=cafe).count(), 3)
+        self.assertEqual(
+            PlaceExternalReviewSource.objects.filter(place=restaurant).count(),
+            3,
+        )
+        self.assertTrue(
+            PlaceExternalReviewSource.objects.filter(
+                place=restaurant,
+                platform=PlaceExternalReviewSource.Platform.GOOGLE,
+                profile_url="https://example.com/reputacion/restaurante-sabor-google",
+            ).exists()
+        )
+
     def test_seed_creates_development_events(self):
         self.run_seed()
 
@@ -225,6 +266,8 @@ class DiscoveryFilesTests(TestCase):
         self.assertIn("Disallow: /django-admin/", body)
         self.assertIn("Disallow: /destinos/*/mapa/puntos/", body)
         self.assertIn("Disallow: /destinos/*/lugares/*/contacto/", body)
+        self.assertIn("Disallow: /destinos/*/lugares/*/qr/", body)
+        self.assertIn("Disallow: /destinos/*/lugares/*/promocion/", body)
         self.assertNotIn("Disallow: /registrar-negocio/", body)
 
     def test_sitemap_xml_returns_public_indexable_urls(self):
@@ -267,6 +310,8 @@ class DiscoveryFilesTests(TestCase):
 
         self.assertNotIn("/mapa/puntos/", body)
         self.assertNotIn("/contacto/", body)
+        self.assertNotIn("/qr/", body)
+        self.assertNotIn("/promocion/", body)
         self.assertNotIn("/admin/", body)
         self.assertNotIn("/django-admin/", body)
         self.assertNotIn("/registrar-negocio/gracias/", body)

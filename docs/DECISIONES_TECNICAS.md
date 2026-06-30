@@ -52,6 +52,46 @@ Los filtros del directorio funcionan con GET tradicional y se mejoran con HTMX p
 
 Cada lugar se consulta mediante una URL que incluye el destino, evitando ambigüedad entre lugares con slugs similares en diferentes municipios. La ficha pública mantiene el contexto territorial desde el breadcrumb, la URL y la identidad visual del destino.
 
+## Landing comercial controlada para lugares
+
+La página individual de lugar evoluciona de ficha informativa a landing comercial compartible. Esto aumenta el valor para negocios locales sin convertir Ítaca en un constructor libre de páginas.
+
+## Landing comercial como diferencial de producto
+
+La ficha de lugar evoluciona hacia una landing comercial compartible. Esto permite que los negocios usen su URL de Ítaca como perfil centralizado sin que Ítaca pierda control editorial.
+
+## Personalización sin romper marca Ítaca
+
+Cada lugar puede aportar logo, titulares, colores y mensajes destacados, pero la estructura visual principal sigue controlada por Ítaca para mantener coherencia, confianza y calidad editorial.
+
+## Reputación centralizada sin scraping
+
+Ítaca centraliza reputación externa mediante fuentes registradas en `PlaceExternalReviewSource`. La plataforma prioriza enlaces oficiales, métricas agregadas y resúmenes permitidos, evitando scraping no autorizado o copia masiva de reseñas.
+
+## Kit de promoción público sin login
+
+El kit de promoción de cada lugar es una herramienta pública basada en información ya visible en la landing. No requiere login porque no permite editar datos ni ver información privada.
+
+## QR generado bajo demanda
+
+El QR de la landing se genera dinámicamente desde la URL pública del lugar, sin guardar archivos en media. Esto evita almacenamiento innecesario y mantiene el QR siempre actualizado.
+
+## Promoción sin tracking de visitas
+
+En esta fase no se implementa tracking de visitas ni analítica externa. La medición sigue basada en clics de contacto existentes.
+
+## Analítica de landings sin cookies
+
+Ítaca mide eventos básicos de landings comerciales sin cookies, sin identificación de usuarios y sin fingerprinting. La medición se limita a eventos operativos como vistas de landing, QR, kit promocional y acciones de compartir.
+
+## Separación entre promoción y contacto
+
+Los eventos promocionales se registran en `PlaceLandingEvent`, mientras que los clics de contacto continúan en `PlaceContactClick`. Esta separación permite distinguir visibilidad de intención de contacto.
+
+## Sin edición pública por negocios en esta fase
+
+La personalización de la landing se gestiona desde Django Admin. No se implementa login ni panel de autogestión para negocios para evitar complejidad prematura.
+
 ## Tracking de contacto mediante redirecciones internas
 
 Los clics a WhatsApp, teléfono, mapa, web y redes sociales se registran antes de redirigir al usuario. Esto permite medir interés sin implementar todavía reservas, pagos ni paneles de negocio.

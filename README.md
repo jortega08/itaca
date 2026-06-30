@@ -16,7 +16,9 @@ El MVP cuenta actualmente con:
 - Listado público de destinos.
 - Página individual de destino con narrativa e identidad local.
 - Directorio de lugares por destino.
-- Ficha individual de lugar.
+- Landing comercial individual para lugares.
+- Herramientas de promoción para landings de lugares.
+- Analítica básica de landings comerciales.
 - Tracking de contacto para lugares.
 - Mapa público por destino con Leaflet.
 - Eventos por destino.
@@ -84,6 +86,56 @@ Tipos principales usados:
 
 La metadata se genera desde vistas server-rendered mediante helpers internos en `apps/core/seo.py`. No se incluyen analytics externo ni integraciones con buscadores en esta fase.
 
+## Landing comercial y reputación centralizada
+
+Cada lugar publicado en Ítaca puede funcionar como una landing comercial compartible.
+
+La landing permite centralizar:
+
+- Información del negocio.
+- Contacto.
+- Ubicación.
+- Galería.
+- Servicios.
+- CTA principal.
+- Enlaces comerciales.
+- Reputación externa.
+
+Ítaca puede mostrar fuentes externas como Google Maps, Tripadvisor, Booking.com, Facebook u otras plataformas mediante enlaces, ratings, conteos y resúmenes permitidos.
+
+No se realiza scraping no autorizado. Las fuentes externas deben cargarse manualmente o mediante APIs/acuerdos permitidos.
+
+La edición se realiza desde Django Admin. No existe edición pública por parte del negocio en esta fase.
+
+## Herramientas de promoción de landings
+
+Cada landing de lugar incluye herramientas para que el negocio comparta su perfil de Ítaca:
+
+- Copiar enlace público.
+- Compartir por WhatsApp.
+- Compartir por Facebook.
+- Compartir por X/Twitter.
+- QR de la landing.
+- Kit de promoción con textos sugeridos.
+
+El kit de promoción es público, pero está marcado como `noindex` para no interferir con el SEO principal del lugar.
+
+No existe todavía panel privado para negocios.
+
+## Analítica de landings comerciales
+
+Ítaca registra eventos básicos de uso de las landings comerciales:
+
+- Vista de landing.
+- Vista de QR.
+- Vista del kit promocional.
+- Copia de enlace.
+- Compartidos por WhatsApp, Facebook y X/Twitter.
+
+Esta analítica no usa cookies ni identifica usuarios. Se usa para medir el valor operativo de las landings para los negocios.
+
+Los clics de contacto siguen registrándose por separado mediante `PlaceContactClick`.
+
 ## Sitemap y robots.txt
 
 El MVP expone:
@@ -106,6 +158,8 @@ No incluye:
 - Admin.
 - Endpoints JSON internos.
 - Rutas de tracking de contacto.
+- Endpoints QR de landings.
+- Kits promocionales `noindex`.
 
 ## Analítica administrativa
 
@@ -121,7 +175,9 @@ El panel muestra:
 - Solicitudes públicas recibidas.
 - Solicitudes pendientes y convertidas.
 - Clics de contacto registrados en lugares.
-- Ranking de lugares más contactados.
+- Eventos operativos de landings comerciales.
+- Ranking de landings comerciales más contactadas.
+- Ranking de landings comerciales más vistas.
 - Solicitudes recientes.
 
 ## Preparación para producción
@@ -271,6 +327,9 @@ Los datos semilla son solo para desarrollo y validación visual. No representan 
 - `/destinos/<slug>/lugares/` — Directorio público de lugares activos por destino.
 - `/destinos/<slug>/lugares/<place_slug>/` — Página individual de lugar.
 - `/destinos/<slug>/lugares/<place_slug>/contacto/<click_type>/` — Redirección con tracking de contacto.
+- `/destinos/<slug>/lugares/<place_slug>/qr/` — QR PNG generado bajo demanda para la landing.
+- `/destinos/<slug>/lugares/<place_slug>/promocion/` — Kit promocional público marcado como `noindex`.
+- `/destinos/<slug>/lugares/<place_slug>/promocion/evento/` — Endpoint JSON para eventos promocionales básicos.
 - `/destinos/<slug>/mapa/` — Mapa público de lugares por destino.
 - `/destinos/<slug>/mapa/puntos/` — Endpoint JSON interno para puntos del mapa.
 - `/destinos/<slug>/eventos/` — Listado público de eventos por destino.
@@ -320,7 +379,7 @@ Esto permite que el administrador revise y complete la ficha antes de publicarla
 Suite principal del MVP:
 
 ```bash
-docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions --noinput
+docker compose exec web python manage.py test apps.core apps.destinations apps.places apps.events apps.routes apps.experiences apps.submissions apps.analytics --noinput
 ```
 
 Validaciones complementarias:
@@ -367,4 +426,4 @@ Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compat
 
 ## Estado actual
 
-Fase 22: preparación de staging y scripts de arranque.
+Fase 26: analítica de landings comerciales.

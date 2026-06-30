@@ -80,6 +80,15 @@ class Service(models.Model):
 
 
 class Place(models.Model):
+    class MainCtaType(models.TextChoices):
+        WHATSAPP = "whatsapp", "WhatsApp"
+        PHONE = "phone", "Llamar"
+        MAP = "map", "Como llegar"
+        WEBSITE = "website", "Sitio web"
+        INSTAGRAM = "instagram", "Instagram"
+        FACEBOOK = "facebook", "Facebook"
+        MENU = "menu", "Ver menu"
+
     destination = models.ForeignKey(
         Destination,
         on_delete=models.PROTECT,
@@ -119,6 +128,36 @@ class Place(models.Model):
     )
     location = models.PointField(srid=4326, blank=True, null=True)
     cover_image = models.ImageField(upload_to=place_image_upload_to, blank=True, null=True)
+    business_logo = models.ImageField(upload_to=place_image_upload_to, blank=True, null=True)
+    landing_headline = models.CharField(max_length=180, blank=True)
+    landing_subheadline = models.CharField(max_length=280, blank=True)
+    landing_intro = models.TextField(blank=True)
+    brand_primary_color = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[hex_color_validator],
+    )
+    brand_secondary_color = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[hex_color_validator],
+    )
+    brand_accent_color = models.CharField(
+        max_length=7,
+        blank=True,
+        validators=[hex_color_validator],
+    )
+    hero_image = models.ImageField(upload_to=place_image_upload_to, blank=True, null=True)
+    promo_text = models.CharField(max_length=240, blank=True)
+    main_cta_label = models.CharField(max_length=80, blank=True)
+    main_cta_type = models.CharField(
+        max_length=20,
+        choices=MainCtaType.choices,
+        blank=True,
+    )
+    menu_url = models.URLField(blank=True)
+    video_url = models.URLField(blank=True)
+    featured_message = models.TextField(blank=True)
     is_featured = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -200,6 +239,90 @@ class Place(models.Model):
         )
 
 
+class PlaceHighlight(models.Model):
+    place = models.ForeignKey(Place, on_delete=models.CASCADE, related_name="highlights")
+    title = models.CharField(max_length=140)
+    description = models.TextField(blank=True)
+    icon_name = models.CharField(max_length=80, blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "created_at"]
+        verbose_name = "Place highlight"
+        verbose_name_plural = "Place highlights"
+
+    def __str__(self):
+        return f"{self.title} — {self.place.name}"
+
+
+class PlaceExternalReviewSource(models.Model):
+    """
+    Centralizes external reputation links and aggregate metrics.
+
+    Do not use this model for unauthorized scraping or copying full external reviews.
+    Store only manual data, public profile links, or data obtained through official APIs
+    or permitted agreements.
+    """
+
+    class Platform(models.TextChoices):
+        GOOGLE = "google", "Google Maps"
+        BOOKING = "booking", "Booking.com"
+        TRIPADVISOR = "tripadvisor", "Tripadvisor"
+        FACEBOOK = "facebook", "Facebook"
+        INSTAGRAM = "instagram", "Instagram"
+        AIRBNB = "airbnb", "Airbnb"
+        EXPEDIA = "expedia", "Expedia"
+        WEBSITE = "website", "Sitio web"
+        OTHER = "other", "Otro"
+
+    place = models.ForeignKey(
+        Place,
+        on_delete=models.CASCADE,
+        related_name="external_review_sources",
+    )
+    platform = models.CharField(max_length=20, choices=Platform.choices)
+    external_place_id = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text="Optional ID for future official API integrations.",
+    )
+    profile_url = models.URLField()
+    rating = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        help_text="Optional aggregate rating. Do not assume a single scale across platforms.",
+    )
+    review_count = models.PositiveIntegerField(blank=True, null=True)
+    summary = models.TextField(
+        blank=True,
+        help_text=(
+            "Use a short manual/editorial summary. Do not copy full external reviews "
+            "without authorization."
+        ),
+    )
+    last_synced_at = models.DateTimeField(blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "platform"]
+        indexes = [
+            models.Index(fields=["place", "is_active", "order"]),
+        ]
+        verbose_name = "Place external review source"
+        verbose_name_plural = "Place external review sources"
+
+    def __str__(self):
+        return f"{self.get_platform_display()} — {self.place.name}"
+
+
 class PlaceImage(models.Model):
     place = models.ForeignKey(Place, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to=place_image_upload_to)
@@ -249,6 +372,47 @@ class PlaceContactClick(models.Model):
 
     def __str__(self):
         return f"{self.click_type} — {self.place.name} — {self.created_at}"
+
+    def save(self, *args, **kwargs):
+        if self.place_id:
+            self.destination = self.place.destination
+        super().save(*args, **kwargs)
+
+
+class PlaceLandingEvent(models.Model):
+    class EventType(models.TextChoices):
+        LANDING_VIEW = "landing_view", "Vista de landing"
+        PROMOTION_KIT_VIEW = "promotion_kit_view", "Vista de kit promocional"
+        QR_VIEW = "qr_view", "Visualización de QR"
+        COPY_LINK = "copy_link", "Copia de enlace"
+        SHARE_WHATSAPP = "share_whatsapp", "Compartir por WhatsApp"
+        SHARE_FACEBOOK = "share_facebook", "Compartir por Facebook"
+        SHARE_TWITTER = "share_twitter", "Compartir por X/Twitter"
+
+    place = models.ForeignKey(Place, on_delete=models.CASCADE, related_name="landing_events")
+    destination = models.ForeignKey(
+        Destination,
+        on_delete=models.CASCADE,
+        related_name="place_landing_events",
+    )
+    event_type = models.CharField(max_length=32, choices=EventType.choices)
+    source_path = models.CharField(max_length=500, blank=True)
+    referrer = models.TextField(blank=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    user_agent = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["destination", "event_type", "created_at"]),
+            models.Index(fields=["place", "event_type", "created_at"]),
+        ]
+        verbose_name = "Place landing event"
+        verbose_name_plural = "Place landing events"
+
+    def __str__(self):
+        return f"{self.event_type} — {self.place.name} — {self.created_at}"
 
     def save(self, *args, **kwargs):
         if self.place_id:

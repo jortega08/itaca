@@ -7,7 +7,7 @@ from django.views.generic import TemplateView
 from apps.destinations.models import Destination
 from apps.events.models import Event
 from apps.experiences.models import Experience
-from apps.places.models import Place, PlaceContactClick
+from apps.places.models import Place, PlaceContactClick, PlaceLandingEvent
 from apps.routes.models import Route
 from apps.submissions.models import BusinessSubmission
 
@@ -21,6 +21,8 @@ class AnalyticsDashboardView(TemplateView):
         context["seo_title"] = "Analítica de Ítaca"
         context["seo_description"] = "Resumen administrativo del estado del portal Ítaca."
         context["summary_cards"] = _get_summary_cards()
+        context["landing_event_summary"] = _get_landing_event_summary()
+        context["top_landing_places"] = _get_top_landing_places()
         context["destination_metrics"] = _get_destination_metrics()
         context["click_type_metrics"] = _get_click_type_metrics()
         context["top_places"] = _get_top_places()
@@ -35,7 +37,7 @@ def _get_summary_cards():
             "value": Destination.objects.filter(is_active=True).count(),
         },
         {
-            "label": "Lugares activos",
+            "label": "Landings activas",
             "value": Place.objects.filter(is_active=True, destination__is_active=True).count(),
         },
         {
@@ -101,6 +103,127 @@ def _get_destination_metrics():
         contact_clicks_count=Count("place_contact_clicks", distinct=True),
         submissions_count=Count("business_submissions", distinct=True),
     ).order_by("name")
+
+
+def _get_landing_event_summary():
+    rows = (
+        PlaceLandingEvent.objects.values("event_type")
+        .annotate(total=Count("id"))
+        .order_by()
+    )
+    counts = {row["event_type"]: row["total"] for row in rows}
+
+    return [
+        {
+            "label": "Total de eventos de landing",
+            "value": PlaceLandingEvent.objects.count(),
+        },
+        {
+            "label": "Vistas de landing",
+            "value": counts.get(PlaceLandingEvent.EventType.LANDING_VIEW, 0),
+        },
+        {
+            "label": "Vistas de QR",
+            "value": counts.get(PlaceLandingEvent.EventType.QR_VIEW, 0),
+        },
+        {
+            "label": "Vistas de kit promocional",
+            "value": counts.get(PlaceLandingEvent.EventType.PROMOTION_KIT_VIEW, 0),
+        },
+        {
+            "label": "Copias de enlace",
+            "value": counts.get(PlaceLandingEvent.EventType.COPY_LINK, 0),
+        },
+        {
+            "label": "Compartidos por WhatsApp",
+            "value": counts.get(PlaceLandingEvent.EventType.SHARE_WHATSAPP, 0),
+        },
+        {
+            "label": "Compartidos por Facebook",
+            "value": counts.get(PlaceLandingEvent.EventType.SHARE_FACEBOOK, 0),
+        },
+        {
+            "label": "Compartidos por X/Twitter",
+            "value": counts.get(PlaceLandingEvent.EventType.SHARE_TWITTER, 0),
+        },
+    ]
+
+
+def _get_top_landing_places():
+    places = (
+        Place.objects.filter(is_active=True, destination__is_active=True)
+        .select_related("destination", "category")
+        .annotate(
+            landing_event_count=Count("landing_events", distinct=True),
+            landing_views=Count(
+                "landing_events",
+                filter=Q(
+                    landing_events__event_type=PlaceLandingEvent.EventType.LANDING_VIEW,
+                ),
+                distinct=True,
+            ),
+            qr_views=Count(
+                "landing_events",
+                filter=Q(landing_events__event_type=PlaceLandingEvent.EventType.QR_VIEW),
+                distinct=True,
+            ),
+            promotion_kit_views=Count(
+                "landing_events",
+                filter=Q(
+                    landing_events__event_type=PlaceLandingEvent.EventType.PROMOTION_KIT_VIEW,
+                ),
+                distinct=True,
+            ),
+            copy_links=Count(
+                "landing_events",
+                filter=Q(landing_events__event_type=PlaceLandingEvent.EventType.COPY_LINK),
+                distinct=True,
+            ),
+            share_whatsapp_events=Count(
+                "landing_events",
+                filter=Q(
+                    landing_events__event_type=PlaceLandingEvent.EventType.SHARE_WHATSAPP,
+                ),
+                distinct=True,
+            ),
+            share_facebook_events=Count(
+                "landing_events",
+                filter=Q(
+                    landing_events__event_type=PlaceLandingEvent.EventType.SHARE_FACEBOOK,
+                ),
+                distinct=True,
+            ),
+            share_twitter_events=Count(
+                "landing_events",
+                filter=Q(
+                    landing_events__event_type=PlaceLandingEvent.EventType.SHARE_TWITTER,
+                ),
+                distinct=True,
+            ),
+            contact_clicks_total=Count("contact_clicks", distinct=True),
+        )
+        .filter(landing_event_count__gt=0)
+        .order_by("-landing_views", "-landing_event_count", "name")[:10]
+    )
+
+    return [
+        {
+            "place": place,
+            "public_url": place.get_absolute_url(),
+            "admin_url": reverse("admin:places_place_change", args=[place.pk]),
+            "landing_views": place.landing_views,
+            "qr_views": place.qr_views,
+            "promotion_kit_views": place.promotion_kit_views,
+            "copy_links": place.copy_links,
+            "shared_total": (
+                place.share_whatsapp_events
+                + place.share_facebook_events
+                + place.share_twitter_events
+            ),
+            "contact_clicks_total": place.contact_clicks_total,
+        }
+        for place in places
+    ]
 
 
 def _get_click_type_metrics():

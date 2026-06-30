@@ -10,6 +10,9 @@
   {% firstof seo_type "website" as resolved_seo_type %}
   <title>{{ resolved_seo_title }}</title>
   <meta name="description" content="{{ resolved_seo_description }}">
+  {% if seo_robots %}
+    <meta name="robots" content="{{ seo_robots }}">
+  {% endif %}
   <link rel="canonical" href="{{ resolved_seo_canonical_url }}">
   <meta property="og:title" content="{{ resolved_seo_title }}">
   <meta property="og:description" content="{{ resolved_seo_description }}">
