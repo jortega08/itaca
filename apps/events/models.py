@@ -56,6 +56,11 @@ class Event(models.Model):
         VERIFIED = "verified", "Información verificada"
         NEEDS_REVIEW = "needs_review", "Requiere revisión"
 
+    class ProgramStatus(models.TextChoices):
+        UNKNOWN = "unknown", "Programación no disponible"
+        PARTIAL = "partial", "Programación parcial"
+        COMPLETE = "complete", "Programación completa"
+
     destination = models.ForeignKey(
         Destination,
         on_delete=models.PROTECT,
@@ -117,6 +122,11 @@ class Event(models.Model):
         max_length=20,
         choices=VerificationStatus.choices,
         default=VerificationStatus.DRAFT,
+    )
+    program_status = models.CharField(
+        max_length=20,
+        choices=ProgramStatus.choices,
+        default=ProgramStatus.UNKNOWN,
     )
     is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -245,6 +255,58 @@ class Event(models.Model):
         return ""
 
 
+class EventSource(models.Model):
+    class SourceType(models.TextChoices):
+        GOVERNMENT = "government", "Entidad pública"
+        ORGANIZER = "organizer", "Organizador oficial"
+        INSTITUTION = "institution", "Institución cultural"
+        MEDIA = "media", "Medio de comunicación"
+        TOURISM_PORTAL = "tourism_portal", "Portal turístico"
+        SOCIAL_OFFICIAL = "social_official", "Red social oficial"
+        OTHER = "other", "Otra fuente"
+
+    class Scope(models.TextChoices):
+        GENERAL = "general", "Información general"
+        SCHEDULE = "schedule", "Programación"
+        ARTISTS = "artists", "Artistas"
+        MOBILITY = "mobility", "Movilidad"
+        SECURITY = "security", "Seguridad"
+        TICKETS = "tickets", "Entradas"
+        PRACTICAL = "practical", "Información práctica"
+        ROUTE = "route", "Ruta"
+        OTHER = "other", "Otro alcance"
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="sources")
+    title = models.CharField(max_length=220)
+    publisher = models.CharField(max_length=180)
+    url = models.URLField(max_length=500)
+    source_type = models.CharField(
+        max_length=24, choices=SourceType.choices, default=SourceType.OTHER
+    )
+    scope = models.CharField(max_length=20, choices=Scope.choices, default=Scope.GENERAL)
+    is_official = models.BooleanField(default=False)
+    is_primary = models.BooleanField(default=False)
+    published_at = models.DateTimeField(blank=True, null=True)
+    checked_at = models.DateTimeField(blank=True, null=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-is_primary", "-is_official", "publisher", "title"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "url"], name="unique_event_source_url"
+            )
+        ]
+        indexes = [models.Index(fields=["event", "is_official", "is_primary"])]
+        verbose_name = "Fuente del evento"
+        verbose_name_plural = "Fuentes del evento"
+
+    def __str__(self):
+        return f"{self.publisher} — {self.event.title}"
+
+
 class EventDay(models.Model):
     event = models.ForeignKey(
         Event,
@@ -297,11 +359,26 @@ class EventProgramItem(models.Model):
         on_delete=models.CASCADE,
         related_name="program_items",
     )
+    slug = models.SlugField(max_length=200, blank=True)
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     start_time = models.TimeField(blank=True, null=True)
     end_time = models.TimeField(blank=True, null=True)
     venue_name = models.CharField(max_length=180, blank=True)
+    start_point = models.CharField(max_length=220, blank=True)
+    end_point = models.CharField(max_length=220, blank=True)
+    route_summary = models.TextField(blank=True)
+    route_notes = models.TextField(blank=True)
+    has_detail_page = models.BooleanField(default=False)
+    route_geometry = models.LineStringField(srid=4326, blank=True, null=True)
+    start_location = models.PointField(srid=4326, blank=True, null=True)
+    end_location = models.PointField(srid=4326, blank=True, null=True)
+    route_distance_km = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        blank=True,
+        null=True,
+    )
     address = models.CharField(max_length=240, blank=True)
     location = models.PointField(srid=4326, blank=True, null=True)
     place = models.ForeignKey(
@@ -329,11 +406,35 @@ class EventProgramItem(models.Model):
         indexes = [
             models.Index(fields=["event_day", "is_active", "start_time", "order"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event_day", "slug"],
+                condition=~Q(slug=""),
+                name="unique_program_item_slug_per_day",
+            )
+        ]
         verbose_name = "Event program item"
         verbose_name_plural = "Event program items"
 
     def __str__(self):
         return f"{self.title} — {self.event_day}"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = self._generate_unique_slug()
+        super().save(*args, **kwargs)
+
+    def _generate_unique_slug(self):
+        base_slug = slugify(self.title) or "actividad"
+        slug = base_slug
+        suffix = 2
+        queryset = type(self).objects.filter(event_day_id=self.event_day_id)
+        if self.pk:
+            queryset = queryset.exclude(pk=self.pk)
+        while queryset.filter(slug=slug).exists():
+            slug = f"{base_slug}-{suffix}"
+            suffix += 1
+        return slug
 
     def clean(self):
         super().clean()
@@ -345,6 +446,24 @@ class EventProgramItem(models.Model):
 
     def get_venue_display(self):
         return self.place.name if self.place_id else self.venue_name
+
+    def get_route_distance_display(self):
+        if self.route_distance_km is None:
+            return ""
+        return format(self.route_distance_km.normalize(), "f").replace(".", ",")
+
+    def get_absolute_url(self):
+        event = self.event_day.event
+        if self.has_detail_page and self.slug:
+            return reverse(
+                "events:event_program_item_detail",
+                kwargs={
+                    "destination_slug": event.destination.slug,
+                    "event_slug": event.slug,
+                    "activity_slug": self.slug,
+                },
+            )
+        return event.get_absolute_url()
 
     def get_google_maps_url(self):
         if self.external_map_url:
@@ -368,3 +487,48 @@ class EventProgramItem(models.Model):
             )
             return f"https://www.google.com/maps/search/?api=1&query={quote_plus(query)}"
         return ""
+
+
+class EventProgramPoint(models.Model):
+    class PointType(models.TextChoices):
+        START = "start", "Salida"
+        FINISH = "finish", "Llegada"
+        WATER = "water", "Hidratación / Bebedero"
+        HEALTH = "health", "Punto de salud"
+        SECURITY = "security", "Seguridad"
+        PARKING = "parking", "Parqueadero"
+        BATHROOM = "bathroom", "Baños"
+        STAGE = "stage", "Tarima"
+        FOOD = "food", "Zona gastronómica"
+        MEETING = "meeting", "Punto de encuentro"
+        INFORMATION = "information", "Información"
+        OTHER = "other", "Otro"
+
+    program_item = models.ForeignKey(
+        EventProgramItem,
+        on_delete=models.CASCADE,
+        related_name="route_points",
+    )
+    name = models.CharField(max_length=180)
+    point_type = models.CharField(
+        max_length=20,
+        choices=PointType.choices,
+        default=PointType.OTHER,
+    )
+    description = models.TextField(blank=True)
+    location = models.PointField(srid=4326)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "name"]
+        indexes = [
+            models.Index(fields=["program_item", "is_active", "order"]),
+        ]
+        verbose_name = "Punto del recorrido"
+        verbose_name_plural = "Puntos del recorrido"
+
+    def __str__(self):
+        return f"{self.name} — {self.program_item.title}"

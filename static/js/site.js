@@ -36,7 +36,44 @@ document.addEventListener("DOMContentLoaded", function () {
       trackPromotionEvent(element);
     });
   });
+
+  initEventReveals();
 });
+
+function initEventReveals() {
+  var revealElements = document.querySelectorAll("[data-reveal]");
+  if (!revealElements.length || !("IntersectionObserver" in window)) {
+    return;
+  }
+
+  var reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  if (reducedMotion) {
+    return;
+  }
+
+  revealElements.forEach(function (element) {
+    element.classList.add("reveal-pending");
+  });
+
+  var observer = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+  );
+
+  revealElements.forEach(function (element) {
+    observer.observe(element);
+  });
+}
 
 function getCopyText(button) {
   if (button.dataset.copyUrl) {

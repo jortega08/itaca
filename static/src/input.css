@@ -167,6 +167,18 @@
     display: none;
   }
 
+  .event-anchor {
+    @apply inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:border-water hover:bg-water hover:text-white;
+  }
+
+  .event-day-tab {
+    @apply inline-flex min-h-16 min-w-24 flex-col items-center justify-center rounded-md border border-water/15 bg-white px-5 py-3 text-sm font-bold text-water transition hover:-translate-y-0.5 hover:border-earth hover:text-earth;
+  }
+
+  .event-day-tab-active {
+    @apply border-water bg-water text-white ring-2 ring-sun;
+  }
+
   .btn-primary {
     @apply inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-bold text-white transition hover:bg-water focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 focus:ring-offset-warm-white;
   }
@@ -209,6 +221,44 @@
   nav[aria-label="Miga de pan"] a {
     @apply font-semibold transition hover:text-earth;
   }
+
+  .route-description {
+    @apply border-l-4 border-earth bg-white px-6 py-6 sm:px-8;
+  }
+
+  .route-map-marker-wrap {
+    background: transparent;
+    border: 0;
+  }
+
+  .route-map-marker {
+    @apply flex size-[38px] items-center justify-center rounded-full border-[3px] border-white bg-water text-sm font-bold text-white;
+    box-shadow: 0 4px 14px rgba(13, 35, 64, 0.28);
+  }
+
+  .route-map-marker-start {
+    @apply bg-forest;
+  }
+
+  .route-map-marker-finish {
+    @apply bg-earth;
+  }
+
+  .route-map-popup {
+    @apply min-w-40 py-1 font-body text-ink;
+  }
+
+  .route-map-popup-type {
+    @apply text-[0.68rem] font-bold uppercase tracking-[0.12em] text-earth;
+  }
+
+  .route-map-popup-title {
+    @apply mt-1 text-base font-bold leading-5 text-water;
+  }
+
+  .route-map-popup-description {
+    @apply mt-2 text-sm leading-5 text-ink/65;
+  }
 }
 
 @layer utilities {
@@ -248,11 +298,28 @@
     transform-origin: center;
   }
 
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 520ms ease, transform 520ms ease;
+  }
+
+  [data-reveal].reveal-pending.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-fade-up,
     .animate-fade-up-delay,
     .hero-breathe {
       animation: none;
+    }
+
+    [data-reveal].reveal-pending {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 }

@@ -1,5 +1,92 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-08-12 — Fase 31 — Micro-landings de actividades y mapas interactivos de recorridos
+
+### Modelos y administración
+
+- `EventProgramItem` incorpora `has_detail_page`, `route_geometry`, `start_location`, `end_location`, `route_distance_km` y `route_notes` sin alterar los campos editoriales de texto.
+- Se crea `EventProgramPoint` con doce tipos de punto, geometría `Point`, orden y publicación independiente.
+- Django Admin agrupa landing pública, recorrido y geometría, reutiliza widgets GIS y administra puntos inline o desde su listado propio.
+- La migración `events.0005` crea los campos espaciales y el modelo de puntos en SRID 4326.
+
+### Micro-landings, GeoJSON y mapa
+
+- La URL territorial de actividad valida destino, evento, día, actividad, slug y estados activos antes de responder.
+- La nueva plantilla ofrece breadcrumb, hero compacto, datos prácticos, salida, llegada, distancia, notas, recorrido textual y navegación de regreso.
+- El endpoint `recorrido.geojson` entrega únicamente `FeatureCollection` público con línea, extremos y puntos activos; incluye `X-Robots-Tag: noindex`.
+- `event-route-map.js` renderiza GeoJSON con Leaflet/OpenStreetMap, ajusta bounds, diferencia salida/llegada/puntos mediante texto y forma, escapa popups y conserva fallback ante errores.
+- El sitemap incluye micro-landings navegables y excluye GeoJSON.
+
+### Festival Nacional de Colonias
+
+- Cabalgata Femenina, Desfile Institucional de Trajes Típicos y de Comerciantes, Desfile de Carrozas, Gran Cabalgata General y Cabalgata de Caballos Inflables y Botargas activan micro-landing.
+- Cabalgata Femenina conserva la distancia confirmada de 6,2 km, el recorrido textual completo y la nota de bebederos sin ubicaciones inferidas.
+- Todas las geometrías y puntos de Colonias permanecen nulos o vacíos: no se geocodificaron calles ni se dibujaron líneas desde material gráfico.
+
+### Importación, tests y documentación
+
+- El importador acepta GeoJSON estándar, valida WGS84, rechaza tipos y coordenadas inválidas y sincroniza puntos idempotentemente.
+- Se agregan pruebas de modelos GIS, acceso público, SEO, CTA, GeoJSON, puntos activos, sitemap, validación editorial e idempotencia de Colonias.
+- Se crea `docs/EVENT_ROUTES.md` y se actualizan README, decisiones técnicas y guía editorial.
+- Revisión visual registrada para Desfile de Carrozas y Cabalgata Femenina en 1440×900 y 390×844; el mapa se valida por fixture/test ficticio, nunca con contenido real de Colonias.
+
+### Pendiente geográfico
+
+- Las cinco actividades de Colonias seguirán mostrando fallback textual hasta recibir geometrías GIS verificadas y, cuando aplique, ubicaciones exactas de puntos públicos.
+
+## 2026-08-12 — Optimización premium de la landing de Colonias
+
+### Contenido y experiencia
+
+- La card de Colonias incorpora el póster oficial completo con un fondo derivado de la misma pieza para respetar su proporción vertical sin recortes agresivos.
+- El hero de la landing usa una fotografía panorámica de Villanueva, Casanare, con texto alternativo contextual y prioridad de carga.
+- El 36.º Festival Nacional de Colonias pasa de una agenda mínima a cuatro días y quince bloques estructurados a partir de la programación proporcionada.
+- La landing incorpora navegación interna, selector diario server-rendered y prioridad automática para la fecha actual.
+- El bloque `Hoy` clasifica dinámicamente actividades en ahora, en unas horas, más tarde, sin hora exacta y finalizadas, incluido soporte para noches que terminan al día siguiente.
+- Siete módulos destacados cubren cabalgatas, desfiles, apertura oficial y las noches de Silvestre Dangond y Eddy Herrera.
+- Cinco recorridos muestran fecha, hora, salida, llegada y resumen textual sin inventar geometrías ni mapas.
+- El cartel fuerte se organiza por viernes, sábado y domingo; información práctica y fuentes ganan jerarquía editorial.
+
+### Arquitectura
+
+- Los lotes editoriales admiten `images.cover` e `images.hero`; el importador valida rutas locales, limita formatos y sincroniza archivos idempotentes mediante hash de contenido.
+- `EventProgramItem` agrega `slug`, `start_point`, `end_point` y `route_summary`, con slug único por día.
+- El importador prioriza el slug editorial de la actividad y mantiene el fallback por día, hora, título y escenario.
+- La experiencia permanece server-rendered; no incorpora asistencia, heatmap, geolocalización, clima, cuentas ni agenda personal.
+
+### Calidad
+
+- Se agregaron pruebas para cuatro días, selector, contexto Hoy/Ahora/Después, destacados, recorridos, nota de carrozas, campos opcionales, selección diferenciada de póster/hero e idempotencia.
+- La programación queda `complete` y la verificación permanece `needs_review` hasta contar con una URL primaria oficial directa.
+
+## 2026-08-12 — Fase 30 — Operación editorial y primera carga de eventos reales
+
+### Cambios realizados
+
+- Se agregó `EventSource` para registrar varias fuentes con tipo, alcance, carácter oficial y fechas separadas de publicación y revisión.
+- `Event.program_status` distingue programación desconocida, parcial y completa; la superlanding avisa cuando la agenda está en actualización.
+- Se creó un importador JSON con validación previa, `--dry-run`, actualizaciones parciales, reemplazo explícito de agenda e idempotencia.
+- Se incorporó una auditoría read-only de fuentes, verificación, programación y frescura editorial.
+- La administración permite revisar fuentes inline y filtrar programación, verificación y ausencia de fuente oficial.
+- Las fuentes múltiples aparecen en la superlanding como oficiales o informativas, con su propia fecha de revisión.
+
+### Primera carga editorial
+
+- 36.º Festival Nacional de Colonias: `needs_review`, programación parcial y dos horarios respaldados por publicaciones específicas.
+- Fiesta del Maíz 2026: información general verificada y cartel sin horarios inventados.
+- 35.º Festival Nacional del Pasillo Colombiano: información general verificada y agenda parcial.
+- XV Festival Fortaleza Rock: información verificada, dos días y veinte actividades de la agenda oficial completa.
+
+### Archivos y migración
+
+- Se crearon `data/editorial/events/2026-08-colombia-fiestas.json`, `import_editorial_events.py`, `audit_event_content.py`, `docs/EDITORIAL_EVENTS.md`, pruebas editoriales y `events.0003`.
+- `seed_itaca_base` permanece sin eventos reales y no se descargaron imágenes ni se crearon lugares o negocios ficticios para los nuevos destinos.
+
+### Tests y advertencias
+
+- Se cubren modelos de fuente, validaciones, dry-run, reimportación, actualización no destructiva, reemplazo explícito, los cuatro eventos y clasificación automática en HOME.
+- Colonias sigue pendiente de una fuente oficial primaria directa; los datos sin horario confirmado permanecen fuera de la agenda.
+
 ## 2026-08-12 — Fase 29 — Home viva, descubrimiento inmediato y navegación territorial
 
 ### Cambios realizados

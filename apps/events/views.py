@@ -1,11 +1,14 @@
-from datetime import datetime
+import json
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
 from django.db.models import Case, IntegerField, Prefetch, Q, Value, When
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views import View
 
 from apps.core.seo import (
@@ -20,7 +23,7 @@ from apps.experiences.models import Experience
 from apps.places.models import Place
 from apps.routes.models import Route
 
-from .models import Event, EventDay, EventProgramItem
+from .models import Event, EventDay, EventProgramItem, EventProgramPoint, EventSource
 
 
 FOOD_CATEGORY_SLUGS = ("restaurantes", "cafeterias", "gastronomia", "comida")
@@ -148,9 +151,13 @@ class EventDetailView(View):
         public_days = EventDay.objects.filter(is_active=True).prefetch_related(
             Prefetch("program_items", queryset=public_items, to_attr="public_program_items")
         )
+        public_sources = EventSource.objects.order_by(
+            "-is_primary", "-is_official", "publisher", "title"
+        )
         event = get_object_or_404(
             Event.objects.select_related("destination").prefetch_related(
-                Prefetch("program_days", queryset=public_days, to_attr="public_program_days")
+                Prefetch("program_days", queryset=public_days, to_attr="public_program_days"),
+                Prefetch("sources", queryset=public_sources, to_attr="public_sources"),
             ),
             destination=destination,
             slug=event_slug,
@@ -202,10 +209,15 @@ class EventDetailView(View):
         image_url = _get_event_image_url(request, event, destination)
         schema = _build_event_schema(event, meta_description, canonical_url, image_url)
         share_text = f"{event.title} en {destination.name}: programación e información para tu viaje."
+        program_context = _build_program_context(
+            event,
+            selected_date=request.GET.get("dia", ""),
+        )
         context = {
             "destination": destination,
             "event": event,
             "program_days": event.public_program_days,
+            "event_sources": event.public_sources,
             "related_events": related_events,
             "food_places": food_places,
             "lodging_places": lodging_places,
@@ -222,6 +234,7 @@ class EventDetailView(View):
                 f"?text={quote(share_text, safe='')}&url={quote(canonical_url, safe='')}"
             ),
         }
+        context.update(program_context)
         context.update(
             build_seo_context(
                 request,
@@ -237,6 +250,252 @@ class EventDetailView(View):
             )
         )
         return render(request, self.template_name, context)
+
+
+class EventProgramItemDetailView(View):
+    template_name = "events/program_item_detail.html"
+
+    def get(self, request, destination_slug, event_slug, activity_slug):
+        item = _get_public_program_item(destination_slug, event_slug, activity_slug)
+        event = item.event_day.event
+        destination = event.destination
+        meta_description = truncate_description(
+            item.description
+            or item.route_summary
+            or f"Información de {item.title}, actividad de {event.title} en {destination.name}."
+        )
+        canonical_path = item.get_absolute_url()
+        canonical_url = absolute_url(request, canonical_path)
+        image_url = _get_event_image_url(request, event, destination)
+        title = f"{item.title} — {event.title} en {destination.name} | Ítaca"
+        context = {
+            "destination": destination,
+            "event": event,
+            "program_item": item,
+            "route_points": item.public_route_points,
+            "program_item_status": _get_program_item_status(item),
+            "route_geojson_url": reverse(
+                "events:event_program_item_geojson",
+                kwargs={
+                    "destination_slug": destination.slug,
+                    "event_slug": event.slug,
+                    "activity_slug": item.slug,
+                },
+            ),
+        }
+        context.update(
+            build_seo_context(
+                request,
+                title=title,
+                description=meta_description,
+                path=canonical_path,
+                image_url=image_url,
+                seo_type="article",
+                schema={
+                    "@context": "https://schema.org",
+                    "@type": "WebPage",
+                    "name": title,
+                    "description": meta_description,
+                    "url": canonical_url,
+                    "isPartOf": {
+                        "@type": "WebPage",
+                        "name": event.title,
+                        "url": absolute_url(request, event.get_absolute_url()),
+                    },
+                },
+            )
+        )
+        return render(request, self.template_name, context)
+
+
+class EventProgramItemGeoJSONView(View):
+    def get(self, request, destination_slug, event_slug, activity_slug):
+        item = _get_public_program_item(destination_slug, event_slug, activity_slug)
+        features = []
+
+        if item.route_geometry:
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": json.loads(item.route_geometry.geojson),
+                    "properties": {
+                        "feature_type": "route",
+                        "name": item.title,
+                    },
+                }
+            )
+        if item.start_location:
+            features.append(
+                _point_feature(
+                    item.start_location,
+                    point_type=EventProgramPoint.PointType.START,
+                    name=item.start_point or "Punto de salida",
+                )
+            )
+        if item.end_location:
+            features.append(
+                _point_feature(
+                    item.end_location,
+                    point_type=EventProgramPoint.PointType.FINISH,
+                    name=item.end_point or "Punto de llegada",
+                )
+            )
+        for point in item.public_route_points:
+            features.append(
+                _point_feature(
+                    point.location,
+                    point_type=point.point_type,
+                    name=point.name,
+                    description=point.description,
+                )
+            )
+
+        response = JsonResponse(
+            {"type": "FeatureCollection", "features": features},
+            content_type="application/geo+json",
+        )
+        response["X-Robots-Tag"] = "noindex"
+        return response
+
+
+def _get_public_program_item(destination_slug, event_slug, activity_slug):
+    public_points = EventProgramPoint.objects.filter(is_active=True).order_by(
+        "order", "name"
+    )
+    return get_object_or_404(
+        EventProgramItem.objects.select_related(
+            "event_day",
+            "event_day__event",
+            "event_day__event__destination",
+            "place",
+        ).prefetch_related(
+            Prefetch("route_points", queryset=public_points, to_attr="public_route_points")
+        ),
+        event_day__event__destination__slug=destination_slug,
+        event_day__event__destination__is_active=True,
+        event_day__event__slug=event_slug,
+        event_day__event__is_active=True,
+        event_day__is_active=True,
+        slug=activity_slug,
+        has_detail_page=True,
+        is_active=True,
+    )
+
+
+def _point_feature(location, *, point_type, name, description=""):
+    return {
+        "type": "Feature",
+        "geometry": json.loads(location.geojson),
+        "properties": {
+            "feature_type": "point",
+            "point_type": point_type,
+            "name": name,
+            "description": description,
+        },
+    }
+
+
+def _get_program_item_status(item, now=None):
+    today = timezone.localdate()
+    if item.event_day.date != today:
+        return ""
+    local_now = timezone.localtime(now) if now else timezone.localtime()
+    start_at, end_at = _get_program_item_window(item.event_day, item)
+    if start_at and end_at and start_at <= local_now < end_at:
+        return "now"
+    return "today"
+
+
+def _build_program_context(event, selected_date="", now=None):
+    program_days = list(event.public_program_days)
+    today = timezone.localdate()
+    local_now = timezone.localtime(now) if now else timezone.localtime()
+    today_day = next((day for day in program_days if day.date == today), None)
+
+    requested_date = parse_date(selected_date) if selected_date else None
+    selected_day = next(
+        (day for day in program_days if requested_date and day.date == requested_date),
+        None,
+    )
+    if selected_day is None and today_day is not None:
+        selected_day = today_day
+    if selected_day is None and program_days:
+        selected_day = next(
+            (day for day in program_days if day.date >= today),
+            program_days[-1],
+        )
+
+    sections = {
+        "now": [],
+        "soon": [],
+        "later": [],
+        "started": [],
+        "finished": [],
+        "unscheduled": [],
+    }
+    for day in program_days:
+        for item in day.public_program_items:
+            start_at, end_at = _get_program_item_window(day, item)
+            if day.date == today and start_at is None:
+                sections["unscheduled"].append(item)
+                continue
+            if start_at and end_at and start_at <= local_now < end_at:
+                sections["now"].append(item)
+                continue
+            if day.date != today or start_at is None:
+                continue
+            if start_at > local_now:
+                bucket = "soon" if start_at <= local_now + timedelta(hours=3) else "later"
+                sections[bucket].append(item)
+            elif end_at is None:
+                sections["started"].append(item)
+            else:
+                sections["finished"].append(item)
+
+    upcoming_today = sections["soon"] + sections["later"]
+    all_items = [
+        item
+        for day in program_days
+        for item in day.public_program_items
+    ]
+    return {
+        "today_date": today,
+        "today_program_day": today_day,
+        "today_sections": sections,
+        "show_today_section": bool(today_day or sections["now"]),
+        "next_program_item": upcoming_today[0] if upcoming_today else None,
+        "selected_program_day": selected_day,
+        "featured_program_items": [item for item in all_items if item.is_featured],
+        "route_program_items": [
+            item
+            for item in all_items
+            if item.route_summary or item.start_point or item.end_point
+        ],
+        "artist_nights": [
+            item
+            for item in all_items
+            if item.category == EventProgramItem.Category.NIGHTLIFE
+        ],
+    }
+
+
+def _get_program_item_window(day, item):
+    if not item.start_time:
+        return None, None
+    current_timezone = timezone.get_current_timezone()
+    start_at = timezone.make_aware(
+        datetime.combine(day.date, item.start_time),
+        current_timezone,
+    )
+    end_at = None
+    if item.end_time:
+        end_at = timezone.make_aware(
+            datetime.combine(day.date, item.end_time),
+            current_timezone,
+        )
+        if end_at <= start_at:
+            end_at += timedelta(days=1)
+    return start_at, end_at
 
 
 def _base_place_queryset(destination):

@@ -2,7 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from apps.destinations.models import Destination
-from apps.events.models import Event
+from apps.events.models import Event, EventProgramItem
 from apps.experiences.models import Experience
 from apps.places.models import Place
 from apps.routes.models import Route
@@ -94,6 +94,33 @@ class EventSitemap(Sitemap):
         return item.updated_at
 
 
+class EventProgramItemSitemap(Sitemap):
+    changefreq = "daily"
+    priority = 0.6
+
+    def items(self):
+        return (
+            EventProgramItem.objects.filter(
+                has_detail_page=True,
+                is_active=True,
+                event_day__is_active=True,
+                event_day__event__is_active=True,
+                event_day__event__destination__is_active=True,
+            )
+            .exclude(slug="")
+            .select_related("event_day__event__destination")
+            .order_by(
+                "event_day__event__destination__name",
+                "event_day__date",
+                "start_time",
+                "title",
+            )
+        )
+
+    def lastmod(self, item):
+        return item.updated_at
+
+
 class RouteSitemap(Sitemap):
     changefreq = "monthly"
     priority = 0.6
@@ -130,6 +157,7 @@ sitemaps = {
     "destination-sections": DestinationSectionSitemap,
     "places": PlaceSitemap,
     "events": EventSitemap,
+    "event-program-items": EventProgramItemSitemap,
     "routes": RouteSitemap,
     "experiences": ExperienceSitemap,
 }

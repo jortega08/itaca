@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "batch": "colombia-fiestas-agosto-2026",
+  "events": [
+    {
+      "destination": {
+        "slug": "villanueva-casanare",
+        "name": "Villanueva",
+        "department": "Casanare",
+        "region": "orinoquia"
+      },
+      "event": {
+        "slug": "festival-nacional-de-colonias-2026",
+        "title": "36.º Festival Nacional de Colonias",
+        "short_intro": "Cuatro días de desfiles, cabalgatas, folclor y grandes noches musicales que reúnen a las colonias de Villanueva.",
+        "short_description": "Guía viva con agenda diaria, recorridos, escenarios y cartel principal del festival.",
+        "description": "La edición 36 transforma Villanueva en un gran encuentro cultural del 13 al 16 de agosto de 2026. La agenda integra expresiones llaneras, Cultura Rodante, trajes típicos, carrozas, coleo, cabalgatas y noches musicales. Esta guía organiza la programación proporcionada para consultar qué ocurre cada día, los principales recorridos y los artistas del cartel. Los horarios individuales no publicados se mantienen sin hora exacta.",
+        "start_date": "2026-08-13",
+        "end_date": "2026-08-16",
+        "category": "cultura",
+        "location_name": "Villanueva",
+        "practical_info": "Fechas: 13 al 16 de agosto de 2026.\nEscenarios principales: Concha Acústica El Estero, Parque Principal, Tarima Alterna, Cámara de Comercio, Estadio Municipal La Libertad, Manga José Arturo Campos y Servicasinos.\nCultura Rodante visita varios puntos del municipio el viernes y el domingo.\nUna fuente periodística local informa restricciones al uso de espuma, harina y maicena durante desfiles y cabalgatas. Consulta las fuentes y comunicaciones del organizador antes de asistir; la programación puede tener ajustes de última hora.",
+        "recommended_for": "Viajeros interesados en cultura regional, música y tradiciones",
+        "source_name": "Conexión Medios",
+        "source_url": "https://territorioconexion.com/casanare/villanueva/el-festival-nacional-de-colonias-2026-ya-esta-en-marcha-corporacion-anuncia-restricciones-nuevos-espectaculos-y-una-programacion-amplia/",
+        "last_verified_at": "2026-08-12T09:00:00-05:00",
+        "verification_status": "needs_review",
+        "program_status": "complete",
+        "is_featured": true,
+        "is_active": true
+      },
+      "images": {
+        "cover": "../assets/events/2026/festival-nacional-de-colonias-poster-oficial.webp",
+        "hero": "../assets/events/2026/villanueva-casanare-paisaje.webp"
+      },
+      "sources": [
+        {
+          "title": "El Festival Nacional de Colonias 2026 ya está en marcha",
+          "publisher": "Conexión Medios",
+          "url": "https://territorioconexion.com/casanare/villanueva/el-festival-nacional-de-colonias-2026-ya-esta-en-marcha-corporacion-anuncia-restricciones-nuevos-espectaculos-y-una-programacion-amplia/",
+          "source_type": "media",
+          "scope": "general",
+          "is_official": false,
+          "is_primary": true,
+          "published_at": "2026-06-26T15:53:00-05:00",
+          "checked_at": "2026-08-12T09:00:00-05:00",
+          "notes": "Confirma fechas, edición, componentes generales, escenarios mencionados y restricciones informadas por la corporación."
+        },
+        {
+          "title": "Donattelo llega por primera vez al Festival Nacional de Colonias",
+          "publisher": "Conexión Medios",
+          "url": "https://territorioconexion.com/casanare/villanueva/donattelo-una-joven-banda-de-rock-de-villanueva-llega-por-primera-vez-al-festival-nacional-de-colonias/",
+          "source_type": "media",
+          "scope": "schedule",
+          "is_official": false,
+          "is_primary": false,
+          "checked_at": "2026-08-12T09:00:00-05:00"
+        },
+        {
+          "title": "Diversidad Folclórica debutará en el Festival Nacional de Colonias",
+          "publisher": "Conexión Medios",
+          "url": "https://territorioconexion.com/casanare/villanueva/diversidad-folclorica-debutara-en-el-festival-nacional-de-colonias-con-un-grupo-integrado-por-13-adolescentes-de-villanueva/",
+          "source_type": "media",
+          "scope": "schedule",
+          "is_official": false,
+          "is_primary": false,
+          "checked_at": "2026-08-12T09:00:00-05:00"
+        }
+      ],
+      "replace_program": true,
+      "days": [
+        {
+          "date": "2026-08-13",
+          "title": "Jueves 13 · Raíz llanera",
+          "description": "Apertura cultural y una de las cabalgatas centrales del festival.",
+          "order": 10,
+          "items": [
+            {
+              "slug": "gala-llanera",
+              "title": "Gala Llanera",
+              "venue_name": "Parque Principal · Tarima Alterna / Cámara de Comercio",
+              "description": "Folcloristas Llaneros de Villanueva\nGrupos folclóricos llaneros invitados\nKely Jiménez “Canelita”\nLeidy Lara “La Negra Pulmón de Oro”",
+              "category": "cultural",
+              "order": 10
+            },
+            {
+              "slug": "cabalgata-femenina",
+              "title": "Cabalgata Femenina",
+              "start_time": "13:00",
+              "description": "Actividad principal del jueves. La ruta oficial tiene una distancia aproximada de 6.2 km y dispone de bebederos para caballos.",
+              "route_summary": "Calle 7 hasta Bomberos → Transversal 8 → Carrera 10 → Calle 22 → Carrera 12 → Calle 13 → Carrera 13 → Calle 9 → Carrera 14 → Calle 7 hasta el estadio.",
+              "route_notes": "La pieza oficial muestra bebederos para caballos en diferentes puntos del recorrido; no se publican ubicaciones geográficas exactas porque no están confirmadas.",
+              "route_distance_km": 6.2,
+              "has_detail_page": true,
+              "route_geometry": null,
+              "start_location": null,
+              "end_location": null,
+              "points": [],
+              "category": "parade",
+              "is_featured": true,
+              "order": 20
+            }
+          ]
+        },
+        {
+          "date": "2026-08-14",
+          "title": "Viernes 14 · Trajes típicos y gran noche",
+          "description": "Cultura en las calles, desfile institucional y conciertos hasta la madrugada.",
+          "order": 20,
+          "items": [
+            {
+              "slug": "cultura-rodante-viernes",
+              "title": "Cultura Rodante",
+              "start_time": "09:00",
+              "end_time": "11:00",
+              "venue_name": "Cuatro puntos de presentación",
+              "description": "Esquina Fruticotel\nLicorera de Pedro Maracaibo\nCámara de Comercio\nTarima Alterna Parque Fundadores\n\nPatrocinador oficial: Cámara de Comercio de Casanare.",
+              "category": "cultural",
+              "order": 10
+            },
+            {
+              "slug": "desfile-trajes-tipicos-comerciantes",
+              "title": "Desfile Institucional de Trajes Típicos y de Comerciantes",
+              "start_time": "11:00",
+              "start_point": "Calle 16 con carrera 12",
+              "end_point": "Concha Acústica El Estero",
+              "route_summary": "Calle 16 con carrera 12 → carrera 12 hasta calle 13 → calle 13 hasta carrera 13 → carrera 13 hasta calle 7 → calle 7 hasta Concha Acústica El Estero.",
+              "has_detail_page": true,
+              "route_geometry": null,
+              "start_location": null,
+              "end_location": null,
+              "points": [],
+              "category": "parade",
+              "is_featured": true,
+              "order": 20
+            },
+            {
+              "slug": "tarima-principal-viernes",
+              "title": "Tarima Principal · Muestra cultural",
+              "start_time": "18:00",
+              "end_time": "21:00",
+              "venue_name": "Concha Acústica El Estero",
+              "description": "Grupo Palmarositos\nAgrupación de Danzas Ocho\nGrupo de Danzas Araguaney\nGrupo Chirimías de Norcasia\nEdgar Aponte\nAgrupación Vallenata",
+              "category": "cultural",
+              "order": 30
+            },
+            {
+              "slug": "noche-principal-viernes",
+              "title": "Noche principal del viernes",
+              "start_time": "21:00",
+              "end_time": "05:00",
+              "venue_name": "Concha Acústica El Estero",
+              "description": "Joseito Oviedo\nTitanes de la Carranga\nLuis Alberto Posada\nHomenaje a la Salsa Colombiana (ex vocalistas de Grupo Niche y Grupo Guayacán)\nCaña Brava Orquesta",
+              "category": "nightlife",
+              "order": 40
+            }
+          ]
+        },
+        {
+          "date": "2026-08-15",
+          "title": "Sábado 15 · Carrozas y apertura oficial",
+          "description": "El gran desfile de colonias abre una jornada que culmina con la apertura oficial y la noche de Silvestre Dangond.",
+          "order": 30,
+          "items": [
+            {
+              "slug": "desfile-carrozas",
+              "title": "Desfile de Carrozas",
+              "start_time": "12:30",
+              "start_point": "Carrera 12 con calle 16 esquina",
+              "end_point": "Concha Acústica El Estero",
+              "route_summary": "Carrera 12 → Calle 13 → Carrera 13 → Calle 7 → Concha Acústica El Estero.",
+              "route_notes": "Concentración y alistamiento desde el mediodía.",
+              "has_detail_page": true,
+              "route_geometry": null,
+              "start_location": null,
+              "end_location": null,
+              "points": [],
+              "description": "Colonias participantes: Tolima, Paisa, Valle, Cauca, Santander, Cundinamarca, Costeña y Boyacense.\n\nConcentración y alistamiento desde el mediodía.",
+              "category": "parade",
+              "is_featured": true,
+              "order": 10
+            },
+            {
+              "slug": "tarima-principal-sabado",
+              "title": "Tarima Principal · Muestra folclórica",
+              "start_time": "17:00",
+              "end_time": "20:00",
+              "venue_name": "Concha Acústica El Estero",
+              "description": "Grupo Diversidad Folclórica\nGrupo Danzas Área Rural\nAgrupación Artística Danzar Tuta\nGrupo de Danzas Ma-Kumbe\nGrupo Centro Cultural Casaní",
+              "category": "cultural",
+              "order": 20
+            },
+            {
+              "slug": "apertura-oficial-noche-silvestre",
+              "title": "Apertura oficial del festival + Noche de Silvestre Dangond",
+              "start_time": "20:00",
+              "end_time": "05:00",
+              "venue_name": "Concha Acústica El Estero",
+              "description": "Son Carranga\nDismar Contreras\nActos protocolarios y apertura del XXXVI Festival Nacional de Colonias 2026\nLuis Silva\nSilvestre Dangond\nGrupo Juárez",
+              "category": "nightlife",
+              "is_featured": true,
+              "order": 30
+            }
+          ]
+        },
+        {
+          "date": "2026-08-16",
+          "title": "Domingo 16 · Cabalgatas y cierre musical",
+          "description": "Cultura Rodante, coleo, cabalgatas y una noche de cierre encabezada por Eddy Herrera.",
+          "order": 40,
+          "items": [
+            {
+              "slug": "cultura-rodante-domingo",
+              "title": "Cultura Rodante",
+              "start_time": "09:00",
+              "end_time": "11:00",
+              "venue_name": "Seis puntos de presentación",
+              "description": "Esquina Metálicas Ariza – Nutrialimentos\nTarima Porfirio Roldán\nLicorera de Pedro Maracaibo\nPlaza de Mercado – ACOPLAM\nTienda Marlyn y Pipe “Donde Camacho”\nTarima Rodante F. Marina Rodríguez\n\nPatrocinador oficial: Cámara de Comercio de Casanare.",
+              "category": "cultural",
+              "order": 10
+            },
+            {
+              "slug": "coleo",
+              "title": "Coleo",
+              "start_time": "10:00",
+              "venue_name": "Manga José Arturo Campos",
+              "category": "sports",
+              "order": 20
+            },
+            {
+              "slug": "gran-cabalgata-general",
+              "title": "Gran Cabalgata General",
+              "start_time": "11:00",
+              "start_point": "Estadio Municipal La Libertad",
+              "route_summary": "Salida desde el Estadio Municipal La Libertad, acompañada por Pedro Rodríguez “El Orejano” y Jesús Hernández “El Potrillo”. El material consultado no especifica el punto final.",
+              "has_detail_page": true,
+              "route_geometry": null,
+              "start_location": null,
+              "end_location": null,
+              "points": [],
+              "description": "Acompañan Pedro Rodríguez “El Orejano” y Jesús Hernández “El Potrillo”.",
+              "category": "parade",
+              "is_featured": true,
+              "order": 30
+            },
+            {
+              "slug": "cabalgata-caballos-inflables-botargas",
+              "title": "Cabalgata de Caballos Inflables y Botargas",
+              "start_point": "Servicasinos",
+              "end_point": "Estadio Municipal La Libertad",
+              "route_summary": "Desde Servicasinos hasta el Estadio Municipal. La cabalgata va delante del desfile y espera allí la llegada de la cabalgata mixta para iniciar el recorrido.",
+              "description": "Punto de encuentro: Servicasinos. Va adelante de todo el desfile; los participantes esperan en el Estadio Municipal la llegada de la cabalgata mixta para iniciar el recorrido.",
+              "has_detail_page": true,
+              "route_geometry": null,
+              "start_location": null,
+              "end_location": null,
+              "points": [],
+              "category": "parade",
+              "is_featured": true,
+              "order": 40
+            },
+            {
+              "slug": "tarima-principal-domingo",
+              "title": "Tarima Principal · Muestra folclórica",
+              "start_time": "18:00",
+              "end_time": "20:30",
+              "venue_name": "Concha Acústica El Estero",
+              "description": "Fundación Triunfando Joropo\nGrupo Canto Llanero\nGrupo de Danza Folclórica Colombiana\nGrupo Infantil Linage\nGrupo Danzar Colombia – Chía, Cundinamarca\nCuadro Paisa Mamba\nGrupo Folclórico de Natagaima Banda Papayera",
+              "category": "cultural",
+              "order": 50
+            },
+            {
+              "slug": "noche-eddy-herrera",
+              "title": "Noche de Eddy Herrera",
+              "start_time": "21:00",
+              "end_time": "05:00",
+              "venue_name": "Concha Acústica El Estero",
+              "description": "Grupo Andino La Vuelta\nEyleen Díaz\nLos Gabanes Carrangueros\nCarlos Sarmiento\nWinem y Louis “Los Legendarios”\nLos Hermanos Ariza Show\nEddy Herrera",
+              "category": "nightlife",
+              "is_featured": true,
+              "order": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "destination": {
+        "slug": "sonson-antioquia",
+        "name": "Sonsón",
+        "department": "Antioquia",
+        "region": "andina"
+      },
+      "event": {
+        "slug": "fiesta-del-maiz-2026",
+        "title": "Fiesta del Maíz 2026",
+        "short_intro": "Tradición sonsoneña, música, desfiles y actividades culturales para toda la familia.",
+        "description": "La Alcaldía de Sonsón confirma conciertos, desfiles tradicionales, muestras culturales, trova, danza y actividades familiares. El cartel general anunciado incluye a Jhonny Rivera, Luis Alfonso, Yelsid, Fernando González, Caballeros de la Cantina, Rafael Santos, Adolescentes, El Tropicombo, Corraleros y Los Diablitos. No se asignan días ni horarios individuales porque la fuente consultada no los especifica.",
+        "start_date": "2026-08-13",
+        "end_date": "2026-08-17",
+        "category": "cultura",
+        "location_name": "Sonsón",
+        "recommended_for": "Familias y viajeros interesados en tradición, música y cultura",
+        "source_name": "Alcaldía de Sonsón",
+        "source_url": "https://sonson-antioquia.gov.co/NuestraAlcaldia/Saladeprensa/Paginas/fiesta-del-maiz-2026-en-sonson-programacion-artistas-y-tradicion-en-una-de-las-mejores-celebraciones-de-antioquia.aspx",
+        "last_verified_at": "2026-08-12T09:00:00-05:00",
+        "verification_status": "verified",
+        "program_status": "partial",
+        "is_featured": true,
+        "is_active": true
+      },
+      "sources": [
+        {
+          "title": "Fiesta del Maíz 2026 en Sonsón: programación, artistas y tradición",
+          "publisher": "Alcaldía de Sonsón",
+          "url": "https://sonson-antioquia.gov.co/NuestraAlcaldia/Saladeprensa/Paginas/fiesta-del-maiz-2026-en-sonson-programacion-artistas-y-tradicion-en-una-de-las-mejores-celebraciones-de-antioquia.aspx",
+          "source_type": "government",
+          "scope": "general",
+          "is_official": true,
+          "is_primary": true,
+          "published_at": "2026-07-31T00:00:00-05:00",
+          "checked_at": "2026-08-12T09:00:00-05:00"
+        }
+      ],
+      "days": []
+    },
+    {
+      "destination": {
+        "slug": "aguadas-caldas",
+        "name": "Aguadas",
+        "department": "Caldas",
+        "region": "andina"
+      },
+      "event": {
+        "slug": "festival-nacional-del-pasillo-colombiano-2026",
+        "title": "35.º Festival Nacional del Pasillo Colombiano",
+        "short_intro": "Música andina, danza y encuentro cultural en Aguadas.",
+        "description": "La edición 35, homenaje a los Hermanos Hernández, reúne concursos, conciertos, espacios académicos, el Festival en la Plaza y el tradicional desfile folclórico. La agenda se mantiene como parcial porque esta carga no asigna horarios individuales.",
+        "start_date": "2026-08-14",
+        "end_date": "2026-08-16",
+        "category": "musica",
+        "location_name": "Aguadas",
+        "recommended_for": "Amantes de la música andina colombiana y la cultura",
+        "source_name": "Gobernación de Caldas",
+        "source_url": "https://caldas.gov.co/noticias-gobernacion/141-cultura/16549-el-festival-nacional-del-pasillo-colombiano-vivira-su-edicion-35-estara-cargada-de-musicas-danzas-cultura-y-espacios-academicos",
+        "last_verified_at": "2026-08-12T09:00:00-05:00",
+        "verification_status": "verified",
+        "program_status": "partial",
+        "is_featured": true,
+        "is_active": true
+      },
+      "sources": [
+        {
+          "title": "El Festival Nacional del Pasillo Colombiano vivirá su edición 35",
+          "publisher": "Gobernación de Caldas",
+          "url": "https://caldas.gov.co/noticias-gobernacion/141-cultura/16549-el-festival-nacional-del-pasillo-colombiano-vivira-su-edicion-35-estara-cargada-de-musicas-danzas-cultura-y-espacios-academicos",
+          "source_type": "government",
+          "scope": "general",
+          "is_official": true,
+          "is_primary": true,
+          "published_at": "2026-06-11T00:00:00-05:00",
+          "checked_at": "2026-08-12T09:00:00-05:00"
+        }
+      ],
+      "days": []
+    },
+    {
+      "destination": {
+        "slug": "cajica-cundinamarca",
+        "name": "Cajicá",
+        "department": "Cundinamarca",
+        "region": "andina"
+      },
+      "event": {
+        "slug": "festival-fortaleza-rock-2026",
+        "title": "XV Festival Fortaleza Rock",
+        "short_intro": "Dos jornadas de rock con programación horaria oficial y acceso mediante aporte reciclable.",
+        "description": "Fortaleza Rock celebra 15 años con bandas de Cajicá, Cundinamarca y artistas invitados. La agenda estructurada reproduce los horarios publicados por el Instituto Municipal de Cultura y Turismo de Cajicá.",
+        "start_date": "2026-08-15",
+        "end_date": "2026-08-16",
+        "category": "musica",
+        "location_name": "Cajicá",
+        "practical_info": "El ingreso general se obtiene aportando 10 unidades de material reciclable limpio y seco. La fuente oficial acepta latas de aluminio, cartón, cuadernos usados y tetrapack, y excluye vidrio, cubetas de huevos, residuos orgánicos y material húmedo o contaminado. Consulta el enlace oficial antes de salir para verificar condiciones actualizadas.",
+        "recommended_for": "Público de rock y cultura musical",
+        "source_name": "Instituto Municipal de Cultura y Turismo de Cajicá",
+        "source_url": "https://www.culturacajica.gov.co/fortaleza-rock-2/",
+        "website_url": "https://www.culturacajica.gov.co/fortaleza-rock-2/",
+        "last_verified_at": "2026-08-12T09:00:00-05:00",
+        "verification_status": "verified",
+        "program_status": "complete",
+        "is_featured": true,
+        "is_active": true
+      },
+      "sources": [
+        {
+          "title": "XV Festival Fortaleza Rock 2026",
+          "publisher": "Instituto Municipal de Cultura y Turismo de Cajicá",
+          "url": "https://www.culturacajica.gov.co/fortaleza-rock-2/",
+          "source_type": "institution",
+          "scope": "general",
+          "is_official": true,
+          "is_primary": true,
+          "checked_at": "2026-08-12T09:00:00-05:00",
+          "notes": "Confirma fechas, programación horaria y condiciones del eco-ticket."
+        }
+      ],
+      "replace_program": true,
+      "days": [
+        {
+          "date": "2026-08-15",
+          "title": "Sábado 15",
+          "items": [
+            {"title": "Apertura de puertas", "start_time": "13:00", "category": "other", "order": 10},
+            {"title": "Perfect Mayhem", "start_time": "14:00", "performer": "Perfect Mayhem", "category": "music", "order": 20},
+            {"title": "Religi-Off", "start_time": "14:50", "performer": "Religi-Off", "category": "music", "order": 30},
+            {"title": "Kull Trigger", "start_time": "15:50", "performer": "Kull Trigger", "category": "music", "order": 40},
+            {"title": "La Contraяia", "start_time": "17:00", "performer": "La Contraяia", "category": "music", "order": 50},
+            {"title": "Salvaguardia", "start_time": "17:50", "performer": "Salvaguardia", "category": "music", "order": 60},
+            {"title": "Estratagema", "start_time": "18:40", "performer": "Estratagema", "category": "music", "order": 70},
+            {"title": "Munnopsis", "start_time": "19:30", "performer": "Munnopsis", "category": "music", "order": 80},
+            {"title": "Corazón Derecho", "start_time": "20:20", "performer": "Corazón Derecho", "category": "music", "order": 90},
+            {"title": "La Mosca", "start_time": "21:30", "performer": "La Mosca", "category": "music", "is_featured": true, "order": 100}
+          ]
+        },
+        {
+          "date": "2026-08-16",
+          "title": "Domingo 16",
+          "items": [
+            {"title": "Apertura de puertas", "start_time": "13:00", "category": "other", "order": 10},
+            {"title": "Coro Rock SCYT Soacha", "start_time": "14:00", "performer": "Coro Rock SCYT Soacha", "category": "music", "order": 20},
+            {"title": "Citadélica", "start_time": "14:40", "performer": "Citadélica", "category": "music", "order": 30},
+            {"title": "Black Rocket", "start_time": "15:40", "performer": "Black Rocket", "category": "music", "order": 40},
+            {"title": "SyracusÆ", "start_time": "16:50", "performer": "SyracusÆ", "category": "music", "order": 50},
+            {"title": "Cygnus", "start_time": "17:40", "performer": "Cygnus", "category": "music", "order": 60},
+            {"title": "Fula", "start_time": "18:30", "performer": "Fula", "category": "music", "order": 70},
+            {"title": "Gravedorer", "start_time": "19:20", "performer": "Gravedorer", "category": "music", "order": 80},
+            {"title": "Selekta Family", "start_time": "20:10", "performer": "Selekta Family", "category": "music", "order": 90},
+            {"title": "1280 Almas", "start_time": "21:30", "performer": "1280 Almas", "category": "music", "is_featured": true, "order": 100}
+          ]
+        }
+      ]
+    }
+  ]
+}

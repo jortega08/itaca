@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+  {% if program_item.route_geometry %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="overflow-hidden" style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
+  <nav aria-label="Miga de pan">
+    <ol>
+      <li><a href="{% url 'core:home' %}">Ítaca</a></li><li aria-hidden="true">/</li>
+      <li><a href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li><li aria-hidden="true">/</li>
+      <li><a href="{{ event.get_absolute_url }}">{{ event.title }}</a></li><li aria-hidden="true">/</li>
+      <li class="font-bold text-forest" aria-current="page">{{ program_item.title }}</li>
+    </ol>
+  </nav>
+
+  <section class="relative isolate min-h-[30rem] overflow-hidden bg-water text-white" aria-labelledby="activity-title">
+    <div class="absolute inset-0">
+      {% if event.hero_image %}
+        <img src="{{ event.hero_image.url }}" alt="" class="hero-breathe size-full object-cover" aria-hidden="true">
+      {% elif event.cover_image %}
+        <img src="{{ event.cover_image.url }}" alt="" class="hero-breathe size-full object-cover" aria-hidden="true">
+      {% elif destination.hero_image %}
+        <img src="{{ destination.hero_image.url }}" alt="" class="hero-breathe size-full object-cover" aria-hidden="true">
+      {% else %}
+        <img src="{% static 'images/hero-llanos-villanueva.png' %}" alt="" class="hero-breathe size-full object-cover" aria-hidden="true">
+      {% endif %}
+      <div class="absolute inset-0 bg-gradient-to-r from-water via-water/90 to-water/35"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-water/95 via-transparent to-water/30"></div>
+    </div>
+    <div class="itaca-container relative flex min-h-[30rem] items-end py-12 sm:py-14">
+      <div class="animate-fade-up max-w-4xl">
+        <div class="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-[0.13em]">
+          <span class="rounded-full border border-white/25 bg-white/10 px-4 py-2">{{ program_item.get_category_display }}</span>
+          {% if program_item_status == "now" %}<span class="rounded-full bg-sun px-4 py-2 text-water">Ahora</span>{% elif program_item_status == "today" %}<span class="rounded-full bg-sun px-4 py-2 text-water">Hoy</span>{% endif %}
+        </div>
+        <p class="mt-6 text-sm font-bold uppercase tracking-[0.16em] text-sun">Actividad de {{ event.title }}</p>
+        <h1 id="activity-title" class="mt-3 max-w-4xl font-heading text-4xl font-bold leading-[1.02] sm:text-5xl lg:text-6xl">{{ program_item.title }}</h1>
+        <div class="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-base font-semibold text-white/85">
+          <time datetime="{{ program_item.event_day.date|date:'Y-m-d' }}">{{ program_item.event_day.date|date:"l j \d\e F \d\e Y"|capfirst }}</time>
+          {% if program_item.start_time %}<time datetime="{{ program_item.start_time|time:'H:i' }}">{{ program_item.start_time|time:"g:i a" }}</time>{% endif %}
+          {% if program_item.get_venue_display %}<span>{{ program_item.get_venue_display }}</span>{% endif %}
+        </div>
+        <a href="{{ event.get_absolute_url }}?dia={{ program_item.event_day.date|date:'Y-m-d' }}#programacion" class="itaca-btn-editorial mt-8">Volver a la programación</a>
+      </div>
+    </div>
+  </section>
+
+  <div>
+    <section class="bg-white px-5 py-14 sm:px-8 lg:py-20" aria-labelledby="activity-info-title">
+      <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div data-reveal>
+          <p class="itaca-kicker">Información principal</p>
+          <h2 id="activity-info-title" class="mt-3 font-heading text-4xl font-bold text-water">Lo esencial de la actividad</h2>
+          {% if program_item.description %}<p class="mt-6 max-w-3xl whitespace-pre-line text-base leading-8 text-ink/70">{{ program_item.description }}</p>{% endif %}
+        </div>
+        <dl class="divide-y divide-water/10 border-y border-water/10" data-reveal>
+          <div class="py-4"><dt class="text-xs font-bold uppercase tracking-[0.12em] text-earth">Fecha</dt><dd class="mt-1 font-bold text-water">{{ program_item.event_day.date|date:"j \d\e F \d\e Y" }}</dd></div>
+          {% if program_item.start_time %}<div class="py-4"><dt class="text-xs font-bold uppercase tracking-[0.12em] text-earth">Hora</dt><dd class="mt-1 font-bold text-water">{{ program_item.start_time|time:"g:i a" }}{% if program_item.end_time %} – {{ program_item.end_time|time:"g:i a" }}{% endif %}</dd></div>{% endif %}
+          {% if program_item.get_venue_display %}<div class="py-4"><dt class="text-xs font-bold uppercase tracking-[0.12em] text-earth">Escenario</dt><dd class="mt-1 font-bold text-water">{{ program_item.get_venue_display }}</dd></div>{% endif %}
+          {% if program_item.performer %}<div class="py-4"><dt class="text-xs font-bold uppercase tracking-[0.12em] text-earth">Artista / participante</dt><dd class="mt-1 font-bold text-water">{{ program_item.performer }}</dd></div>{% endif %}
+          {% if program_item.route_distance_km %}<div class="py-4"><dt class="text-xs font-bold uppercase tracking-[0.12em] text-earth">Distancia</dt><dd class="mt-1 font-bold text-water">{{ program_item.get_route_distance_display }} km</dd></div>{% endif %}
+        </dl>
+      </div>
+    </section>
+
+    <section id="recorrido" class="scroll-mt-24 bg-sand/35 px-5 py-14 sm:px-8 lg:py-20" aria-labelledby="route-title">
+      <div class="mx-auto max-w-7xl">
+        <p class="itaca-kicker">Orientación</p>
+        <h2 id="route-title" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Recorrido</h2>
+
+        {% if program_item.start_point or program_item.end_point %}
+          <dl class="mt-9 grid gap-7 border-y border-water/10 py-7 sm:grid-cols-2" data-reveal>
+            {% if program_item.start_point %}<div><dt class="text-xs font-bold uppercase tracking-[0.14em] text-earth">Salida / encuentro</dt><dd class="mt-2 text-lg font-bold text-water">{{ program_item.start_point }}</dd></div>{% endif %}
+            {% if program_item.end_point %}<div><dt class="text-xs font-bold uppercase tracking-[0.14em] text-earth">Llegada</dt><dd class="mt-2 text-lg font-bold text-water">{{ program_item.end_point }}</dd></div>{% endif %}
+          </dl>
+        {% endif %}
+
+        {% if program_item.route_geometry %}
+          <div class="mt-10" data-reveal>
+            <p id="route-map-help" class="mb-4 max-w-3xl text-sm leading-6 text-ink/65">El mapa complementa la descripción textual. Los marcadores identifican la salida, la llegada y otros puntos públicos confirmados.</p>
+            <div data-route-map-shell class="relative overflow-hidden rounded-md bg-white ring-1 ring-water/15">
+              <div data-route-map data-geojson-url="{{ route_geojson_url }}" class="h-[26rem] w-full sm:h-[32rem]" role="region" aria-label="Mapa interactivo del recorrido de {{ program_item.title }}" aria-describedby="route-map-help"></div>
+              <div class="absolute bottom-4 left-4 z-[500] rounded-md bg-white/95 px-4 py-3 text-xs font-bold text-water shadow-lg" aria-label="Leyenda del mapa"><span class="mr-2 inline-block h-1 w-8 rounded-full bg-earth align-middle"></span>Recorrido del evento</div>
+            </div>
+            <p data-route-map-status class="mt-4 hidden border-l-4 border-earth bg-white px-5 py-4 text-sm font-semibold text-water" role="status">No fue posible cargar el mapa. Consulta el recorrido descrito a continuación.</p>
+          </div>
+        {% else %}
+          <div class="mt-9 border-l-4 border-sun bg-white px-6 py-5 text-sm leading-7 text-ink/70" data-reveal>
+            Recorrido descrito según la información disponible del evento. El mapa interactivo solo se muestra cuando existe geometría geográfica verificada.
+          </div>
+        {% endif %}
+
+        {% if program_item.route_summary %}<div class="mt-10 max-w-4xl" data-reveal>{% include "events/partials/route_description.html" %}</div>{% endif %}
+        {% if program_item.route_notes %}<div class="mt-8 max-w-4xl border-t border-water/10 pt-7" data-reveal><h3 class="text-lg font-bold text-water">Información práctica del recorrido</h3><p class="mt-3 whitespace-pre-line text-base leading-7 text-ink/70">{{ program_item.route_notes }}</p></div>{% endif %}
+
+        {% if route_points %}
+          <div class="mt-10 max-w-4xl border-t border-water/10 pt-8" data-reveal>
+            <h3 class="text-xl font-bold text-water">Puntos de interés</h3>
+            <ol class="mt-5 divide-y divide-water/10 border-y border-water/10">
+              {% for point in route_points %}<li class="grid gap-2 py-4 sm:grid-cols-[12rem_1fr]"><span class="text-xs font-bold uppercase tracking-[0.12em] text-earth">{{ point.get_point_type_display }}</span><span><strong class="text-water">{{ point.name }}</strong>{% if point.description %}<span class="mt-1 block text-sm leading-6 text-ink/65">{{ point.description }}</span>{% endif %}</span></li>{% endfor %}
+            </ol>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="bg-water px-5 py-12 text-white sm:px-8" aria-label="Navegación del evento">
+      <div class="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div><p class="text-xs font-bold uppercase tracking-[0.14em] text-sun">Evento padre</p><p class="mt-2 font-heading text-2xl font-bold">{{ event.title }}</p></div>
+        <div class="flex flex-wrap gap-3"><a href="{{ event.get_absolute_url }}" class="inline-flex min-h-12 items-center rounded-full border border-white/35 px-6 py-3 text-sm font-bold transition hover:border-sun hover:text-sun">← Volver al evento</a><a href="{{ event.get_absolute_url }}#programacion" class="itaca-btn-editorial">Ver programación completa</a></div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% if program_item.route_geometry %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="{% static 'js/event-route-map.js' %}?v=31.0" defer></script>
+  {% endif %}
+{% endblock %}

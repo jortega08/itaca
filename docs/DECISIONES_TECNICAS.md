@@ -355,3 +355,63 @@ La búsqueda global consulta de forma independiente los modelos activos de event
 ## Navegación territorial plana
 
 La interfaz ofrece región, departamento, destino y búsqueda como entradas paralelas. La taxonomía territorial organiza el contenido, pero no obliga al usuario a atravesar Región → Departamento → Municipio antes de descubrir un evento o plan.
+
+## Datos reales separados de la semilla
+
+`seed_itaca_base` continúa siendo exclusivamente una semilla ficticia de desarrollo. Los datos reales se gestionan mediante archivos editoriales versionados en `data/editorial/`, lo que mantiene trazabilidad y permite revisar cada cambio antes de importarlo.
+
+## Fuentes múltiples por evento
+
+`EventSource` permite que fechas, programación, artistas, movilidad o información práctica tengan fuentes diferentes. `Event.source_name`, `source_url` y `last_verified_at` se conservan como compatibilidad y resumen de la fuente principal.
+
+## Programación parcial explícita
+
+Una agenda incompleta se marca `partial` y la interfaz lo comunica. La ausencia de una hora o actividad confirmada no se rellena mediante inferencia.
+
+## Importación idempotente y no destructiva
+
+Los eventos se identifican por destino y slug; los días por evento y fecha; las fuentes por evento y URL; y las actividades por día, hora, título y escenario. Si solo cambia la hora, una coincidencia única por día, título y escenario permite actualizarla. Los campos omitidos se conservan y la agenda solo elimina actividades cuando `replace_program` es `true`.
+
+## Sin verificación automática ni scraping
+
+Importar una fuente oficial no cambia automáticamente `verification_status`: el estado proviene del archivo curado o de una decisión administrativa. La investigación sigue bajo control editorial; no hay crawler, scraping ni descarga automática de imágenes.
+
+## Assets editoriales locales y trazables
+
+Los pósteres y paisajes autorizados se conservan en `data/editorial/assets/` y el JSON decide cuál cumple el rol `cover` o `hero`. El importador restringe las rutas al proyecto y copia cada archivo al storage de media con un hash corto de contenido. Así se reutilizan los `ImageField` existentes, la importación es idempotente y los binarios fuente continúan revisables sin mezclar contenido editorial con `static/` ni con la semilla ficticia.
+
+## Agenda contextual calculada en lectura
+
+Los estados `ahora`, `en unas horas`, `más tarde` y `finalizada` no se guardan. La vista los calcula con la fecha, hora y zona horaria actuales. Un `end_time` anterior o igual al inicio representa una actividad que termina durante la madrugada siguiente. Esto evita estados editoriales obsoletos y prepara la interfaz para futuras interacciones sin introducir asistencia ni agenda personal.
+
+## Selector diario server-rendered
+
+La selección de día usa el parámetro GET `dia=YYYY-MM-DD`. Durante el evento se prioriza hoy; antes del evento, el primer día futuro; después, el último. Se conserva navegación accesible, enlaces compartibles y funcionamiento sin JavaScript.
+
+## Recorridos textuales antes de geometrías
+
+`EventProgramItem` incorpora `slug`, `start_point`, `end_point` y `route_summary`. Esta base representa desfiles y cabalgatas con trazabilidad editorial sin adelantar `LineString`, mapas interactivos o geolocalización. El slug estable mejora anclas e idempotencia cuando cambia el título visible.
+
+## Completitud y verificación son ejes separados
+
+Colonias puede tener `program_status=complete` porque la agenda proporcionada está completamente estructurada y, al mismo tiempo, `verification_status=needs_review` mientras falta una URL primaria oficial directa. La interfaz no confunde completitud de carga con fuerza de la evidencia pública.
+
+## Actividades navegables
+
+Solo las actividades con suficiente valor informativo activan `has_detail_page`. Una presentación breve puede permanecer únicamente en la agenda; un desfile, cabalgata, procesión o carrera puede tener micro-landing propia sin convertirse en un evento Schema.org separado.
+
+## Recorrido textual separado de geometría
+
+`route_summary` describe editorialmente el trayecto y siempre puede publicarse sin mapa. `route_geometry` representa exclusivamente una `LineString` GIS real en SRID 4326; `start_location` y `end_location` son puntos geográficos y no sustituyen `start_point` y `end_point`, que siguen siendo nombres legibles.
+
+## Geometrías únicamente verificadas
+
+Ítaca no infiere coordenadas a partir de pósteres, imágenes, nombres de calles ni geocodificación automática. Un mapa de recorrido solo aparece cuando la geometría fue cargada explícitamente y validada. Los cinco recorridos iniciales de Colonias permanecen sin geometría.
+
+## Leaflet y OpenStreetMap para actividades
+
+Las micro-landings reutilizan Leaflet 1.9.4 y los tiles de OpenStreetMap ya presentes. El endpoint entrega GeoJSON sin HTML y el navegador construye la línea, los marcadores diferenciados y los popups escapados.
+
+## Mapas como complemento accesible
+
+La ruta, los extremos, la distancia y las notas esenciales se presentan fuera del mapa. Los fallos de carga conservan el recorrido textual y ningún dato crítico depende exclusivamente de interacción geográfica.

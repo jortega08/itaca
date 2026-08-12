@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.contrib.gis.geos import LineString, Point
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -14,7 +15,7 @@ from apps.experiences.models import Experience
 from apps.places.models import Category, Place
 from apps.routes.models import Route
 
-from .models import Event, EventDay, EventProgramItem
+from .models import Event, EventDay, EventProgramItem, EventProgramPoint
 
 
 class EventModelTests(TestCase):
@@ -459,6 +460,248 @@ class EventPublicViewTests(TestCase):
         self.assertContains(response, "Este evento ya finalizó.")
         self.assertContains(response, "Descubre próximos eventos")
         self.assertEqual(schema["eventStatus"], "https://schema.org/EventCompleted")
+
+
+class EventProgramRouteModelTests(TestCase):
+    def setUp(self):
+        destination = Destination.objects.create(
+            name="Destino de rutas", department="Casanare", is_active=True
+        )
+        event = Event.objects.create(
+            destination=destination,
+            title="Evento con recorrido",
+            start_date=date.today() + timedelta(days=1),
+        )
+        self.day = EventDay.objects.create(event=event, date=event.start_date)
+
+    def test_program_item_accepts_optional_route_geometries_and_distance(self):
+        route = LineString((-72.1, 4.1), (-72.2, 4.2), srid=4326)
+        start = Point(-72.1, 4.1, srid=4326)
+        finish = Point(-72.2, 4.2, srid=4326)
+        item = EventProgramItem.objects.create(
+            event_day=self.day,
+            title="Desfile geográfico",
+            route_geometry=route,
+            start_location=start,
+            end_location=finish,
+            route_distance_km="6.20",
+        )
+
+        item.refresh_from_db()
+        self.assertEqual(item.route_geometry.geom_type, "LineString")
+        self.assertEqual(item.route_geometry.srid, 4326)
+        self.assertEqual(item.start_location, start)
+        self.assertEqual(item.end_location, finish)
+        self.assertEqual(str(item.route_distance_km), "6.20")
+
+    def test_program_point_belongs_to_item_and_active_points_are_ordered(self):
+        item = EventProgramItem.objects.create(event_day=self.day, title="Cabalgata")
+        second = EventProgramPoint.objects.create(
+            program_item=item,
+            name="Punto de salud",
+            point_type=EventProgramPoint.PointType.HEALTH,
+            location=Point(-72.2, 4.2, srid=4326),
+            order=20,
+        )
+        first = EventProgramPoint.objects.create(
+            program_item=item,
+            name="Salida",
+            point_type=EventProgramPoint.PointType.START,
+            location=Point(-72.1, 4.1, srid=4326),
+            order=10,
+        )
+
+        self.assertEqual(list(item.route_points.filter(is_active=True)), [first, second])
+        self.assertEqual(first.program_item, item)
+
+    def test_program_item_without_geometries_remains_valid(self):
+        item = EventProgramItem(event_day=self.day, title="Actividad normal")
+
+        item.full_clean()
+        item.save()
+
+        self.assertIsNone(item.route_geometry)
+        self.assertIsNone(item.start_location)
+        self.assertIsNone(item.end_location)
+        self.assertIsNone(item.route_distance_km)
+
+
+class EventProgramItemPublicViewTests(TestCase):
+    def setUp(self):
+        self.destination = Destination.objects.create(
+            name="Villanueva", department="Casanare", is_active=True
+        )
+        self.other_destination = Destination.objects.create(
+            name="Yopal", department="Casanare", is_active=True
+        )
+        self.event = Event.objects.create(
+            destination=self.destination,
+            title="Festival de prueba",
+            slug="festival-de-prueba",
+            start_date=date.today(),
+            end_date=date.today() + timedelta(days=1),
+            is_active=True,
+        )
+        self.day = EventDay.objects.create(
+            event=self.event,
+            date=self.event.start_date,
+            title="Día de apertura",
+            is_active=True,
+        )
+        self.item = EventProgramItem.objects.create(
+            event_day=self.day,
+            title="Desfile de prueba",
+            slug="desfile-de-prueba",
+            description="Descripción pública de la actividad.",
+            start_time="12:30",
+            venue_name="Escenario central",
+            start_point="Carrera 12 con calle 16",
+            end_point="Concha Acústica El Estero",
+            route_summary="Carrera 12 → Calle 13 → El Estero",
+            route_distance_km="6.20",
+            has_detail_page=True,
+            is_active=True,
+        )
+
+    def detail_url(self, **overrides):
+        values = {
+            "destination_slug": self.destination.slug,
+            "event_slug": self.event.slug,
+            "activity_slug": self.item.slug,
+        }
+        values.update(overrides)
+        return reverse("events:event_program_item_detail", kwargs=values)
+
+    def geojson_url(self, **overrides):
+        values = {
+            "destination_slug": self.destination.slug,
+            "event_slug": self.event.slug,
+            "activity_slug": self.item.slug,
+        }
+        values.update(overrides)
+        return reverse("events:event_program_item_geojson", kwargs=values)
+
+    def test_navigable_activity_returns_200_and_shows_public_information(self):
+        response = self.client.get(self.detail_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Desfile de prueba")
+        self.assertContains(response, "Carrera 12 con calle 16")
+        self.assertContains(response, "Concha Acústica El Estero")
+        self.assertContains(response, "6,2 km")
+        self.assertContains(response, "Carrera 12 → Calle 13 → El Estero")
+        self.assertContains(response, "Ítaca")
+        self.assertContains(response, self.event.get_absolute_url())
+
+    def test_detail_uses_own_canonical_and_webpage_schema(self):
+        response = self.client.get(self.detail_url())
+        schema = _extract_json_ld(response)
+
+        self.assertEqual(schema["@type"], "WebPage")
+        self.assertEqual(response.context["seo_canonical_url"], f"http://testserver{self.detail_url()}")
+        self.assertIn("Desfile de prueba", response.context["seo_title"])
+
+    def test_non_navigable_activity_returns_404(self):
+        self.item.has_detail_page = False
+        self.item.save(update_fields=["has_detail_page"])
+
+        self.assertEqual(self.client.get(self.detail_url()).status_code, 404)
+        self.assertEqual(self.client.get(self.geojson_url()).status_code, 404)
+
+    def test_inactive_activity_day_event_or_destination_returns_404(self):
+        for obj, field in (
+            (self.item, "is_active"),
+            (self.day, "is_active"),
+            (self.event, "is_active"),
+            (self.destination, "is_active"),
+        ):
+            setattr(obj, field, False)
+            obj.save(update_fields=[field])
+            self.assertEqual(self.client.get(self.detail_url()).status_code, 404)
+            setattr(obj, field, True)
+            obj.save(update_fields=[field])
+
+    def test_wrong_destination_event_or_activity_returns_404(self):
+        self.assertEqual(
+            self.client.get(
+                self.detail_url(destination_slug=self.other_destination.slug)
+            ).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(self.detail_url(event_slug="evento-inexistente")).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(self.detail_url(activity_slug="actividad-inexistente")).status_code,
+            404,
+        )
+
+    def test_event_program_shows_activity_and_route_calls_to_action(self):
+        response = self.client.get(self.event.get_absolute_url())
+
+        self.assertContains(response, "Ver actividad")
+        self.assertContains(response, f'{self.item.get_absolute_url()}#recorrido')
+
+    def test_geojson_without_geometries_returns_empty_feature_collection(self):
+        response = self.client.get(self.geojson_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/geo+json")
+        self.assertEqual(response["X-Robots-Tag"], "noindex")
+        self.assertEqual(response.json(), {"type": "FeatureCollection", "features": []})
+
+    def test_geojson_includes_route_endpoints_and_only_active_points(self):
+        self.item.route_geometry = LineString(
+            (-72.1, 4.1), (-72.2, 4.2), srid=4326
+        )
+        self.item.start_location = Point(-72.1, 4.1, srid=4326)
+        self.item.end_location = Point(-72.2, 4.2, srid=4326)
+        self.item.save()
+        EventProgramPoint.objects.create(
+            program_item=self.item,
+            name="Punto de salud",
+            point_type=EventProgramPoint.PointType.HEALTH,
+            location=Point(-72.15, 4.15, srid=4326),
+            is_active=True,
+        )
+        EventProgramPoint.objects.create(
+            program_item=self.item,
+            name="Punto privado",
+            location=Point(-72.16, 4.16, srid=4326),
+            is_active=False,
+        )
+
+        response = self.client.get(self.geojson_url())
+        payload = response.json()
+        feature_types = [feature["properties"]["feature_type"] for feature in payload["features"]]
+        point_names = [
+            feature["properties"]["name"]
+            for feature in payload["features"]
+            if feature["properties"]["feature_type"] == "point"
+        ]
+
+        self.assertEqual(payload["type"], "FeatureCollection")
+        self.assertEqual(feature_types.count("route"), 1)
+        self.assertEqual(feature_types.count("point"), 3)
+        self.assertIn("Carrera 12 con calle 16", point_names)
+        self.assertIn("Concha Acústica El Estero", point_names)
+        self.assertIn("Punto de salud", point_names)
+        self.assertNotIn("Punto privado", point_names)
+
+    def test_sitemap_includes_only_navigable_activity_page_not_geojson(self):
+        hidden_item = EventProgramItem.objects.create(
+            event_day=self.day,
+            title="Actividad sin landing",
+            slug="actividad-sin-landing",
+            has_detail_page=False,
+        )
+
+        response = self.client.get("/sitemap.xml")
+
+        self.assertContains(response, self.item.get_absolute_url())
+        self.assertNotContains(response, hidden_item.slug)
+        self.assertNotContains(response, "recorrido.geojson")
 
 
 class EventSeedTests(TestCase):

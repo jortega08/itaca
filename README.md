@@ -23,6 +23,9 @@ El MVP cuenta actualmente con:
 - Preparacion administrativa para Google Places API oficial.
 - Mapa público por destino con Leaflet.
 - Superlandings de eventos por destino con programación estructurada.
+- Agenda contextual de eventos con selector diario, estados Hoy/Ahora/Después, actividades destacadas, cartel y recorridos textuales.
+- Micro-landings de actividades navegables con recorridos textuales, GeoJSON y mapas Leaflet cuando existe geometría verificada.
+- Operación editorial versionada para eventos reales, con importación idempotente y auditoría.
 - Rutas y planes sugeridos por destino.
 - Experiencias por destino.
 - Solicitudes públicas de registro.
@@ -62,6 +65,26 @@ Cada evento puede contener:
 - contenido relacionado.
 
 El objetivo no es solamente anunciar un evento, sino ayudar al visitante a organizar su viaje alrededor de él.
+
+La landing del 36.º Festival Nacional de Colonias es el primer caso de guía viva completa: cuatro días de agenda, clasificación temporal dinámica, hitos destacados, cinco recorridos y noches principales agrupadas por jornada. Su card usa el póster oficial y la landing abre con una fotografía de Villanueva; la estructura es compartida por todas las landings y funciona aunque otros eventos no tengan recorridos, cartel detallado o imágenes propias.
+
+## Operación editorial de eventos
+
+Los eventos reales viven en `data/editorial/events/`, separados de la semilla ficticia `seed_itaca_base`. Cada lote JSON conserva fuentes, fecha de revisión, estado de verificación y nivel de completitud de la programación. Los assets autorizados pueden versionarse en `data/editorial/assets/` y declararse como `images.cover` o `images.hero`; el importador los sincroniza con media usando nombres estables por contenido.
+
+```bash
+python manage.py import_editorial_events data/editorial/events/2026-08-colombia-fiestas.json --dry-run
+python manage.py import_editorial_events data/editorial/events/2026-08-colombia-fiestas.json
+python manage.py audit_event_content
+```
+
+La guía completa está en `docs/EDITORIAL_EVENTS.md`.
+
+## Micro-landings y recorridos de actividades
+
+Las actividades con valor informativo propio pueden activar `has_detail_page` y publicar una URL dentro del evento. La página reúne fecha, hora, escenario, salida, llegada, distancia confirmada, notas y recorrido. `route_summary` conserva la explicación editorial; `route_geometry`, `start_location` y `end_location` solo almacenan geometrías WGS84 explícitamente verificadas.
+
+El endpoint `recorrido.geojson` publica únicamente la línea, los extremos y los puntos de interés activos. Leaflet lo consume cuando hay `LineString`; sin geometría, la página mantiene un fallback textual deliberado. La guía operativa está en `docs/EVENT_ROUTES.md`.
 
 ## Home viva y descubrimiento inmediato
 
@@ -199,6 +222,7 @@ El sitemap incluye:
 - Secciones públicas de destino.
 - Lugares activos.
 - Eventos activos.
+- Micro-landings activas de actividades navegables.
 - Rutas activas.
 - Experiencias activas.
 
@@ -206,6 +230,7 @@ No incluye:
 
 - Admin.
 - Endpoints JSON internos.
+- Endpoints GeoJSON de recorridos.
 - Rutas de tracking de contacto.
 - Endpoints QR de landings.
 - Kits promocionales `noindex`.
@@ -478,4 +503,4 @@ Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compat
 
 ## Estado actual
 
-Fase 29: home viva, búsqueda global y navegación territorial directa.
+Fase 30 optimizada: operación editorial de eventos reales y superlanding contextual del Festival Nacional de Colonias.

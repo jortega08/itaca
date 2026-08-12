@@ -1,9 +1,11 @@
 <article class="itaca-card group overflow-hidden">
   <div class="itaca-card-image aspect-[16/11]" style="background-color: var(--destination-primary);">
-    {% if event.hero_image %}
-      <img src="{{ event.hero_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
-    {% elif event.cover_image %}
-      <img src="{{ event.cover_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
+    {% if event.cover_image %}
+      <img src="{{ event.cover_image.url }}" alt="" aria-hidden="true" class="absolute inset-0 size-full scale-110 object-cover opacity-55 blur-sm transition duration-500 group-hover:scale-[1.14] motion-reduce:transition-none">
+      <div class="absolute inset-0 bg-water/20"></div>
+      <img src="{{ event.cover_image.url }}" alt="Póster oficial de {{ event.title }} en {{ destination.name }}" loading="lazy" class="relative size-full object-contain p-2 drop-shadow-xl transition duration-500 group-hover:scale-[1.02] motion-reduce:transition-none">
+    {% elif event.hero_image %}
+      <img src="{{ event.hero_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none">
     {% else %}
       <div class="flex size-full flex-col justify-between p-6 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
         <span class="text-xs font-bold uppercase text-white/75">{{ event.get_category_display }}</span>
