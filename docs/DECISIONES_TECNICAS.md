@@ -315,3 +315,43 @@ El MVP se enfoca en descubrimiento turístico, contenido administrable y visibil
 ## Admin Wagtail y admin Django separados
 
 Wagtail queda disponible en `/admin/` para gestión editorial. El admin clásico de Django queda en `/django-admin/` para tareas técnicas y administrativas internas.
+
+## El evento como punto de entrada al viaje
+
+Los eventos pasan a ser uno de los principales mecanismos de descubrimiento de Ítaca. Su página individual conecta programación, destino, lugares, rutas y experiencias para ayudar a convertir la asistencia en un viaje completo.
+
+## Programación estructurada
+
+La programación no se almacena como un único bloque de texto. `EventDay` y `EventProgramItem` permiten representar días, horarios, escenarios y actividades individualmente. El HTML público se renderiza en servidor y filtra días y actividades inactivos.
+
+## Trazabilidad editorial
+
+Los eventos pueden registrar fuente, URL y fecha de última verificación para diferenciar información editorial confirmada de contenido pendiente de validación. El badge público de verificación solo aparece cuando `verification_status` es `verified`.
+
+## Jerarquía territorial no obligatoria
+
+Aunque los eventos pertenecen a un destino, el usuario no debe navegar obligatoriamente Región → Departamento → Municipio → Evento para descubrirlos. Las siguientes fases implementarán descubrimiento directo desde home y búsqueda.
+
+## Admin de programación sin dependencias anidadas
+
+Django Admin gestiona `EventDay` como inline del evento y `EventProgramItem` como inline del día, además de ofrecer administradores independientes. Se evita instalar una dependencia de nested inlines y se prioriza estabilidad editorial.
+
+## Home como radar temporal
+
+La home deja de ser una portada institucional estática y ordena el descubrimiento por urgencia temporal: primero eventos en curso, luego el fin de semana actual o siguiente y después los próximos 30 días. Un evento solo puede aparecer en el bloque de mayor prioridad que le corresponda.
+
+## Ventana editorial de fin de semana
+
+El fin de semana se representa como viernes a domingo usando la fecha local configurada en Django. De lunes a jueves se toma la próxima ventana; de viernes a domingo se conserva la ventana actual. La inclusión usa solapamiento de rangos y trata un `end_date` vacío como evento de un solo día.
+
+## Búsqueda federada simple
+
+La búsqueda global consulta de forma independiente los modelos activos de eventos, destinos, lugares, rutas y experiencias, y agrupa resultados server-rendered. Se limita la consulta del usuario y cada grupo para evitar cargas indiscriminadas; no se incorpora un motor externo ni SQL manual en esta fase.
+
+## Región como atributo directo del destino
+
+`Destination.region` usa seis choices estables para permitir acceso directo por territorio. Es opcional para mantener compatibilidad con destinos existentes y no reemplaza departamento ni municipio.
+
+## Navegación territorial plana
+
+La interfaz ofrece región, departamento, destino y búsqueda como entradas paralelas. La taxonomía territorial organiza el contenido, pero no obliga al usuario a atravesar Región → Departamento → Municipio antes de descubrir un evento o plan.

@@ -8,13 +8,14 @@ class DestinationAdmin(admin.ModelAdmin):
     list_display = (
         "name",
         "department",
+        "region",
         "country",
         "is_featured",
         "is_active",
         "updated_at",
     )
-    list_filter = ("country", "department", "is_featured", "is_active")
-    search_fields = ("name", "department", "short_description", "tourism_slogan")
+    list_filter = ("country", "region", "department", "is_featured", "is_active")
+    search_fields = ("name", "department", "region", "short_description", "tourism_slogan")
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ("created_at", "updated_at")
     fieldsets = (
@@ -25,6 +26,7 @@ class DestinationAdmin(admin.ModelAdmin):
                     "name",
                     "slug",
                     "department",
+                    "region",
                     "country",
                     "short_description",
                     "description",

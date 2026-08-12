@@ -52,9 +52,13 @@
         </span>
       </a>
 
-      <div class="hidden items-center gap-8 md:flex">
-        <a class="itaca-nav-link {% if request.resolver_match.app_name == 'core' %}text-earth{% endif %}" href="{% url 'core:home' %}">Inicio</a>
+      <div class="hidden items-center gap-7 md:flex">
+        <a class="itaca-nav-link" href="{% url 'core:home' %}#explorar">Explorar</a>
+        <a class="itaca-nav-link" href="{% url 'core:home' %}#agenda">Eventos</a>
         <a class="itaca-nav-link {% if request.resolver_match.app_name == 'destinations' %}text-earth{% endif %}" href="{% url 'destinations:destination_list' %}">Destinos</a>
+        {% if destination %}
+          <a class="itaca-nav-link {% if request.resolver_match.url_name == 'place_map' %}text-earth{% endif %}" href="{% url 'places:place_map' destination_slug=destination.slug %}">Mapa</a>
+        {% endif %}
         {% if request.user.is_staff %}
           <a class="itaca-nav-link {% if request.resolver_match.app_name == 'analytics' %}text-earth{% endif %}" href="{% url 'analytics:analytics_dashboard' %}">Analítica</a>
         {% endif %}
@@ -66,8 +70,12 @@
           <span aria-hidden="true">☰</span>
         </summary>
         <div class="absolute right-0 mt-3 w-60 rounded-md border border-water/10 bg-warm-white p-2 text-ink shadow-xl">
-          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'core:home' %}">Inicio</a>
+          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'core:home' %}#explorar">Explorar</a>
+          <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'core:home' %}#agenda">Eventos</a>
           <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'destinations:destination_list' %}">Destinos</a>
+          {% if destination %}
+            <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'places:place_map' destination_slug=destination.slug %}">Mapa</a>
+          {% endif %}
           {% if request.user.is_staff %}
             <a class="block rounded px-3 py-2 text-sm font-semibold hover:bg-sand/60" href="{% url 'analytics:analytics_dashboard' %}">Analítica</a>
           {% endif %}
@@ -97,7 +105,8 @@
         <p class="mt-4 inline-flex rounded-full border border-white/10 px-4 py-2 text-xs font-bold uppercase text-sun">Destino piloto: Villanueva, Casanare</p>
       </div>
       <nav class="flex flex-wrap gap-5 text-sm font-bold text-white/80" aria-label="Navegación secundaria">
-        <a class="transition hover:text-sun" href="{% url 'core:home' %}">Inicio</a>
+        <a class="transition hover:text-sun" href="{% url 'core:home' %}#agenda">Eventos</a>
+        <a class="transition hover:text-sun" href="{% url 'core:global_search' %}">Buscar</a>
         <a class="transition hover:text-sun" href="{% url 'destinations:destination_list' %}">Destinos</a>
         <a class="transition hover:text-sun" href="{% url 'submissions:business_submission_create' %}">Registrar mi negocio</a>
       </nav>
@@ -105,7 +114,7 @@
   </footer>
 
   <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
-  <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}?v=29.0" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

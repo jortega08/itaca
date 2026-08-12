@@ -1,5 +1,119 @@
 # Changelog de desarrollo — Ítaca
 
+## 2026-08-12 — Fase 29 — Home viva, descubrimiento inmediato y navegación territorial
+
+### Cambios realizados
+
+- La home se convirtió en un radar temporal con búsqueda principal, eventos en curso, agenda de fin de semana y próximos 30 días sin duplicados.
+- Se agregaron destinos con actividad, acceso directo a seis regiones colombianas y navegación superior plana.
+- Se creó búsqueda global agrupada para eventos, destinos, lugares, rutas y experiencias activas.
+- El listado de destinos ahora combina filtros por texto, región y departamento.
+- La semilla ficticia usa fechas relativas para demostrar estados en curso, fin de semana y próximos.
+
+### Modelos
+
+- `Destination.region` incorpora choices para Andina, Caribe, Pacífica, Orinoquía, Amazonía e Insular.
+- `EventQuerySet.overlapping()` centraliza la intersección segura de rangos, incluidos eventos de un solo día.
+
+### Archivos creados
+
+- `apps/core/dates.py`
+- `apps/destinations/migrations/0002_destination_region.py`
+- `templates/core/search_results.html`
+- `templates/core/partials/search_group.html`
+
+### Archivos modificados
+
+- `apps/core/views.py`, `apps/core/urls.py`, `apps/core/tests.py`
+- `apps/destinations/models.py`, `admin.py`, `views.py`, `tests.py`
+- `apps/events/models.py`
+- `apps/core/management/commands/seed_itaca_base.py`
+- `templates/core/home.html`, `templates/base.html`
+- `templates/destinations/destination_list.html` y tarjeta de destino
+- `templates/events/partials/event_card.html`
+- `README.md`, `docs/DECISIONES_TECNICAS.md`, `docs/CHANGELOG_DESARROLLO.md`
+
+### Migraciones
+
+- `destinations.0002_destination_region` agrega el atributo territorial opcional.
+
+### Tests
+
+- Se cubren límites de lunes a domingo, solapamiento de eventos, prioridades sin duplicados, seis regiones, búsqueda activa/noindex, filtros combinados e idempotencia temporal de la semilla.
+- La regresión completa ejecuta 246 tests satisfactoriamente.
+
+### Rendimiento
+
+- Las consultas de home y búsqueda limitan resultados y usan `select_related`, agregaciones y listas acotadas; una búsqueda vacía no consulta los catálogos.
+
+### Revisión visual
+
+- Se revisaron home, agenda, cards, regiones, búsqueda y filtros en 1440×900, 768×1024 y 390×844, sin overflow horizontal ni errores de consola.
+
+### Pendientes
+
+- Clima, geolocalización automática, búsqueda avanzada, itinerarios, navegación nacional ampliada y Fase 30 permanecen fuera de alcance.
+
+## 2026-08-11 — Fase 28 — Superlanding de eventos y programación estructurada
+
+### Cambios realizados
+
+- La ficha pública de evento evolucionó a una superlanding turística con hero editorial, estado temporal, franja esencial, navegación interna y CTA contextual.
+- Se agregó programación server-rendered por días, actividades, horarios, artistas, categorías, escenarios y enlaces de ubicación.
+- Se incorporaron bloques de información general, recomendaciones antes de ir, llegada, compartir y trazabilidad editorial.
+- La landing conecta lugares gastronómicos, alojamientos, rutas, experiencias y otros lugares activos del mismo destino.
+- El listado muestra imagen editorial, destino, estado temporal y verificación, manteniendo próximos antes del archivo histórico.
+- Se mejoraron title, description, Open Graph y JSON-LD `Event` sin inventar precios, disponibilidad, artistas ni ratings.
+- El admin quedó organizado por bloques editoriales y permite gestionar días desde el evento y actividades desde cada día.
+- La semilla ficticia incluye una demostración idempotente de tres días y diez actividades.
+
+### Modelos
+
+- `Event` incorpora presentación editorial, costo conocido/desconocido, información práctica, entradas, fuentes y estado de verificación.
+- `EventDay` representa cada fecha activa de una programación y valida que pertenezca al rango del evento.
+- `EventProgramItem` representa actividades individuales, con horario, escenario libre, `PointField` y relación opcional con `Place`.
+- `EventQuerySet` ofrece helpers `active()`, `upcoming()` y `ongoing()`.
+
+### Archivos creados
+
+- `apps/events/migrations/0002_event_accessibility_info_event_hero_image_and_more.py`
+
+### Archivos modificados
+
+- `apps/events/models.py`
+- `apps/events/admin.py`
+- `apps/events/views.py`
+- `apps/events/tests.py`
+- `templates/events/event_detail.html`
+- `templates/events/event_list.html`
+- `templates/events/partials/event_card.html`
+- `templates/base.html`
+- `apps/core/management/commands/seed_itaca_base.py`
+- `static/src/input.css`
+- `static/css/output.css`
+- `static/js/site.js`
+- `README.md`
+- `docs/CHANGELOG_DESARROLLO.md`
+- `docs/DECISIONES_TECNICAS.md`
+
+### Migraciones
+
+- Se creó y aplicó `events.0002` para los campos editoriales y los modelos de programación.
+
+### Tests
+
+- Se cubren pertenencia y orden de días/actividades, validación de fechas, visibilidad pública, estados temporales, verificación, fuente, recomendaciones por destino, SEO, evento finalizado e idempotencia de la semilla.
+- La suite específica de eventos ejecuta 30 tests y la regresión completa ejecuta 227 tests, todos satisfactorios.
+
+### Revisión visual
+
+- Se revisó la landing ficticia en desktop y mobile, incluidos hero, timeline, recomendaciones, compartir y fuente.
+
+### Pendientes
+
+- Clima real, itinerarios automáticos, reservas, pagos y carga de eventos reales siguen fuera de alcance.
+- Se mantienen los dos warnings conocidos de compatibilidad futura Wagtail/treebeard.
+
 ## 2026-06-30 — Fase 27 — Preparacion para integracion oficial con Google Places API
 
 ### Cambios realizados

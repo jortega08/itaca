@@ -1,6 +1,8 @@
 <article class="itaca-card group overflow-hidden">
   <div class="itaca-card-image aspect-[16/11]" style="background-color: var(--destination-primary);">
-    {% if event.cover_image %}
+    {% if event.hero_image %}
+      <img src="{{ event.hero_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
+    {% elif event.cover_image %}
       <img src="{{ event.cover_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover transition duration-500 group-hover:scale-105">
     {% else %}
       <div class="flex size-full flex-col justify-between p-6 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
@@ -14,8 +16,17 @@
       {% if event.is_featured %}
         <span class="itaca-badge bg-sun text-water">Destacado</span>
       {% endif %}
-      {% if event.is_upcoming %}
-        <span class="itaca-badge bg-white text-forest">Próximo</span>
+      {% if temporal_label %}
+        <span class="itaca-badge bg-white text-forest">{{ temporal_label }}</span>
+      {% elif event.get_temporal_status == "ongoing" or event.get_temporal_status == "today" %}
+        <span class="itaca-badge bg-white text-forest">{{ event.get_temporal_status_label }}</span>
+      {% elif event.get_temporal_status == "upcoming" %}
+        <span class="itaca-badge bg-white text-forest">Próximamente</span>
+      {% else %}
+        <span class="itaca-badge bg-white/90 text-water">Finalizado</span>
+      {% endif %}
+      {% if event.verification_status == "verified" %}
+        <span class="itaca-badge bg-forest text-white">✓ Verificado</span>
       {% endif %}
     </div>
   </div>
@@ -23,6 +34,7 @@
   <div class="p-6 sm:p-7">
     <p class="text-xs font-bold uppercase text-earth">{{ event.get_category_display }}</p>
     <h3 class="mt-3 text-2xl font-bold leading-tight text-water">{{ event.title }}</h3>
+    <p class="mt-2 text-sm font-semibold text-ink/60">{{ destination.name }}, {{ destination.department }}</p>
 
     <dl class="mt-4 space-y-2 text-sm leading-6 text-ink/70">
       <div class="flex gap-2">
@@ -34,7 +46,7 @@
           {% endif %}
         </dd>
       </div>
-      {% if event.start_time %}
+      {% if event.start_time and not compact %}
         <div class="flex gap-2">
           <dt class="font-bold text-ink">Hora:</dt>
           <dd>
@@ -43,7 +55,7 @@
           </dd>
         </div>
       {% endif %}
-      {% if event.location_name %}
+      {% if event.location_name and not compact %}
         <div class="flex gap-2">
           <dt class="font-bold text-ink">Lugar:</dt>
           <dd>{{ event.location_name }}</dd>
@@ -51,7 +63,9 @@
       {% endif %}
     </dl>
 
-    {% if event.short_description %}
+    {% if event.short_intro and not compact %}
+      <p class="mt-4 text-sm leading-6 text-ink/70">{{ event.short_intro|truncatechars:180 }}</p>
+    {% elif event.short_description and not compact %}
       <p class="mt-4 text-sm leading-6 text-ink/70">{{ event.short_description }}</p>
     {% endif %}
 

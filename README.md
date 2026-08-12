@@ -22,7 +22,7 @@ El MVP cuenta actualmente con:
 - Tracking de contacto para lugares.
 - Preparacion administrativa para Google Places API oficial.
 - Mapa público por destino con Leaflet.
-- Eventos por destino.
+- Superlandings de eventos por destino con programación estructurada.
 - Rutas y planes sugeridos por destino.
 - Experiencias por destino.
 - Solicitudes públicas de registro.
@@ -41,6 +41,35 @@ El MVP cuenta actualmente con:
 - Tailwind CSS
 - Leaflet
 - Docker
+
+## Superlandings de eventos
+
+Los eventos de Ítaca funcionan como guías completas de viaje.
+
+Cada evento puede contener:
+
+- hero editorial;
+- programación por días;
+- actividades y escenarios;
+- información práctica;
+- organización;
+- fuentes;
+- estado de verificación;
+- lugares para comer;
+- alojamientos;
+- rutas;
+- experiencias;
+- contenido relacionado.
+
+El objetivo no es solamente anunciar un evento, sino ayudar al visitante a organizar su viaje alrededor de él.
+
+## Home viva y descubrimiento inmediato
+
+La portada de Ítaca funciona como un radar turístico nacional. Prioriza eventos que están ocurriendo, planes del fin de semana y eventos de los siguientes 30 días sin repetir contenido entre bloques.
+
+La búsqueda global en `/buscar/` agrupa resultados activos de eventos, destinos, lugares, rutas y experiencias. La navegación territorial permite entrar directamente por región, departamento o destino sin exigir una secuencia jerárquica.
+
+Cada destino puede registrar una de las seis regiones turísticas usadas por el producto: Andina, Caribe, Pacífica, Orinoquía, Amazonía e Insular.
 
 ## Identidad visual
 
@@ -449,4 +478,4 @@ Actualmente `manage.py check` reporta warnings no bloqueantes asociados a compat
 
 ## Estado actual
 
-Fase 27: preparacion para integracion oficial con Google Places API.
+Fase 29: home viva, búsqueda global y navegación territorial directa.

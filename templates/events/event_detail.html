@@ -1,157 +1,205 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}{{ event.title }} en {{ destination.name }} — Ítaca{% endblock %}
-
+{% block title %}{{ seo_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 
 {% block content %}
-<div style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
+<div class="overflow-hidden" style="--destination-primary: {{ destination.primary_color|default:'#1F6F43' }}; --destination-secondary: {{ destination.secondary_color|default:'#E6B85C' }}; --destination-accent: {{ destination.accent_color|default:'#2F80ED' }};">
   <nav class="bg-warm-white px-5 py-4 text-sm sm:px-8" aria-label="Miga de pan">
     <ol class="mx-auto flex max-w-7xl flex-wrap items-center gap-2 text-ink/70">
-      <li><a class="font-semibold transition hover:text-forest" href="{% url 'core:home' %}">Inicio</a></li>
-      <li aria-hidden="true">/</li>
-      <li><a class="font-semibold transition hover:text-forest" href="{% url 'destinations:destination_list' %}">Destinos</a></li>
-      <li aria-hidden="true">/</li>
-      <li><a class="font-semibold transition hover:text-forest" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li>
-      <li aria-hidden="true">/</li>
-      <li><a class="font-semibold transition hover:text-forest" href="{% url 'events:event_list' destination_slug=destination.slug %}">Eventos</a></li>
-      <li aria-hidden="true">/</li>
+      <li><a href="{% url 'core:home' %}">Inicio</a></li><li aria-hidden="true">/</li>
+      <li><a href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></li><li aria-hidden="true">/</li>
+      <li><a href="{% url 'events:event_list' destination_slug=destination.slug %}">Eventos</a></li><li aria-hidden="true">/</li>
       <li class="font-bold text-forest" aria-current="page">{{ event.title }}</li>
     </ol>
   </nav>
 
-  <section class="bg-warm-white px-5 py-10 sm:px-8 lg:py-14">
-    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
-      <div class="flex min-h-[30rem] flex-col justify-end rounded-md px-6 py-8 text-white sm:px-8" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-secondary));">
-        <div class="flex flex-wrap gap-3">
-          <span class="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase text-white ring-1 ring-white/30">{{ event.get_category_display }}</span>
-          {% if event.is_featured %}
-            <span class="rounded-full bg-sun px-4 py-2 text-xs font-bold uppercase text-forest">Destacado</span>
-          {% endif %}
-          {% if event.is_upcoming %}
-            <span class="rounded-full bg-white px-4 py-2 text-xs font-bold uppercase text-forest">Próximo</span>
-          {% endif %}
+  <section class="relative isolate min-h-[calc(100svh-7.75rem)] overflow-hidden bg-water text-white lg:min-h-[42rem]" aria-labelledby="event-title">
+    <div class="absolute inset-0">
+      {% if event.hero_image %}
+        <img src="{{ event.hero_image.url }}" alt="{{ event.title }} en {{ destination.name }}" class="hero-breathe size-full object-cover">
+      {% elif event.cover_image %}
+        <img src="{{ event.cover_image.url }}" alt="{{ event.title }} en {{ destination.name }}" class="hero-breathe size-full object-cover">
+      {% elif destination.hero_image %}
+        <img src="{{ destination.hero_image.url }}" alt="Paisaje de {{ destination.name }}" class="hero-breathe size-full object-cover">
+      {% elif destination.cover_image %}
+        <img src="{{ destination.cover_image.url }}" alt="Paisaje de {{ destination.name }}" class="hero-breathe size-full object-cover">
+      {% else %}
+        <img src="{% static 'images/hero-llanos-villanueva.png' %}" alt="Paisaje de los llanos colombianos al atardecer" class="hero-breathe size-full object-cover">
+      {% endif %}
+      <div class="absolute inset-0 bg-gradient-to-r from-water via-water/85 to-water/20"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-water via-transparent to-water/20"></div>
+    </div>
+
+    <div class="itaca-container relative flex min-h-[calc(100svh-7.75rem)] items-end py-12 lg:min-h-[42rem] lg:py-16">
+      <div class="animate-fade-up max-w-4xl">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.12em]">
+          <span class="rounded-full border border-white/25 bg-white/10 px-4 py-2">{{ event.get_category_display }}</span>
+          <span class="rounded-full px-4 py-2 text-water" style="background-color: var(--destination-secondary);">{{ event.get_temporal_status_label }}</span>
+          {% if event.verification_status == "verified" %}<span class="rounded-full border border-white/30 bg-white px-4 py-2 text-forest">✓ Información verificada</span>{% endif %}
         </div>
-        <p class="mt-8 text-sm font-bold uppercase text-white/75">{{ destination.name }}, {{ destination.department }}</p>
-        <h1 class="mt-4 font-serif text-5xl font-bold leading-[0.96] sm:text-6xl">{{ event.title }}</h1>
-        <p class="mt-5 text-base font-semibold text-white/80">
-          {{ event.start_date|date:"d/m/Y" }}
-          {% if event.end_date and event.end_date != event.start_date %}
-            - {{ event.end_date|date:"d/m/Y" }}
-          {% endif %}
-          {% if event.location_name %} · {{ event.location_name }}{% endif %}
+        <p class="mt-7 text-sm font-bold uppercase tracking-[0.16em] text-white/75">{{ destination.name }} · {{ destination.department }}</p>
+        <h1 id="event-title" class="mt-3 max-w-4xl font-heading text-5xl font-bold leading-[0.96] sm:text-6xl lg:text-7xl">{{ event.title }}</h1>
+        {% if event.subtitle %}<p class="mt-5 max-w-2xl text-xl font-semibold leading-8 text-white/90 sm:text-2xl">{{ event.subtitle }}</p>{% endif %}
+        <p class="mt-6 text-base font-bold text-white/85 sm:text-lg">
+          <time datetime="{{ event.start_date|date:'Y-m-d' }}"><span class="sr-only">{{ event.start_date|date:"d/m/Y" }}. </span>{{ event.start_date|date:"j \d\e F \d\e Y" }}</time>{% if event.end_date and event.end_date != event.start_date %} — <time datetime="{{ event.end_date|date:'Y-m-d' }}">{{ event.end_date|date:"j \d\e F \d\e Y" }}</time>{% endif %}
         </p>
-        {% if event.short_description %}
-          <p class="mt-5 max-w-2xl text-lg leading-8 text-white/80">{{ event.short_description }}</p>
+        {% if temporal_status == "upcoming" and days_until <= 14 %}
+          <p class="mt-2 text-sm font-bold text-sun">{% if days_until == 1 %}Falta 1 día{% else %}Faltan {{ days_until }} días{% endif %}</p>
+        {% elif temporal_status == "finished" %}
+          <p class="mt-3 max-w-xl border-l-4 border-sun pl-4 text-base font-semibold text-white">Este evento ya finalizó. Conservamos su guía como referencia.</p>
         {% endif %}
-      </div>
-
-      <div class="relative min-h-[22rem] overflow-hidden rounded-md bg-forest lg:min-h-full">
-        {% if event.cover_image %}
-          <img src="{{ event.cover_image.url }}" alt="Imagen de {{ event.title }} en {{ destination.name }}" class="size-full object-cover">
-        {% else %}
-          <div class="flex size-full min-h-[22rem] items-end p-8 text-white" style="background: linear-gradient(135deg, var(--destination-primary), var(--destination-accent));">
-            <p class="font-serif text-4xl font-bold">{{ event.get_category_display }}</p>
-          </div>
-        {% endif %}
-      </div>
-    </div>
-  </section>
-
-  <section class="bg-warm-white px-5 pb-16 sm:px-8 lg:pb-20">
-    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_22rem]">
-      <div class="space-y-12">
-        <section class="border-l-4 pl-6" style="border-color: var(--destination-accent);">
-          <h2 class="font-serif text-3xl font-bold text-forest">Sobre este evento</h2>
-          {% if event.description %}
-            <p class="mt-4 whitespace-pre-line text-base leading-8 text-ink/70">{{ event.description }}</p>
-          {% elif event.short_description %}
-            <p class="mt-4 text-base leading-8 text-ink/70">{{ event.short_description }}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {% if temporal_status == "finished" %}
+            <a href="{% url 'events:event_list' destination_slug=destination.slug %}?upcoming=1" class="itaca-btn-editorial">Descubre próximos eventos</a>
+          {% elif event.ticket_url %}
+            <a href="{{ event.ticket_url }}" target="_blank" rel="noopener noreferrer" class="itaca-btn-editorial">Ver entradas <span class="sr-only">(se abre en una pestaña nueva)</span></a>
+          {% elif program_days %}
+            <a href="#programacion" class="itaca-btn-editorial">Consultar programación</a>
           {% else %}
-            <p class="mt-4 text-base leading-8 text-ink/70">Muy pronto tendremos más información sobre este evento.</p>
+            <a href="#informacion" class="itaca-btn-editorial">Conocer el evento</a>
           {% endif %}
-        </section>
-
-        {% if related_events %}
-          <section>
-            <div class="mb-8 border-b border-forest/12 pb-5">
-              <p class="text-sm font-bold uppercase text-earth">También en {{ destination.name }}</p>
-              <h2 class="mt-2 font-serif text-3xl font-bold text-forest">Eventos relacionados</h2>
-            </div>
-            <div class="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
-              {% for related_event in related_events %}
-                {% include "events/partials/event_card.html" with event=related_event destination=destination %}
-              {% endfor %}
-            </div>
-          </section>
-        {% endif %}
+          <button type="button" data-copy-url="{{ share_url }}" data-copy-success="Enlace copiado" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/40 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-water">Copiar enlace</button>
+        </div>
       </div>
-
-      <aside class="space-y-6">
-        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
-          <h2 class="font-serif text-2xl font-bold text-forest">Fecha y lugar</h2>
-          <dl class="mt-5 space-y-4 text-sm leading-6 text-ink/70">
-            <div>
-              <dt class="font-bold text-ink">Fecha</dt>
-              <dd>
-                {{ event.start_date|date:"d/m/Y" }}
-                {% if event.end_date and event.end_date != event.start_date %}
-                  - {{ event.end_date|date:"d/m/Y" }}
-                {% endif %}
-              </dd>
-            </div>
-            {% if event.start_time %}
-              <div>
-                <dt class="font-bold text-ink">Hora</dt>
-                <dd>
-                  {{ event.start_time|time:"g:i a" }}
-                  {% if event.end_time %}- {{ event.end_time|time:"g:i a" }}{% endif %}
-                </dd>
-              </div>
-            {% endif %}
-            {% if event.location_name %}
-              <div>
-                <dt class="font-bold text-ink">Lugar</dt>
-                <dd>{{ event.location_name }}</dd>
-              </div>
-            {% endif %}
-            {% if event.address %}
-              <div>
-                <dt class="font-bold text-ink">Dirección</dt>
-                <dd>{{ event.address }}</dd>
-              </div>
-            {% endif %}
-            {% if event.organizer_name %}
-              <div>
-                <dt class="font-bold text-ink">Organiza</dt>
-                <dd>{{ event.organizer_name }}</dd>
-              </div>
-            {% endif %}
-          </dl>
-        </section>
-
-        <section class="rounded-md bg-white p-6 ring-1 ring-forest/10">
-          <h2 class="font-serif text-2xl font-bold text-forest">Contacto</h2>
-          <div class="mt-5 grid gap-3">
-            {% if event.get_whatsapp_url %}
-              <a href="{{ event.get_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-sm font-bold text-white transition hover:opacity-90" style="background-color: var(--destination-primary);">WhatsApp</a>
-            {% endif %}
-            {% if event.contact_phone %}
-              <a href="tel:{{ event.contact_phone }}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Llamar</a>
-            {% endif %}
-            {% if event.website_url %}
-              <a href="{{ event.website_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Sitio web</a>
-            {% endif %}
-            {% if event.instagram_url %}
-              <a href="{{ event.instagram_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Instagram</a>
-            {% endif %}
-            {% if event.get_google_maps_url %}
-              <a href="{{ event.get_google_maps_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/20 px-5 py-3 text-sm font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white">Cómo llegar</a>
-            {% endif %}
-          </div>
-        </section>
-      </aside>
     </div>
   </section>
+
+  <section class="border-b border-water/10 bg-white" aria-label="Lo esencial">
+    <div class="itaca-container grid divide-y divide-water/10 py-2 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5">
+      <div class="px-4 py-5 sm:first:pl-0"><p class="text-xs font-bold uppercase text-earth">Fecha</p><p class="mt-1 font-bold text-water">{{ event.start_date|date:"j M" }}{% if event.end_date and event.end_date != event.start_date %}–{{ event.end_date|date:"j M" }}{% endif %}</p></div>
+      <div class="px-4 py-5"><p class="text-xs font-bold uppercase text-earth">Destino</p><p class="mt-1 font-bold text-water">{{ destination.name }}, {{ destination.department }}</p></div>
+      {% if event.is_free %}<div class="px-4 py-5"><p class="text-xs font-bold uppercase text-earth">Entrada</p><p class="mt-1 font-bold text-water">Libre</p></div>{% endif %}
+      {% if event.recommended_for %}<div class="px-4 py-5"><p class="text-xs font-bold uppercase text-earth">Ideal para</p><p class="mt-1 font-bold text-water">{{ event.recommended_for }}</p></div>{% endif %}
+      {% if event.verification_status == "verified" %}<div class="px-4 py-5"><p class="text-xs font-bold uppercase text-earth">Confianza</p><p class="mt-1 font-bold text-forest">✓ Verificada</p></div>{% endif %}
+    </div>
+  </section>
+
+  <nav class="border-b border-water/10 bg-warm-white" aria-label="Secciones del evento">
+    <div class="itaca-anchor-nav itaca-container overflow-x-auto py-4">
+      <div class="flex min-w-max gap-2">
+        {% if program_days %}<a href="#programacion" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Programación</a>{% endif %}
+        <a href="#informacion" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Información</a>
+        {% if event.practical_info or event.parking_info or event.transport_info or event.accessibility_info %}<a href="#antes-de-ir" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Antes de ir</a>{% endif %}
+        {% if food_places %}<a href="#donde-comer" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Dónde comer</a>{% endif %}
+        {% if lodging_places %}<a href="#donde-dormir" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Dónde dormir</a>{% endif %}
+        {% if related_routes or related_experiences or tourism_places %}<a href="#que-hacer" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Qué hacer</a>{% endif %}
+        <a href="#como-llegar" class="inline-flex min-h-11 items-center rounded-full border border-water/15 px-4 py-2 text-sm font-bold text-water transition hover:bg-water hover:text-white">Cómo llegar</a>
+      </div>
+    </div>
+  </nav>
+
+  {% if program_days %}
+  <section id="programacion" class="scroll-mt-6 bg-warm-white px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="program-title">
+    <div class="mx-auto max-w-7xl">
+      <div class="max-w-3xl">
+        <p class="itaca-kicker">Planea cada momento</p>
+        <h2 id="program-title" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Programación</h2>
+        <p class="mt-4 text-base leading-8 text-ink/70">Consulta horarios y escenarios. La programación puede cambiar; confirma las novedades en la fuente oficial antes de salir.</p>
+      </div>
+      <div class="mt-10 grid gap-6 lg:grid-cols-3 lg:items-start">
+        {% for day in program_days %}
+          <section id="dia-{{ day.pk }}" class="overflow-hidden rounded-md bg-white ring-1 ring-water/10" aria-labelledby="day-{{ day.pk }}-title">
+            <header class="border-b border-water/10 px-6 py-5" style="border-top: 4px solid var(--destination-secondary);">
+              <p class="text-xs font-bold uppercase tracking-[0.12em] text-earth">{{ day.date|date:"l j" }}</p>
+              <h3 id="day-{{ day.pk }}-title" class="mt-1 text-xl font-bold text-water">{{ day.title|default:"Programación del día" }}</h3>
+              {% if day.description %}<p class="mt-2 text-sm leading-6 text-ink/65">{{ day.description }}</p>{% endif %}
+            </header>
+            <ol class="divide-y divide-water/10">
+              {% for item in day.public_program_items %}
+                <li class="relative px-6 py-6 {% if item.is_featured %}bg-sand/35{% endif %}">
+                  <div class="flex items-start gap-4">
+                    <time class="w-14 shrink-0 text-sm font-bold text-earth" datetime="{{ day.date|date:'Y-m-d' }}{% if item.start_time %}T{{ item.start_time|time:'H:i' }}{% endif %}">{% if item.start_time %}{{ item.start_time|time:"H:i" }}{% else %}Por definir{% endif %}</time>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap gap-2">
+                        <span class="text-xs font-bold uppercase text-forest">{{ item.get_category_display }}</span>
+                        {% if item.is_featured %}<span class="text-xs font-bold uppercase text-earth">Actividad destacada</span>{% endif %}
+                      </div>
+                      <h4 class="mt-2 text-lg font-bold leading-6 text-water">{{ item.title }}</h4>
+                      {% if item.performer %}<p class="mt-1 text-sm font-semibold text-ink/75">{{ item.performer }}</p>{% endif %}
+                      {% if item.description %}<p class="mt-3 text-sm leading-6 text-ink/65">{{ item.description }}</p>{% endif %}
+                      {% if item.get_venue_display %}<p class="mt-3 text-sm font-bold text-ink">{{ item.get_venue_display }}</p>{% endif %}
+                      {% if item.end_time %}<p class="mt-1 text-xs text-ink/55">Hasta las {{ item.end_time|time:"H:i" }}</p>{% endif %}
+                      {% if item.get_google_maps_url %}<a href="{{ item.get_google_maps_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex text-sm font-bold text-forest underline decoration-forest/30 underline-offset-4 hover:text-earth">Ver ubicación <span class="sr-only">de {{ item.title }} (se abre en una pestaña nueva)</span></a>{% endif %}
+                    </div>
+                  </div>
+                </li>
+              {% empty %}
+                <li class="px-6 py-6 text-sm leading-6 text-ink/60">La programación detallada de este día está pendiente.</li>
+              {% endfor %}
+            </ol>
+          </section>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="informacion" class="scroll-mt-6 bg-white px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="about-title">
+    <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.35fr_0.65fr]">
+      <div>
+        <p class="itaca-kicker">La historia y el plan</p>
+        <h2 id="about-title" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Sobre el evento</h2>
+        {% if event.short_intro %}<p class="mt-6 max-w-3xl text-xl font-semibold leading-8 text-forest">{{ event.short_intro }}</p>{% endif %}
+        {% if event.short_description %}<p class="mt-4 max-w-3xl text-base font-semibold leading-7 text-ink/75">{{ event.short_description }}</p>{% endif %}
+        {% if event.description %}<div class="mt-6 max-w-3xl whitespace-pre-line text-base leading-8 text-ink/70">{{ event.description }}</div>{% elif event.short_description %}<p class="mt-6 max-w-3xl text-base leading-8 text-ink/70">{{ event.short_description }}</p>{% endif %}
+      </div>
+      <dl class="divide-y divide-water/10 border-y border-water/10">
+        {% if event.organizer_name %}<div class="py-5"><dt class="text-xs font-bold uppercase text-earth">Organiza</dt><dd class="mt-2 font-semibold text-water">{{ event.organizer_name }}</dd></div>{% endif %}
+        {% if event.recommended_for %}<div class="py-5"><dt class="text-xs font-bold uppercase text-earth">Recomendado para</dt><dd class="mt-2 font-semibold text-water">{{ event.recommended_for }}</dd></div>{% endif %}
+        {% if event.is_free %}<div class="py-5"><dt class="text-xs font-bold uppercase text-earth">Costo</dt><dd class="mt-2 font-semibold text-water">Entrada libre</dd></div>{% elif event.is_free == False %}<div class="py-5"><dt class="text-xs font-bold uppercase text-earth">Costo</dt><dd class="mt-2 font-semibold text-water">Evento con entrada</dd></div>{% endif %}
+        {% if event.website_url %}<div class="py-5"><dt class="text-xs font-bold uppercase text-earth">Información oficial</dt><dd class="mt-2"><a href="{{ event.website_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-forest underline decoration-forest/30 underline-offset-4">Visitar sitio oficial <span class="sr-only">(se abre en una pestaña nueva)</span></a></dd></div>{% endif %}
+      </dl>
+    </div>
+  </section>
+
+  {% if event.practical_info or event.parking_info or event.transport_info or event.accessibility_info %}
+  <section id="antes-de-ir" class="scroll-mt-6 bg-sand/35 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="before-title">
+    <div class="mx-auto max-w-7xl">
+      <p class="itaca-kicker">Prepárate</p><h2 id="before-title" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Antes de ir</h2>
+      <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+        {% if event.practical_info %}<article class="border-t-2 border-earth pt-5"><h3 class="text-xl font-bold text-water">Información práctica</h3><p class="mt-3 whitespace-pre-line text-sm leading-7 text-ink/70">{{ event.practical_info }}</p></article>{% endif %}
+        {% if event.transport_info %}<article class="border-t-2 border-earth pt-5"><h3 class="text-xl font-bold text-water">Transporte</h3><p class="mt-3 whitespace-pre-line text-sm leading-7 text-ink/70">{{ event.transport_info }}</p></article>{% endif %}
+        {% if event.parking_info %}<article class="border-t-2 border-earth pt-5"><h3 class="text-xl font-bold text-water">Parqueadero</h3><p class="mt-3 whitespace-pre-line text-sm leading-7 text-ink/70">{{ event.parking_info }}</p></article>{% endif %}
+        {% if event.accessibility_info %}<article class="border-t-2 border-earth pt-5"><h3 class="text-xl font-bold text-water">Accesibilidad</h3><p class="mt-3 whitespace-pre-line text-sm leading-7 text-ink/70">{{ event.accessibility_info }}</p></article>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="como-llegar" class="scroll-mt-6 bg-water px-5 py-16 text-white sm:px-8 lg:py-20" aria-labelledby="arrival-title">
+    <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div><p class="text-xs font-bold uppercase tracking-[0.14em] text-sun">Ubicación principal</p><h2 id="arrival-title" class="mt-3 font-heading text-4xl font-bold sm:text-5xl">Cómo llegar</h2><p class="mt-5 max-w-2xl text-lg leading-8 text-white/75">{% if event.location_name %}{{ event.location_name }}{% else %}{{ destination.name }}{% endif %}{% if event.address %} · {{ event.address }}{% endif %}</p></div>
+      {% if event.get_google_maps_url %}<a href="{{ event.get_google_maps_url }}" target="_blank" rel="noopener noreferrer" class="itaca-btn-editorial">Abrir en Google Maps <span class="sr-only">(se abre en una pestaña nueva)</span></a>{% endif %}
+    </div>
+  </section>
+
+  {% if food_places %}
+  <section id="donde-comer" class="scroll-mt-6 bg-warm-white px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="food-title"><div class="mx-auto max-w-7xl"><div class="flex flex-col gap-4 border-b border-water/10 pb-6 sm:flex-row sm:items-end sm:justify-between"><div><p class="itaca-kicker">Sabores del destino</p><h2 id="food-title" class="mt-3 font-heading text-4xl font-bold text-water">Dónde comer durante tu visita</h2></div><a href="{% url 'places:place_list' destination_slug=destination.slug %}" class="text-sm font-bold text-forest underline decoration-forest/30 underline-offset-4">Ver todos los lugares</a></div><div class="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">{% for place in food_places %}{% include "places/partials/place_card.html" with place=place destination=destination %}{% endfor %}</div></div></section>
+  {% endif %}
+
+  {% if lodging_places %}
+  <section id="donde-dormir" class="scroll-mt-6 bg-white px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="sleep-title"><div class="mx-auto max-w-7xl"><p class="itaca-kicker">Haz una pausa</p><h2 id="sleep-title" class="mt-3 font-heading text-4xl font-bold text-water">Dónde quedarte</h2><div class="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">{% for place in lodging_places %}{% include "places/partials/place_card.html" with place=place destination=destination %}{% endfor %}</div></div></section>
+  {% endif %}
+
+  {% if related_routes or related_experiences or tourism_places %}
+  <section id="que-hacer" class="scroll-mt-6 bg-sand/35 px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="more-title"><div class="mx-auto max-w-7xl"><p class="itaca-kicker">Extiende la visita</p><h2 id="more-title" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Aprovecha el viaje</h2><p class="mt-4 text-lg text-ink/65">El evento puede ser solo el comienzo.</p>
+    {% if related_experiences %}<div class="mt-12"><h3 class="border-b border-water/10 pb-4 text-2xl font-bold text-water">Experiencias</h3><div class="mt-7 grid gap-7 md:grid-cols-2 xl:grid-cols-3">{% for experience in related_experiences %}{% include "experiences/partials/experience_card.html" with experience=experience destination=destination %}{% endfor %}</div></div>{% endif %}
+    {% if related_routes %}<div class="mt-14"><h3 class="border-b border-water/10 pb-4 text-2xl font-bold text-water">Rutas para seguir explorando</h3><div class="mt-7 grid gap-7 md:grid-cols-2 xl:grid-cols-3">{% for route in related_routes %}{% include "routes/partials/route_card.html" with route=route destination=destination %}{% endfor %}</div></div>{% endif %}
+    {% if tourism_places %}<div class="mt-14"><h3 class="border-b border-water/10 pb-4 text-2xl font-bold text-water">Lugares para conocer</h3><div class="mt-7 grid gap-7 md:grid-cols-2 xl:grid-cols-3">{% for place in tourism_places %}{% include "places/partials/place_card.html" with place=place destination=destination %}{% endfor %}</div></div>{% endif %}
+  </div></section>
+  {% endif %}
+
+  <section class="bg-white px-5 py-16 sm:px-8" aria-labelledby="share-title"><div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_auto] lg:items-center"><div><p class="itaca-kicker">Invita a alguien</p><h2 id="share-title" class="mt-3 font-heading text-4xl font-bold text-water">Comparte el evento</h2></div><div class="flex flex-wrap gap-3"><button type="button" data-copy-url="{{ share_url }}" data-copy-success="Enlace copiado" class="itaca-btn-primary">Copiar enlace</button><a href="{{ share_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="itaca-btn-ghost">WhatsApp</a><a href="{{ share_facebook_url }}" target="_blank" rel="noopener noreferrer" class="itaca-btn-ghost">Facebook</a><a href="{{ share_twitter_url }}" target="_blank" rel="noopener noreferrer" class="itaca-btn-ghost">X/Twitter</a></div></div></section>
+
+  <section class="border-t border-water/10 bg-warm-white px-5 py-10 sm:px-8" aria-labelledby="source-title"><div class="mx-auto max-w-7xl"><h2 id="source-title" class="text-lg font-bold text-water">Información del evento</h2><dl class="mt-5 grid gap-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+    <div><dt class="font-bold text-ink">Estado editorial</dt><dd class="mt-1 text-ink/65">{% if event.verification_status == "verified" %}✓ Información verificada{% else %}Información pendiente de verificación editorial.{% endif %}</dd></div>
+    {% if event.source_name %}<div><dt class="font-bold text-ink">Fuente</dt><dd class="mt-1 text-ink/65">{{ event.source_name }}</dd></div>{% endif %}
+    {% if event.last_verified_at %}<div><dt class="font-bold text-ink">Última actualización</dt><dd class="mt-1 text-ink/65">{{ event.last_verified_at|date:"j \d\e F \d\e Y" }}</dd></div>{% endif %}
+    {% if event.source_url %}<div><dt class="font-bold text-ink">Información original</dt><dd class="mt-1"><a href="{{ event.source_url }}" target="_blank" rel="noopener noreferrer" class="font-bold text-forest underline decoration-forest/30 underline-offset-4">Consultar fuente <span class="sr-only">(se abre en una pestaña nueva)</span></a></dd></div>{% endif %}
+  </dl></div></section>
+
+  {% if related_events %}<section class="bg-warm-white px-5 pb-20 sm:px-8"><div class="mx-auto max-w-7xl border-t border-water/10 pt-12"><p class="itaca-kicker">También en {{ destination.name }}</p><h2 class="mt-3 font-heading text-3xl font-bold text-water">Otros eventos</h2><div class="mt-8 grid gap-7 md:grid-cols-2 xl:grid-cols-3">{% for related_event in related_events %}{% include "events/partials/event_card.html" with event=related_event destination=destination %}{% endfor %}</div></div></section>{% endif %}
 </div>
 {% endblock %}

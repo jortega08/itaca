@@ -1,101 +1,166 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Ítaca — El viaje empieza aquí{% endblock %}
-
-{% block meta_description %}Descubre destinos, experiencias, alojamientos, restaurantes, eventos y planes locales en Colombia con Ítaca.{% endblock %}
-
 {% block content %}
-<section class="relative isolate flex min-h-[calc(88svh-4.5rem)] items-center overflow-hidden bg-water text-white" aria-label="Paisaje de sabana, agua y camino rural en Colombia">
-  <div class="absolute inset-0 -z-10 bg-cover bg-center hero-breathe" style="background-image: linear-gradient(90deg, rgba(13, 35, 64, 0.92) 0%, rgba(13, 35, 64, 0.76) 34%, rgba(47, 104, 79, 0.34) 68%, rgba(13, 35, 64, 0.08) 100%), url('{% static 'images/hero-llanos-villanueva.png' %}');"></div>
-  <div class="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-water/80 to-transparent"></div>
+<section class="relative isolate overflow-hidden bg-water text-white" aria-labelledby="home-heading">
+  <div class="absolute inset-0 -z-10 bg-cover bg-center hero-breathe" style="background-image: linear-gradient(90deg, rgba(13,35,64,.96) 0%, rgba(13,35,64,.78) 45%, rgba(13,35,64,.28) 100%), url('{% static 'images/hero-llanos-villanueva.png' %}');"></div>
+  <div class="itaca-container grid min-h-[37rem] items-center py-16 lg:min-h-[40rem] lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
+    <div class="max-w-3xl">
+      <p class="animate-fade-up text-xs font-bold uppercase tracking-[.18em] text-sun">Ítaca · El viaje empieza aquí <span class="hidden sm:inline">· Radar turístico de Colombia</span></p>
+      <h1 id="home-heading" class="mt-5 animate-fade-up-delay font-heading text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">Colombia siempre tiene algo pasando.</h1>
+      <p class="mt-6 max-w-2xl text-lg leading-8 text-white/80">Encuentra eventos, destinos y planes según el momento. Empieza por lo que ocurre ahora o arma una escapada para el próximo fin de semana.</p>
 
-  <div class="itaca-container grid gap-12 py-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(18rem,0.45fr)] lg:items-end lg:py-24">
-    <div class="max-w-2xl">
-      <p class="animate-fade-up text-xs font-bold uppercase text-sun">Plataforma turística colombiana</p>
-      <h1 class="mt-5 animate-fade-up-delay font-heading text-6xl font-bold leading-[0.95] sm:text-7xl lg:text-8xl">Ítaca</h1>
-      <p class="mt-5 animate-fade-up-delay text-2xl font-semibold text-white sm:text-3xl">El viaje empieza aquí</p>
-      <p class="mt-6 max-w-xl animate-fade-up-delay text-base leading-8 text-white/80 sm:text-lg">
-        El punto de partida para descubrir Colombia desde sus destinos locales.
-      </p>
-      <div class="mt-9 flex animate-fade-up-delay flex-col gap-3 sm:flex-row">
-        <a href="{% url 'destinations:destination_list' %}" class="itaca-btn-primary focus:ring-white focus:ring-offset-water">
-          Explorar destinos
-        </a>
-        <a href="{% url 'submissions:business_submission_create' %}" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/45 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white/12 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-water">
-          Registrar mi negocio
-        </a>
-      </div>
-    </div>
+      <form action="{% url 'core:global_search' %}" method="get" class="mt-9 max-w-2xl" role="search">
+        <label for="home-search" class="sr-only">Buscar en Ítaca</label>
+        <div class="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_22px_60px_rgba(0,0,0,.2)] sm:flex-row">
+          <input id="home-search" name="q" type="search" maxlength="120" required placeholder="Busca un evento, destino o plan" class="min-h-12 min-w-0 flex-1 rounded-xl border-0 bg-white px-4 text-base text-ink outline-none placeholder:text-ink/45 focus:ring-2 focus:ring-forest">
+          <button type="submit" class="itaca-btn-primary shrink-0">Buscar en Ítaca</button>
+        </div>
+      </form>
 
-    <div class="hidden max-w-sm justify-self-end border-l border-white/30 pl-7 lg:block">
-      <p class="text-xs font-bold uppercase text-sun">Guía local</p>
-      <p class="mt-4 text-2xl font-semibold leading-snug text-white">Destinos con cultura, naturaleza, gastronomía y rutas para viajar con contexto.</p>
-      <p class="mt-5 text-sm leading-7 text-white/70">Villanueva, Casanare abre el camino como primer destino piloto.</p>
+      <nav class="mt-5 flex flex-wrap gap-2" aria-label="Búsquedas sugeridas">
+        <a href="#este-fin-de-semana" class="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-bold text-white backdrop-blur transition hover:bg-white hover:text-water">Este fin de semana</a>
+        <a href="{% url 'core:global_search' %}?q=festival" class="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold transition hover:bg-white hover:text-water">Fiestas y festivales</a>
+        <a href="{% url 'core:global_search' %}?q=gastronomia" class="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold transition hover:bg-white hover:text-water">Gastronomía</a>
+        <a href="{% url 'core:global_search' %}?q=cultura" class="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold transition hover:bg-white hover:text-water">Cultura</a>
+        <a href="{% url 'core:global_search' %}?q=naturaleza" class="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold transition hover:bg-white hover:text-water">Naturaleza</a>
+      </nav>
     </div>
+    <aside class="hidden border-l border-white/25 pl-7 lg:block" aria-label="Orientación de descubrimiento">
+      <p class="text-xs font-bold uppercase text-sun">Viaja por el momento</p>
+      <p class="mt-4 font-heading text-2xl font-semibold leading-snug">Lo que ocurre hoy puede ser el inicio de tu próximo viaje.</p>
+    </aside>
   </div>
 </section>
 
-<section id="destinos" class="itaca-section">
-  <div class="mx-auto max-w-7xl">
-    <div class="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-end">
-      <div>
-        <p class="itaca-kicker">Destinos activos: {{ active_destinations_count }}</p>
-        <h2 class="mt-4 font-heading text-4xl font-bold leading-tight text-water sm:text-5xl">Destinos para empezar el viaje</h2>
+<div id="agenda">
+  {% if ongoing_events %}
+    <section class="bg-sun/20 px-5 py-14 sm:px-8 lg:py-20" aria-labelledby="happening-now-heading">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="itaca-kicker">Ahora mismo</p>
+            <h2 id="happening-now-heading" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Está pasando ahora</h2>
+          </div>
+          <p class="max-w-md text-sm leading-6 text-ink/65">Eventos que ya comenzaron y todavía puedes vivir.</p>
+        </div>
+        <div class="mt-9 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+          {% for event in ongoing_events %}
+            <div style="--destination-primary: {{ event.destination.primary_color|default:'#0B2E23' }}; --destination-secondary: {{ event.destination.secondary_color|default:'#E9D8B8' }};">
+              {% include "events/partials/event_card.html" with destination=event.destination temporal_label="Ocurriendo ahora" compact=True %}
+            </div>
+          {% endfor %}
+        </div>
       </div>
-      <div class="itaca-editorial-rule">
-        <p class="max-w-3xl text-lg leading-8 text-ink/70">
-          Explora ciudades y municipios de Colombia con una mirada local, cultural y cercana al territorio.
-        </p>
-      </div>
-    </div>
+    </section>
+  {% endif %}
 
-    {% if home_destinations %}
-      <div class="mt-14 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-        {% for destination in home_destinations %}
+  {% if weekend_events %}
+    <section id="este-fin-de-semana" class="itaca-section scroll-mt-24" aria-labelledby="weekend-heading">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <p class="itaca-kicker">{{ weekend_start|date:"j" }} — {{ weekend_end|date:"j \d\e F" }}</p>
+            <h2 id="weekend-heading" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Este fin de semana</h2>
+          </div>
+          <p class="max-w-lg text-base leading-7 text-ink/65">Una selección cercana en el calendario para decidir menos y viajar más.</p>
+        </div>
+        <div class="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-4">
+          {% for event in weekend_events %}
+            <div style="--destination-primary: {{ event.destination.primary_color|default:'#0B2E23' }}; --destination-secondary: {{ event.destination.secondary_color|default:'#E9D8B8' }};">
+              {% include "events/partials/event_card.html" with destination=event.destination temporal_label="Este fin de semana" compact=True %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{% if activity_destinations %}
+  <section id="explorar" class="itaca-section-soft scroll-mt-24" aria-labelledby="active-destinations-heading">
+    <div class="mx-auto max-w-7xl">
+      <div class="grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
+        <div>
+          <p class="itaca-kicker">Movimiento en el territorio</p>
+          <h2 id="active-destinations-heading" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Destinos con actividad</h2>
+        </div>
+        <p class="itaca-editorial-rule text-base leading-7 text-ink/65">Municipios y ciudades con eventos vigentes o próximos durante los siguientes 30 días.</p>
+      </div>
+      <div class="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+        {% for destination in activity_destinations %}
           {% include "destinations/partials/destination_card.html" with destination=destination %}
         {% endfor %}
       </div>
-      <div class="mt-10">
-        <a href="{% url 'destinations:destination_list' %}" class="itaca-btn-primary">
-          Ver todos los destinos
-        </a>
-      </div>
-    {% else %}
-      <div class="itaca-empty-state mt-12">
-        <p class="font-heading text-2xl font-bold text-water">Pronto agregaremos nuevos destinos colombianos a Ítaca.</p>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-ink/70">La plataforma ya está lista para crecer por ciudades y municipios, manteniendo la identidad local de cada territorio.</p>
-      </div>
-    {% endif %}
-  </div>
-</section>
-
-<section class="bg-water px-5 py-16 text-white sm:px-8 lg:py-20">
-  <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-    <div>
-      <p class="text-xs font-bold uppercase text-sun">Una sola plataforma, muchas identidades locales</p>
-      <h2 class="mt-4 max-w-xl font-heading text-3xl font-bold leading-tight sm:text-4xl">
-        Cada destino puede contar su propia historia.
-      </h2>
     </div>
-    <ul class="grid gap-5 text-base leading-7 text-white/75 sm:grid-cols-3">
-      <li class="border-t border-white/20 pt-5"><span class="block text-sm font-bold uppercase text-sun">Cultura</span><span class="mt-2 block">Relatos, historia y señales locales para viajar con más contexto.</span></li>
-      <li class="border-t border-white/20 pt-5"><span class="block text-sm font-bold uppercase text-sun">Territorio</span><span class="mt-2 block">Lugares, mapas y rutas organizadas desde cada municipio.</span></li>
-      <li class="border-t border-white/20 pt-5"><span class="block text-sm font-bold uppercase text-sun">Encuentro</span><span class="mt-2 block">Negocios y experiencias locales visibles sin perder revisión editorial.</span></li>
-    </ul>
+  </section>
+{% endif %}
+
+<section class="bg-water px-5 py-16 text-white sm:px-8 lg:py-20" aria-labelledby="regions-heading">
+  <div class="mx-auto max-w-7xl">
+    <div class="max-w-2xl">
+      <p class="text-xs font-bold uppercase tracking-[.18em] text-sun">Navegación territorial directa</p>
+      <h2 id="regions-heading" class="mt-4 font-heading text-4xl font-bold sm:text-5xl">Explora Colombia por región</h2>
+      <p class="mt-4 text-base leading-7 text-white/70">Entra por el territorio que te inspira, sin recorrer jerarquías innecesarias.</p>
+    </div>
+    <div class="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-2 lg:grid-cols-3">
+      {% for region in regions %}
+        <a href="{% url 'destinations:destination_list' %}?region={{ region.value }}" class="group min-h-52 bg-water p-7 transition hover:bg-forest focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sun">
+          <p class="text-xs font-bold uppercase text-sun">{{ region.destinations_count }} destino{{ region.destinations_count|pluralize:"s" }} · {{ region.events_count }} evento{{ region.events_count|pluralize:"s" }}</p>
+          <h3 class="mt-4 font-heading text-3xl font-bold">{{ region.label }}</h3>
+          <p class="mt-3 text-sm leading-6 text-white/65">{{ region.description }}</p>
+          <span class="mt-6 inline-flex text-sm font-bold text-white group-hover:text-sun">Explorar región →</span>
+        </a>
+      {% endfor %}
+    </div>
   </div>
 </section>
 
-<section id="registrar-negocio" class="itaca-section-soft">
+{% if upcoming_events %}
+  <section class="itaca-section" aria-labelledby="upcoming-heading">
+    <div class="mx-auto max-w-7xl">
+      <div>
+        <p class="itaca-kicker">Próximos 30 días</p>
+        <h2 id="upcoming-heading" class="mt-3 font-heading text-4xl font-bold text-water sm:text-5xl">Lo que viene</h2>
+      </div>
+      <div class="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-4">
+        {% for event in upcoming_events %}
+          <div style="--destination-primary: {{ event.destination.primary_color|default:'#0B2E23' }}; --destination-secondary: {{ event.destination.secondary_color|default:'#E9D8B8' }};">
+            {% include "events/partials/event_card.html" with destination=event.destination temporal_label="Próximamente" compact=True %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% elif not has_temporal_events %}
+  <section class="itaca-section" aria-labelledby="timeless-heading">
+    <div class="mx-auto max-w-7xl">
+      <p class="itaca-kicker">Planes que no dependen del calendario</p>
+      <h2 id="timeless-heading" class="mt-3 font-heading text-4xl font-bold text-water">Siempre hay una forma de empezar</h2>
+      <div class="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+        {% for route in fallback_routes %}
+          <div style="--destination-primary: {{ route.destination.primary_color|default:'#0B2E23' }}; --destination-accent: {{ route.destination.accent_color|default:'#F2B84B' }};">
+            {% include "routes/partials/route_card.html" with destination=route.destination %}
+          </div>
+        {% endfor %}
+        {% for experience in fallback_experiences %}
+          <div style="--destination-primary: {{ experience.destination.primary_color|default:'#0B2E23' }}; --destination-accent: {{ experience.destination.accent_color|default:'#F2B84B' }};">
+            {% include "experiences/partials/experience_card.html" with destination=experience.destination %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<section class="itaca-section-soft">
   <div class="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
     <div class="max-w-2xl">
-      <p class="itaca-kicker">Solicitud pública</p>
-      <h2 class="mt-4 font-heading text-3xl font-bold leading-tight text-water sm:text-4xl">Los negocios locales ya pueden solicitar aparecer en Ítaca.</h2>
-      <p class="mt-4 max-w-xl text-base leading-7 text-ink/70">La revisión editorial ayuda a que cada ficha se publique con información clara y confiable.</p>
+      <p class="itaca-kicker">Haz visible tu territorio</p>
+      <h2 class="mt-3 font-heading text-3xl font-bold text-water sm:text-4xl">¿Tienes un negocio turístico local?</h2>
+      <p class="mt-4 text-base leading-7 text-ink/65">Solicita su publicación en Ítaca. Cada propuesta pasa por revisión editorial antes de aparecer.</p>
     </div>
-    <a href="{% url 'submissions:business_submission_create' %}" class="itaca-btn-editorial">
-      Registrar mi negocio
-    </a>
+    <a href="{% url 'submissions:business_submission_create' %}" class="itaca-btn-editorial">Registrar mi negocio</a>
   </div>
 </section>
 {% endblock %}

@@ -1,7 +1,6 @@
-from datetime import date
-
 from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
 from apps.core.seo import (
@@ -25,11 +24,43 @@ class DestinationListView(ListView):
     context_object_name = "destinations"
 
     def get_queryset(self):
-        return Destination.objects.filter(is_active=True).order_by("-is_featured", "name")
+        queryset = Destination.objects.filter(is_active=True)
+        self.query = self.request.GET.get("q", "").strip()[:120]
+        self.region = self.request.GET.get("region", "").strip()
+        self.department = self.request.GET.get("department", "").strip()[:120]
+
+        valid_regions = {value for value, _label in Destination.Region.choices}
+        if self.region not in valid_regions:
+            self.region = ""
+        if self.query:
+            queryset = queryset.filter(
+                Q(name__icontains=self.query)
+                | Q(department__icontains=self.query)
+                | Q(short_description__icontains=self.query)
+                | Q(tourism_slogan__icontains=self.query)
+            )
+        if self.region:
+            queryset = queryset.filter(region=self.region)
+        if self.department:
+            queryset = queryset.filter(department__iexact=self.department)
+        return queryset.order_by("-is_featured", "name")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["active_destinations_count"] = self.get_queryset().count()
+        context["active_destinations_count"] = len(context["destinations"])
+        context["destination_filters"] = {
+            "q": self.query,
+            "region": self.region,
+            "department": self.department,
+        }
+        context["region_choices"] = Destination.Region.choices
+        context["department_choices"] = list(
+            Destination.objects.filter(is_active=True)
+            .exclude(department="")
+            .order_by("department")
+            .values_list("department", flat=True)
+            .distinct()
+        )
         title = "Destinos en Ítaca — Explora Colombia"
         description = (
             "Explora destinos colombianos en Ítaca y descubre ciudades, municipios, "
@@ -177,7 +208,7 @@ class DestinationDetailView(DetailView):
             .select_related("category")
             .order_by("-is_featured", "name")[:3]
         )
-        today = date.today()
+        today = timezone.localdate()
         context["upcoming_events"] = (
             Event.objects.filter(destination=destination, is_active=True)
             .filter(Q(end_date__gte=today) | Q(end_date__isnull=True, start_date__gte=today))

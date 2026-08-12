@@ -1,34 +1,59 @@
 {% extends "base.html" %}
 
-{% block title %}Destinos en Ítaca — Explora Colombia{% endblock %}
-
-{% block meta_description %}Explora destinos colombianos en Ítaca y descubre ciudades, municipios, cultura, naturaleza, alojamientos, restaurantes y experiencias locales.{% endblock %}
-
 {% block content %}
-<section class="bg-water px-5 py-16 text-white sm:px-8 lg:py-20">
-  <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-end">
+<section class="bg-water px-5 py-14 text-white sm:px-8 lg:py-20">
+  <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
     <div>
-      <p class="text-xs font-bold uppercase text-sun">Destinos activos: {{ active_destinations_count }}</p>
+      <p class="text-xs font-bold uppercase tracking-[.18em] text-sun">Explora Colombia</p>
       <h1 class="mt-4 font-heading text-5xl font-bold leading-tight sm:text-6xl">Destinos en Ítaca</h1>
     </div>
-    <p class="max-w-3xl border-l border-white/25 pl-6 text-lg leading-8 text-white/80">
-      Explora ciudades y municipios de Colombia desde una guía turística que combina territorio, cultura y planes locales.
-    </p>
+    <p class="max-w-3xl border-l border-white/25 pl-6 text-lg leading-8 text-white/80">Busca directamente por región, departamento o nombre. El territorio está disponible sin pasos intermedios obligatorios.</p>
   </div>
+</section>
+
+<section class="border-b border-water/10 bg-sand/35 px-5 py-6 sm:px-8" aria-label="Filtros de destinos">
+  <form method="get" action="{% url 'destinations:destination_list' %}" class="mx-auto grid max-w-7xl gap-4 md:grid-cols-[1.2fr_.8fr_.8fr_auto] md:items-end">
+    <div>
+      <label for="destination-query" class="mb-2 block text-xs font-bold uppercase text-water">Nombre o palabra clave</label>
+      <input id="destination-query" name="q" value="{{ destination_filters.q }}" maxlength="120" type="search" placeholder="Ejemplo: Villanueva" class="min-h-12 w-full rounded-xl border border-water/15 bg-white px-4 text-ink outline-none focus:ring-2 focus:ring-forest">
+    </div>
+    <div>
+      <label for="destination-region" class="mb-2 block text-xs font-bold uppercase text-water">Región</label>
+      <select id="destination-region" name="region" class="min-h-12 w-full rounded-xl border border-water/15 bg-white px-4 text-ink outline-none focus:ring-2 focus:ring-forest">
+        <option value="">Todas las regiones</option>
+        {% for value, label in region_choices %}<option value="{{ value }}" {% if destination_filters.region == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="destination-department" class="mb-2 block text-xs font-bold uppercase text-water">Departamento</label>
+      <select id="destination-department" name="department" class="min-h-12 w-full rounded-xl border border-water/15 bg-white px-4 text-ink outline-none focus:ring-2 focus:ring-forest">
+        <option value="">Todos</option>
+        {% for department in department_choices %}<option value="{{ department }}" {% if destination_filters.department == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="itaca-btn-primary">Filtrar</button>
+  </form>
 </section>
 
 <section class="itaca-section" aria-label="Listado de destinos activos">
   <div class="mx-auto max-w-7xl">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <p class="itaca-kicker">{{ active_destinations_count }} destino{{ active_destinations_count|pluralize:"s" }}</p>
+      {% if destination_filters.q or destination_filters.region or destination_filters.department %}<a href="{% url 'destinations:destination_list' %}" class="text-sm font-bold text-forest underline underline-offset-4">Limpiar filtros</a>{% endif %}
+    </div>
     {% if destinations %}
       <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-        {% for destination in destinations %}
-          {% include "destinations/partials/destination_card.html" with destination=destination %}
-        {% endfor %}
+        {% for destination in destinations %}{% include "destinations/partials/destination_card.html" with destination=destination %}{% endfor %}
       </div>
     {% else %}
       <div class="itaca-empty-state">
-        <p class="font-heading text-2xl font-bold text-water">Todavía no hay destinos disponibles. Muy pronto empezará el viaje.</p>
-        <p class="mt-3 max-w-2xl text-base leading-7 text-ink/70">Ítaca está preparada para sumar destinos colombianos sin perder la identidad propia de cada territorio.</p>
+        {% if destination_filters.q or destination_filters.region or destination_filters.department %}
+          <p class="font-heading text-2xl font-bold text-water">No encontramos destinos con estos filtros.</p>
+          <p class="mt-3 max-w-2xl text-base leading-7 text-ink/70">Prueba otra región, departamento o palabra clave.</p>
+        {% else %}
+          <p class="font-heading text-2xl font-bold text-water">Todavía no hay destinos disponibles. Muy pronto empezará el viaje.</p>
+          <p class="mt-3 max-w-2xl text-base leading-7 text-ink/70">Ítaca está preparada para sumar territorios de toda Colombia.</p>
+        {% endif %}
       </div>
     {% endif %}
   </div>

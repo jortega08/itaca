@@ -17,9 +17,18 @@ def destination_image_upload_to(instance, filename):
 
 
 class Destination(models.Model):
+    class Region(models.TextChoices):
+        ANDEAN = "andina", "Región Andina"
+        CARIBBEAN = "caribe", "Región Caribe"
+        PACIFIC = "pacifica", "Región Pacífica"
+        ORINOQUIA = "orinoquia", "Orinoquía"
+        AMAZON = "amazonia", "Amazonía"
+        INSULAR = "insular", "Región Insular"
+
     name = models.CharField(max_length=160)
     slug = models.SlugField(max_length=190, unique=True, blank=True)
     department = models.CharField(max_length=120)
+    region = models.CharField(max_length=20, choices=Region.choices, blank=True)
     country = models.CharField(max_length=80, default="Colombia")
     short_description = models.CharField(max_length=280, blank=True)
     description = models.TextField(blank=True)

@@ -1,9 +1,11 @@
-from datetime import date, time, timedelta
+from datetime import time, timedelta
 
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
+from apps.core.dates import get_current_or_next_weekend_window
 from apps.destinations.models import Destination
-from apps.events.models import Event
+from apps.events.models import Event, EventDay, EventProgramItem
 from apps.experiences.models import Experience
 from apps.places.models import (
     Category,
@@ -27,6 +29,8 @@ class Command(BaseCommand):
             "place_highlights": 0,
             "place_review_sources": 0,
             "events": 0,
+            "event_days": 0,
+            "event_program_items": 0,
             "routes": 0,
             "route_stops": 0,
             "experiences": 0,
@@ -39,6 +43,8 @@ class Command(BaseCommand):
             "place_highlights": 0,
             "place_review_sources": 0,
             "events": 0,
+            "event_days": 0,
+            "event_program_items": 0,
             "routes": 0,
             "route_stops": 0,
             "experiences": 0,
@@ -49,6 +55,7 @@ class Command(BaseCommand):
             defaults={
                 "name": "Villanueva",
                 "department": "Casanare",
+                "region": Destination.Region.ORINOQUIA,
                 "country": "Colombia",
                 "tourism_slogan": "El viaje empieza en el sur de Casanare",
                 "short_description": (
@@ -73,7 +80,7 @@ class Command(BaseCommand):
         categories = self._seed_categories(created, updated)
         services = self._seed_services(created, updated)
         places = self._seed_places(villanueva, categories, services, created, updated)
-        self._seed_events(villanueva, created, updated)
+        self._seed_events(villanueva, places, created, updated)
         self._seed_routes(villanueva, places, created, updated)
         self._seed_experiences(villanueva, places, created, updated)
 
@@ -86,6 +93,8 @@ class Command(BaseCommand):
             "place_highlights",
             "place_review_sources",
             "events",
+            "event_days",
+            "event_program_items",
             "routes",
             "route_stops",
             "experiences",
@@ -547,22 +556,28 @@ class Command(BaseCommand):
             )
             _count(created, updated, "place_review_sources", was_created)
 
-    def _seed_events(self, destination, created, updated):
+    def _seed_events(self, destination, places, created, updated):
         # Eventos ficticios de desarrollo. No representan programación oficial.
         # Las coordenadas son aproximadas y se usan solo para validar la agenda local.
-        today = date.today()
+        today = timezone.localdate()
+        weekend_start, weekend_end = get_current_or_next_weekend_window(today)
         event_data = [
             {
                 "title": "Festival Local de Sabores Llaneros",
                 "slug": "festival-local-de-sabores-llaneros",
                 "category": Event.Category.GASTRONOMY,
+                "subtitle": "Tres días ficticios para saborear, encontrarse y recorrer Villanueva.",
+                "short_intro": (
+                    "Una celebración de desarrollo que convierte la agenda gastronómica "
+                    "en punto de partida para explorar el destino."
+                ),
                 "short_description": "Evento ficticio para probar agenda gastronómica local.",
                 "description": (
                     "Programación ficticia de desarrollo con muestras de cocina, "
                     "sabores locales y encuentros comunitarios."
                 ),
                 "start_date": today + timedelta(days=18),
-                "end_date": today + timedelta(days=19),
+                "end_date": today + timedelta(days=20),
                 "start_time": time(10, 0),
                 "end_time": time(18, 0),
                 "location_name": "Plazoleta ficticia de sabores",
@@ -574,8 +589,108 @@ class Command(BaseCommand):
                 "contact_whatsapp": "+57 300 200 0001",
                 "contact_email": "eventos-demo@itaca.local",
                 "website_url": "https://example.com/eventos/sabores-llaneros",
+                "ticket_url": "",
                 "instagram_url": "https://www.instagram.com/",
+                "is_free": True,
+                "recommended_for": "Familias, parejas y amantes de la gastronomía",
+                "practical_info": (
+                    "Lleva hidratación y protección solar. Confirma los horarios antes "
+                    "de desplazarte: todo el contenido de esta semilla es ficticio."
+                ),
+                "transport_info": "Punto ficticio accesible desde el centro del municipio.",
+                "parking_info": "Parqueadero ficticio sujeto a disponibilidad.",
+                "accessibility_info": "Zona principal ficticia a nivel y con acceso peatonal.",
+                "source_name": "Organización ficticia del evento",
+                "source_url": "https://example.com/fuente/festival-sabores-llaneros",
+                "last_verified_at": timezone.now(),
+                "verification_status": Event.VerificationStatus.PENDING,
                 "is_featured": True,
+                "program": [
+                    {
+                        "day_offset": 0,
+                        "day_title": "Día de apertura",
+                        "title": "Apertura del festival",
+                        "start_time": time(9, 0),
+                        "venue_name": "Plazoleta ficticia de sabores",
+                        "category": EventProgramItem.Category.CULTURAL,
+                    },
+                    {
+                        "day_offset": 0,
+                        "day_title": "Día de apertura",
+                        "title": "Muestra de cocina llanera",
+                        "start_time": time(11, 0),
+                        "place_slug": "restaurante-sabor-de-itaca",
+                        "category": EventProgramItem.Category.GASTRONOMY,
+                    },
+                    {
+                        "day_offset": 0,
+                        "day_title": "Día de apertura",
+                        "title": "Concierto de bienvenida",
+                        "start_time": time(20, 0),
+                        "venue_name": "Tarima ficticia principal",
+                        "performer": "Agrupación ficticia del llano",
+                        "category": EventProgramItem.Category.MUSIC,
+                        "is_featured": True,
+                    },
+                    {
+                        "day_offset": 1,
+                        "day_title": "Día de sabores",
+                        "title": "Mercado de productores",
+                        "start_time": time(8, 0),
+                        "venue_name": "Corredor gastronómico ficticio",
+                        "category": EventProgramItem.Category.GASTRONOMY,
+                    },
+                    {
+                        "day_offset": 1,
+                        "day_title": "Día de sabores",
+                        "title": "Taller familiar de cacao",
+                        "start_time": time(10, 30),
+                        "venue_name": "Aula taller ficticia",
+                        "category": EventProgramItem.Category.FAMILY,
+                    },
+                    {
+                        "day_offset": 1,
+                        "day_title": "Día de sabores",
+                        "title": "Desfile de cocinas locales",
+                        "start_time": time(15, 0),
+                        "venue_name": "Avenida principal ficticia",
+                        "category": EventProgramItem.Category.PARADE,
+                        "is_featured": True,
+                    },
+                    {
+                        "day_offset": 1,
+                        "day_title": "Día de sabores",
+                        "title": "Noche de música y tradición",
+                        "start_time": time(20, 0),
+                        "venue_name": "Tarima ficticia principal",
+                        "performer": "Invitados ficticios",
+                        "category": EventProgramItem.Category.MUSIC,
+                    },
+                    {
+                        "day_offset": 2,
+                        "day_title": "Día de cierre",
+                        "title": "Caminata al mercado",
+                        "start_time": time(8, 30),
+                        "venue_name": "Punto de encuentro ficticio",
+                        "category": EventProgramItem.Category.FAMILY,
+                    },
+                    {
+                        "day_offset": 2,
+                        "day_title": "Día de cierre",
+                        "title": "Conversatorio de memoria culinaria",
+                        "start_time": time(11, 0),
+                        "venue_name": "Auditorio ficticio",
+                        "category": EventProgramItem.Category.ACADEMIC,
+                    },
+                    {
+                        "day_offset": 2,
+                        "day_title": "Día de cierre",
+                        "title": "Acto de clausura",
+                        "start_time": time(17, 0),
+                        "venue_name": "Tarima ficticia principal",
+                        "category": EventProgramItem.Category.CULTURAL,
+                    },
+                ],
             },
             {
                 "title": "Encuentro Cultural Ítaca",
@@ -586,8 +701,8 @@ class Command(BaseCommand):
                     "Evento semilla ficticio para validar páginas de detalle, "
                     "filtros por cultura y próximos eventos por destino."
                 ),
-                "start_date": today + timedelta(days=32),
-                "end_date": None,
+                "start_date": today - timedelta(days=1),
+                "end_date": today + timedelta(days=1),
                 "start_time": time(16, 0),
                 "end_time": time(21, 0),
                 "location_name": "Casa cultural ficticia",
@@ -611,8 +726,8 @@ class Command(BaseCommand):
                     "Dato semilla ficticio para probar comercio local dentro de la agenda "
                     "pública de un destino."
                 ),
-                "start_date": today + timedelta(days=11),
-                "end_date": None,
+                "start_date": weekend_start,
+                "end_date": weekend_end,
                 "start_time": time(8, 0),
                 "end_time": time(14, 0),
                 "location_name": "Parque de mercado ficticio",
@@ -636,7 +751,7 @@ class Command(BaseCommand):
                     "Recorrido ficticio de desarrollo pensado para probar fechas, "
                     "ubicación, contacto y agenda territorial."
                 ),
-                "start_date": today + timedelta(days=45),
+                "start_date": today + timedelta(days=25),
                 "end_date": None,
                 "start_time": time(6, 30),
                 "end_time": time(10, 30),
@@ -655,12 +770,14 @@ class Command(BaseCommand):
         ]
 
         for item in event_data:
-            _, was_created = Event.objects.update_or_create(
+            event, was_created = Event.objects.update_or_create(
                 destination=destination,
                 slug=item["slug"],
                 defaults={
                     "title": item["title"],
                     "category": item["category"],
+                    "subtitle": item.get("subtitle", ""),
+                    "short_intro": item.get("short_intro", ""),
                     "short_description": item["short_description"],
                     "description": item["description"],
                     "start_date": item["start_date"],
@@ -676,12 +793,80 @@ class Command(BaseCommand):
                     "contact_whatsapp": item["contact_whatsapp"],
                     "contact_email": item["contact_email"],
                     "website_url": item["website_url"],
+                    "ticket_url": item.get("ticket_url", ""),
                     "instagram_url": item["instagram_url"],
+                    "is_free": item.get("is_free"),
+                    "recommended_for": item.get("recommended_for", ""),
+                    "practical_info": item.get("practical_info", ""),
+                    "transport_info": item.get("transport_info", ""),
+                    "parking_info": item.get("parking_info", ""),
+                    "accessibility_info": item.get("accessibility_info", ""),
+                    "source_name": item.get("source_name", ""),
+                    "source_url": item.get("source_url", ""),
+                    "last_verified_at": item.get("last_verified_at"),
+                    "verification_status": item.get(
+                        "verification_status", Event.VerificationStatus.DRAFT
+                    ),
                     "is_featured": item["is_featured"],
                     "is_active": True,
                 },
             )
             _count(created, updated, "events", was_created)
+            self._seed_event_program(
+                event,
+                item.get("program", []),
+                places,
+                created,
+                updated,
+            )
+
+    def _seed_event_program(self, event, program, places, created, updated):
+        days = {}
+        for item_order, item in enumerate(program, start=1):
+            day_date = event.start_date + timedelta(days=item["day_offset"])
+            if day_date not in days:
+                day_order = len(days) + 1
+                day, was_created = EventDay.objects.update_or_create(
+                    event=event,
+                    order=day_order,
+                    defaults={
+                        "date": day_date,
+                        "title": item["day_title"],
+                        "description": "Programación ficticia para validar la superlanding.",
+                        "is_active": True,
+                    },
+                )
+                days[day_date] = day
+                _count(created, updated, "event_days", was_created)
+
+            day = days[day_date]
+            day_item_order = sum(
+                1
+                for previous in program[:item_order]
+                if previous["day_offset"] == item["day_offset"]
+            )
+            place = places.get(item.get("place_slug"))
+            _, was_created = EventProgramItem.objects.update_or_create(
+                event_day=day,
+                order=day_item_order,
+                defaults={
+                    "title": item["title"],
+                    "description": item.get(
+                        "description", "Actividad ficticia de la programación semilla."
+                    ),
+                    "start_time": item.get("start_time"),
+                    "end_time": item.get("end_time"),
+                    "venue_name": item.get("venue_name", ""),
+                    "address": item.get("address", ""),
+                    "place": place,
+                    "external_map_url": item.get("external_map_url", ""),
+                    "performer": item.get("performer", ""),
+                    "category": item.get("category", EventProgramItem.Category.OTHER),
+                    "is_featured": item.get("is_featured", False),
+                    "is_active": True,
+                },
+            )
+            _count(created, updated, "event_program_items", was_created)
 
     def _seed_routes(self, destination, places, created, updated):
         # Rutas ficticias de desarrollo. No representan planes oficiales.

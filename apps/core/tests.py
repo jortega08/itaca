@@ -1,15 +1,20 @@
 import json
 import re
+from datetime import date, timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.management import call_command
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from apps.core.dates import get_current_or_next_weekend_window
 from apps.destinations.models import Destination
 from apps.events.models import Event
 from apps.experiences.models import Experience
-from apps.places.models import Place, PlaceExternalReviewSource, PlaceHighlight
+from apps.places.models import Category, Place, PlaceExternalReviewSource, PlaceHighlight
 from apps.routes.models import Route, RouteStop
 
 
@@ -25,10 +30,16 @@ class HomeViewTests(TestCase):
         self.assertContains(response, "Ítaca")
 
     def test_home_shows_active_destinations(self):
-        Destination.objects.create(
+        destination = Destination.objects.create(
             name="Villanueva",
             department="Casanare",
             short_description="Destino activo de prueba.",
+            is_active=True,
+        )
+        Event.objects.create(
+            destination=destination,
+            title="Agenda activa",
+            start_date=date.today() + timedelta(days=7),
             is_active=True,
         )
 
@@ -53,12 +64,260 @@ class HomeViewTests(TestCase):
         html = response.content.decode()
         schema = _extract_json_ld(response)
 
-        self.assertIn("<title>Ítaca — El viaje empieza aquí</title>", html)
+        self.assertIn(
+            "<title>Ítaca — Eventos, destinos y planes para viajar por Colombia</title>",
+            html,
+        )
         self.assertIn('name="description"', html)
         self.assertIn('<link rel="canonical" href="http://testserver/">', html)
         self.assertIn('property="og:title"', html)
         self.assertEqual(schema["@context"], "https://schema.org")
         self.assertEqual(schema["@type"], "WebSite")
+
+
+class WeekendWindowTests(TestCase):
+    def test_monday_uses_next_friday_to_sunday(self):
+        self.assertEqual(
+            get_current_or_next_weekend_window(date(2026, 8, 10)),
+            (date(2026, 8, 14), date(2026, 8, 16)),
+        )
+
+    def test_friday_uses_current_weekend(self):
+        self.assertEqual(
+            get_current_or_next_weekend_window(date(2026, 8, 14)),
+            (date(2026, 8, 14), date(2026, 8, 16)),
+        )
+
+    def test_thursday_uses_next_friday_to_sunday(self):
+        self.assertEqual(
+            get_current_or_next_weekend_window(date(2026, 8, 13)),
+            (date(2026, 8, 14), date(2026, 8, 16)),
+        )
+
+    def test_saturday_uses_current_weekend(self):
+        self.assertEqual(
+            get_current_or_next_weekend_window(date(2026, 8, 15)),
+            (date(2026, 8, 14), date(2026, 8, 16)),
+        )
+
+    def test_sunday_uses_current_weekend(self):
+        self.assertEqual(
+            get_current_or_next_weekend_window(date(2026, 8, 16)),
+            (date(2026, 8, 14), date(2026, 8, 16)),
+        )
+
+
+class HomeDiscoveryTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.destination = Destination.objects.create(
+            name="Destino Radar",
+            department="Casanare",
+            region=Destination.Region.ORINOQUIA,
+            is_active=True,
+        )
+        cls.other_destination = Destination.objects.create(
+            name="Destino Caribe",
+            department="Bolívar",
+            region=Destination.Region.CARIBBEAN,
+            is_active=True,
+        )
+        cls.quiet_destination = Destination.objects.create(
+            name="Destino sin agenda",
+            department="Boyacá",
+            region=Destination.Region.ANDEAN,
+            is_active=True,
+        )
+        fixed_today = date(2026, 8, 12)
+        friday, sunday = get_current_or_next_weekend_window(fixed_today)
+        cls.ongoing = Event.objects.create(
+            destination=cls.destination,
+            title="Evento en curso",
+            start_date=fixed_today - timedelta(days=1),
+            end_date=fixed_today + timedelta(days=1),
+            is_active=True,
+        )
+        for title, start, end in (
+            ("Cruza desde el jueves", friday - timedelta(days=1), friday),
+            ("Cruza hasta el lunes", sunday, sunday + timedelta(days=1)),
+            ("Cubre todo el fin de semana", friday, sunday),
+        ):
+            Event.objects.create(
+                destination=cls.destination,
+                title=title,
+                start_date=start,
+                end_date=end,
+                is_active=True,
+            )
+        cls.upcoming = Event.objects.create(
+            destination=cls.other_destination,
+            title="Evento posterior",
+            start_date=sunday + timedelta(days=3),
+            is_active=True,
+        )
+        Event.objects.create(
+            destination=cls.destination,
+            title="Evento inactivo",
+            start_date=friday,
+            is_active=False,
+        )
+        Event.objects.create(
+            destination=cls.destination,
+            title="Evento finalizado",
+            start_date=fixed_today - timedelta(days=8),
+            end_date=fixed_today - timedelta(days=5),
+            is_active=True,
+        )
+        Event.objects.create(
+            destination=cls.destination,
+            title="No alcanza el viernes",
+            start_date=friday - timedelta(days=11),
+            end_date=friday - timedelta(days=8),
+            is_active=True,
+        )
+
+    @patch("apps.core.views.timezone.localdate", return_value=date(2026, 8, 12))
+    def test_home_prioritizes_temporal_groups_without_duplicates(self, _localdate):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([event.title for event in response.context["ongoing_events"]], ["Evento en curso"])
+        self.assertEqual(len(response.context["weekend_events"]), 3)
+        self.assertEqual([event.title for event in response.context["upcoming_events"]], ["Evento posterior"])
+        displayed_ids = [
+            event.pk
+            for group in ("ongoing_events", "weekend_events", "upcoming_events")
+            for event in response.context[group]
+        ]
+        self.assertEqual(len(displayed_ids), len(set(displayed_ids)))
+        self.assertNotContains(response, "Evento inactivo")
+        self.assertNotContains(response, "Evento finalizado")
+        self.assertNotContains(response, "No alcanza el viernes")
+
+    def test_event_overlap_queryset_includes_all_three_intersections(self):
+        friday = date(2026, 8, 14)
+        sunday = date(2026, 8, 16)
+        titles = set(
+            Event.objects.active()
+            .overlapping(friday, sunday)
+            .values_list("title", flat=True)
+        )
+
+        self.assertTrue(
+            {"Cruza desde el jueves", "Cruza hasta el lunes", "Cubre todo el fin de semana"}.issubset(titles)
+        )
+        self.assertNotIn("No alcanza el viernes", titles)
+
+    @patch("apps.core.views.timezone.localdate", return_value=date(2026, 8, 12))
+    def test_home_exposes_six_regions_and_activity_counts(self, _localdate):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(len(response.context["regions"]), 6)
+        self.assertContains(response, "Destinos con actividad")
+        self.assertContains(response, "Explora Colombia por región")
+        activity_destinations = {
+            destination.name: destination.upcoming_events_count
+            for destination in response.context["activity_destinations"]
+        }
+        self.assertEqual(activity_destinations["Destino Radar"], 4)
+        self.assertEqual(activity_destinations["Destino Caribe"], 1)
+        self.assertNotIn("Destino sin agenda", activity_destinations)
+
+    @patch("apps.core.views.timezone.localdate", return_value=date(2026, 8, 12))
+    def test_home_uses_bounded_queries(self, _localdate):
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(len(queries), 7)
+
+
+class GlobalSearchTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.destination = Destination.objects.create(
+            name="Villanueva Cultural",
+            department="Casanare",
+            region=Destination.Region.ORINOQUIA,
+            is_active=True,
+        )
+        cls.category = Category.objects.create(name="Cultura", slug="cultura", is_active=True)
+        Event.objects.create(
+            destination=cls.destination,
+            title="Festival Cultural",
+            start_date=date(2026, 9, 1),
+            is_active=True,
+        )
+        Place.objects.create(
+            destination=cls.destination,
+            category=cls.category,
+            name="Casa Cultural",
+            is_active=True,
+        )
+        Route.objects.create(
+            destination=cls.destination,
+            title="Ruta Cultural",
+            is_active=True,
+        )
+        Experience.objects.create(
+            destination=cls.destination,
+            title="Experiencia Cultural",
+            is_active=True,
+        )
+        Event.objects.create(
+            destination=cls.destination,
+            title="Festival Cultural Oculto",
+            start_date=date(2026, 9, 2),
+            is_active=False,
+        )
+        Route.objects.create(
+            destination=cls.destination,
+            title="Ruta Cultural Oculta",
+            is_active=False,
+        )
+
+    def test_search_groups_active_content(self):
+        response = self.client.get(reverse("core:global_search"), {"q": "Cultural"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Festival Cultural")
+        self.assertContains(response, "Villanueva Cultural")
+        self.assertContains(response, "Casa Cultural")
+        self.assertContains(response, "Ruta Cultural")
+        self.assertContains(response, "Experiencia Cultural")
+        self.assertNotContains(response, "Festival Cultural Oculto")
+        self.assertNotContains(response, "Ruta Cultural Oculta")
+        self.assertEqual(len(response.context["event_results"]), 1)
+        self.assertEqual(len(response.context["destination_results"]), 1)
+        self.assertEqual(len(response.context["place_results"]), 1)
+        self.assertEqual(len(response.context["route_results"]), 1)
+        self.assertEqual(len(response.context["experience_results"]), 1)
+
+    def test_empty_search_does_not_query_catalogs(self):
+        with self.assertNumQueries(0):
+            response = self.client.get(reverse("core:global_search"))
+
+        self.assertContains(response, "¿Qué quieres descubrir?")
+
+    def test_query_without_searchable_token_does_not_return_catalogs(self):
+        response = self.client.get(reverse("core:global_search"), {"q": "🔥"})
+
+        self.assertEqual(response.context["total_results"], 0)
+        self.assertContains(response, "No encontramos coincidencias")
+
+    def test_search_is_noindex_and_has_stable_canonical(self):
+        response = self.client.get(reverse("core:global_search"), {"q": "Cultural"})
+        html = response.content.decode()
+
+        self.assertIn('<meta name="robots" content="noindex,follow">', html)
+        self.assertIn('<link rel="canonical" href="http://testserver/buscar/">', html)
+
+    def test_search_uses_one_bounded_query_per_catalog(self):
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(reverse("core:global_search"), {"q": "Cultural"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(len(queries), 5)
 
 
 class HealthcheckTests(TestCase):
@@ -74,7 +333,7 @@ class HealthcheckTests(TestCase):
         self.assertEqual(response.json(), {"status": "ok"})
 
     def test_public_operational_routes_still_respond(self):
-        for url in ("/", "/sitemap.xml", "/robots.txt"):
+        for url in ("/", "/buscar/", "/sitemap.xml", "/robots.txt"):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
@@ -179,6 +438,16 @@ class SeedItacaBaseCommandTests(TestCase):
         destination = Destination.objects.get(slug="villanueva-casanare")
 
         self.assertEqual(Event.objects.filter(destination=destination).count(), 4)
+
+    def test_seed_creates_temporal_home_examples(self):
+        self.run_seed()
+        today = date.today()
+        weekend_start, weekend_end = get_current_or_next_weekend_window(today)
+
+        self.assertTrue(Event.objects.active().overlapping(today, today).exists())
+        self.assertTrue(
+            Event.objects.active().overlapping(weekend_start, weekend_end).exists()
+        )
 
     def test_seed_creates_development_routes_with_stops(self):
         self.run_seed()

@@ -58,11 +58,12 @@ function getCopyText(button) {
 }
 
 function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text);
-  }
-
-  return fallbackCopyText(text);
+  return fallbackCopyText(text).catch(function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    throw new Error("Clipboard unavailable");
+  });
 }
 
 function fallbackCopyText(text) {

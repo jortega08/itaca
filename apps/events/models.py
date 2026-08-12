@@ -1,20 +1,41 @@
 import re
-from datetime import date
 from urllib.parse import quote_plus
 
 from django.contrib.gis.db import models
 from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.destinations.models import Destination
+from apps.places.models import Place
 
 
 def event_image_upload_to(instance, filename):
     destination_slug = getattr(instance.destination, "slug", "destino")
     event_slug = instance.slug or slugify(instance.title) or "evento"
     return f"events/{destination_slug}/{event_slug}/{filename}"
+
+
+class EventQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(is_active=True)
+
+    def upcoming(self):
+        return self.filter(start_date__gt=timezone.localdate())
+
+    def overlapping(self, start_date, end_date):
+        """Return events whose effective date range intersects a window."""
+        return self.filter(start_date__lte=end_date).filter(
+            Q(end_date__gte=start_date)
+            | Q(end_date__isnull=True, start_date__gte=start_date)
+        )
+
+    def ongoing(self):
+        today = timezone.localdate()
+        return self.overlapping(today, today)
 
 
 class Event(models.Model):
@@ -29,6 +50,12 @@ class Event(models.Model):
         LOCAL_COMMERCE = "comercio-local", "Comercio local"
         OTHER = "otro", "Otro"
 
+    class VerificationStatus(models.TextChoices):
+        DRAFT = "draft", "Borrador"
+        PENDING = "pending", "Pendiente de verificar"
+        VERIFIED = "verified", "Información verificada"
+        NEEDS_REVIEW = "needs_review", "Requiere revisión"
+
     destination = models.ForeignKey(
         Destination,
         on_delete=models.PROTECT,
@@ -36,6 +63,8 @@ class Event(models.Model):
     )
     title = models.CharField(max_length=180)
     slug = models.SlugField(max_length=200, blank=True)
+    subtitle = models.CharField(max_length=220, blank=True)
+    short_intro = models.TextField(blank=True)
     short_description = models.CharField(max_length=280, blank=True)
     description = models.TextField(blank=True)
     start_date = models.DateField()
@@ -58,6 +87,7 @@ class Event(models.Model):
     )
     location = models.PointField(srid=4326, blank=True, null=True)
     cover_image = models.ImageField(upload_to=event_image_upload_to, blank=True, null=True)
+    hero_image = models.ImageField(upload_to=event_image_upload_to, blank=True, null=True)
     category = models.CharField(
         max_length=40,
         choices=Category.choices,
@@ -68,11 +98,32 @@ class Event(models.Model):
     contact_whatsapp = models.CharField(max_length=40, blank=True)
     contact_email = models.EmailField(blank=True)
     website_url = models.URLField(blank=True)
+    ticket_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
+    is_free = models.BooleanField(
+        blank=True,
+        null=True,
+        help_text="Dejar vacío cuando el costo todavía no esté confirmado.",
+    )
+    practical_info = models.TextField(blank=True)
+    accessibility_info = models.TextField(blank=True)
+    parking_info = models.TextField(blank=True)
+    transport_info = models.TextField(blank=True)
+    recommended_for = models.CharField(max_length=220, blank=True)
+    source_name = models.CharField(max_length=220, blank=True)
+    source_url = models.URLField(blank=True)
+    last_verified_at = models.DateTimeField(blank=True, null=True)
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VerificationStatus.choices,
+        default=VerificationStatus.DRAFT,
+    )
     is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = EventQuerySet.as_manager()
 
     class Meta:
         ordering = ["start_date", "start_time", "title"]
@@ -139,7 +190,32 @@ class Event(models.Model):
 
     def is_upcoming(self):
         comparison_date = self.end_date or self.start_date
-        return comparison_date >= date.today()
+        return comparison_date >= timezone.localdate()
+
+    def get_temporal_status(self):
+        today = timezone.localdate()
+        end_date = self.end_date or self.start_date
+        if end_date < today:
+            return "finished"
+        if self.start_date == today:
+            return "today"
+        if self.start_date < today <= end_date:
+            return "ongoing"
+        return "upcoming"
+
+    def get_temporal_status_label(self):
+        return {
+            "upcoming": "Próximamente",
+            "today": "Empieza hoy",
+            "ongoing": "Está ocurriendo ahora",
+            "finished": "Evento finalizado",
+        }[self.get_temporal_status()]
+
+    def days_until_start(self):
+        return max((self.start_date - timezone.localdate()).days, 0)
+
+    def get_primary_image(self):
+        return self.hero_image or self.cover_image
 
     def get_whatsapp_url(self):
         if not self.contact_whatsapp:
@@ -166,4 +242,129 @@ class Event(models.Model):
             )
             return f"https://www.google.com/maps/search/?api=1&query={quote_plus(query)}"
 
+        return ""
+
+
+class EventDay(models.Model):
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        related_name="program_days",
+    )
+    date = models.DateField()
+    title = models.CharField(max_length=180, blank=True)
+    description = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["date", "order"]
+        indexes = [models.Index(fields=["event", "is_active", "date", "order"])]
+        verbose_name = "Event day"
+        verbose_name_plural = "Event days"
+
+    def __str__(self):
+        return self.title or self.date.strftime("%d/%m/%Y")
+
+    def clean(self):
+        super().clean()
+        if not self.event_id or not self.date:
+            return
+        event_end = self.event.end_date or self.event.start_date
+        if not self.event.start_date <= self.date <= event_end:
+            raise ValidationError(
+                {"date": "La fecha del día debe estar dentro del rango del evento."}
+            )
+
+
+class EventProgramItem(models.Model):
+    class Category(models.TextChoices):
+        CULTURAL = "cultural", "Cultural"
+        MUSIC = "music", "Música"
+        GASTRONOMY = "gastronomy", "Gastronomía"
+        PARADE = "parade", "Desfile"
+        SPORTS = "sports", "Deportes"
+        FAMILY = "family", "Familiar"
+        ACADEMIC = "academic", "Académica"
+        RELIGIOUS = "religious", "Religiosa"
+        NIGHTLIFE = "nightlife", "Vida nocturna"
+        OTHER = "other", "Otra"
+
+    event_day = models.ForeignKey(
+        EventDay,
+        on_delete=models.CASCADE,
+        related_name="program_items",
+    )
+    title = models.CharField(max_length=180)
+    description = models.TextField(blank=True)
+    start_time = models.TimeField(blank=True, null=True)
+    end_time = models.TimeField(blank=True, null=True)
+    venue_name = models.CharField(max_length=180, blank=True)
+    address = models.CharField(max_length=240, blank=True)
+    location = models.PointField(srid=4326, blank=True, null=True)
+    place = models.ForeignKey(
+        Place,
+        on_delete=models.SET_NULL,
+        related_name="event_program_items",
+        blank=True,
+        null=True,
+    )
+    external_map_url = models.URLField(blank=True)
+    performer = models.CharField(max_length=180, blank=True)
+    category = models.CharField(
+        max_length=24,
+        choices=Category.choices,
+        default=Category.OTHER,
+    )
+    is_featured = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["event_day__date", "start_time", "order", "title"]
+        indexes = [
+            models.Index(fields=["event_day", "is_active", "start_time", "order"]),
+        ]
+        verbose_name = "Event program item"
+        verbose_name_plural = "Event program items"
+
+    def __str__(self):
+        return f"{self.title} — {self.event_day}"
+
+    def clean(self):
+        super().clean()
+        if self.place_id and self.event_day_id:
+            if self.place.destination_id != self.event_day.event.destination_id:
+                raise ValidationError(
+                    {"place": "El lugar debe pertenecer al mismo destino del evento."}
+                )
+
+    def get_venue_display(self):
+        return self.place.name if self.place_id else self.venue_name
+
+    def get_google_maps_url(self):
+        if self.external_map_url:
+            return self.external_map_url
+        if self.place_id:
+            return self.place.get_google_maps_url()
+        if self.location:
+            return f"https://www.google.com/maps?q={self.location.y},{self.location.x}"
+        if self.address or self.venue_name:
+            event = self.event_day.event
+            query = ", ".join(
+                value
+                for value in (
+                    self.venue_name,
+                    self.address,
+                    event.destination.name,
+                    event.destination.department,
+                    event.destination.country,
+                )
+                if value
+            )
+            return f"https://www.google.com/maps/search/?api=1&query={quote_plus(query)}"
         return ""

@@ -39,6 +39,16 @@ class DestinationModelTests(TestCase):
 
         self.assertEqual(destination.get_absolute_url(), "/destinos/villanueva-casanare/")
 
+    def test_region_uses_colombian_territorial_choices(self):
+        destination = Destination.objects.create(
+            name="Villanueva",
+            department="Casanare",
+            region=Destination.Region.ORINOQUIA,
+        )
+
+        self.assertEqual(destination.get_region_display(), "Orinoquía")
+        self.assertEqual(len(Destination.Region.choices), 6)
+
 
 class DestinationListViewTests(TestCase):
     def test_destination_list_returns_200(self):
@@ -88,6 +98,71 @@ class DestinationListViewTests(TestCase):
         response = self.client.get(reverse("destinations:destination_list"))
 
         self.assertContains(response, f'href="{destination.get_absolute_url()}"')
+
+    def test_filters_destinations_by_region(self):
+        Destination.objects.create(
+            name="Destino Llanero",
+            department="Meta",
+            region=Destination.Region.ORINOQUIA,
+            is_active=True,
+        )
+        Destination.objects.create(
+            name="Destino Caribeño",
+            department="Bolívar",
+            region=Destination.Region.CARIBBEAN,
+            is_active=True,
+        )
+
+        response = self.client.get(
+            reverse("destinations:destination_list"),
+            {"region": Destination.Region.ORINOQUIA},
+        )
+
+        self.assertContains(response, "Destino Llanero")
+        self.assertNotContains(response, "Destino Caribeño")
+
+    def test_combines_query_region_and_department_filters(self):
+        Destination.objects.create(
+            name="Villanueva Viva",
+            department="Casanare",
+            region=Destination.Region.ORINOQUIA,
+            is_active=True,
+        )
+        Destination.objects.create(
+            name="Villanueva Alterna",
+            department="Meta",
+            region=Destination.Region.ORINOQUIA,
+            is_active=True,
+        )
+
+        response = self.client.get(
+            reverse("destinations:destination_list"),
+            {"q": "Villanueva", "region": "orinoquia", "department": "Casanare"},
+        )
+
+        self.assertContains(response, "Villanueva Viva")
+        self.assertNotContains(response, "Villanueva Alterna")
+
+    def test_filters_by_department_without_region(self):
+        Destination.objects.create(
+            name="Villa Casanare",
+            department="Casanare",
+            is_active=True,
+        )
+        Destination.objects.create(
+            name="Villa Meta",
+            department="Meta",
+            region=Destination.Region.ORINOQUIA,
+            is_active=True,
+        )
+
+        response = self.client.get(
+            reverse("destinations:destination_list"),
+            {"department": "Casanare"},
+        )
+
+        self.assertContains(response, "Villa Casanare")
+        self.assertNotContains(response, "Villa Meta")
 
 
 class DestinationDetailViewTests(TestCase):

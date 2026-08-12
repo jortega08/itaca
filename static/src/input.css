@@ -159,6 +159,14 @@
     @apply rounded-full px-1 py-2 text-sm font-bold text-water/70 transition hover:text-earth;
   }
 
+  .itaca-anchor-nav {
+    scrollbar-width: none;
+  }
+
+  .itaca-anchor-nav::-webkit-scrollbar {
+    display: none;
+  }
+
   .btn-primary {
     @apply inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-6 py-3 text-sm font-bold text-white transition hover:bg-water focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2 focus:ring-offset-warm-white;
   }
